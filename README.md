@@ -66,6 +66,9 @@ réévalue et replanifie si nécessaire. Les journaux enregistrés des trois sc�
 | `models/` | Modèles entraînés sauvegardés | E3, E4 |
 | `tests/` | Tests unitaires et d'intégration (pytest) | E2 + chaque auteur |
 | `docs/` | Rapport LaTeX, schémas JSON, architecture, présentation | E3 (rapport), E4 (slides) |
+| `docs/report/` | Rapport LaTeX (Overleaf, pdfLaTeX) et `main.pdf` | E3 |
+| `docs/presentation/` | Slides `soutenance.pptx` et leur générateur `build_slides.js` | E4 |
+| `docs/soutenance/` | Script de démo minuté et plan B, questions-réponses, conformité et revue critique | tous |
 
 ## Scénarios
 
