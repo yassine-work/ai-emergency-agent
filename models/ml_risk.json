@@ -1,0 +1,23 @@
+{
+  "model_version": "ml-random_forest-calibrated-seed42",
+  "features": [
+    "age",
+    "heart_rate",
+    "systolic_bp",
+    "spo2",
+    "temperature",
+    "respiratory_rate",
+    "sym_chest_pain",
+    "sym_shortness_of_breath",
+    "sym_fever",
+    "sym_abdominal_pain",
+    "sym_trauma",
+    "sym_cough",
+    "sym_nausea"
+  ],
+  "test_metrics": {
+    "accuracy": 0.6908333333333333,
+    "macro_f1": 0.5595815351676368,
+    "critical_recall": 0.3076923076923077
+  }
+}
