@@ -1,0 +1,186 @@
+====================================================================================================
+SCÉNARIO s3_p1_deterioration
+Scénario dynamique : P1 (72 ans, douleur thoracique) arrive avec trois mesures stables. Les cinq mesures du tableau de l'énoncé arrivent ensuite une à une (dégradation progressive, puis dyspnée). À chaque mesure, les modèles ML/DL sont réévalués, la KB est mise à jour et l'agent replanifie si les besoins en ressources changent.
+⚠ Simulation pédagogique d'aide à la décision. Ce système ne fournit aucun diagnostic médical ni aucune recommandation de traitement réels. Les données patients sont simulées.
+====================================================================================================
+[ÉTAT INITIAL t=0]
+  P1 : 72 ans, FC 97, TAS 118, SpO2 96 %, T 38.1 °C, FR 20, symptômes ['chest_pain'], 3 mesure(s)
+  P2 : 45 ans, FC 93, TAS 125, SpO2 97 %, T 38.4 °C, FR 17, symptômes ['fever', 'cough'], 3 mesure(s)
+  P3 : 30 ans, FC 85, TAS 119, SpO2 99 %, T 37.0 °C, FR 15, symptômes ['abdominal_pain'], 3 mesure(s)
+  Ressources : D1(doctor/cardiology), D2(doctor/general), N1(nurse), N2(nurse), ER1(er_bed), ER2(er_bed), ICU1(icu_bed), EX1(exam_room), MON1(monitor)
+----------------------------------------------------------------------------------------------------
+[CYCLE DE DÉLIBÉRATION 1 | t=0]  décision initiale
+[APPRENTISSAGE] preuves produites par les modèles et insérées dans la KB :
+  [DL] prédiction : DL_Risk(P1,High,0.57)   (distribution L=0.01 M=0.38 H=0.57 C=0.04)
+  [ML] prédiction : ML_Risk(P1,Medium,0.47)   (distribution L=0.02 M=0.47 H=0.23 C=0.28)
+  [DL] prédiction : DL_Risk(P2,Low,0.71)   (distribution L=0.71 M=0.27 H=0.01 C=0.00)
+  [ML] prédiction : ML_Risk(P2,Low,0.42)   (distribution L=0.42 M=0.38 H=0.15 C=0.04)
+  [DL] prédiction : DL_Risk(P3,Low,0.93)   (distribution L=0.93 M=0.07 H=0.00 C=0.00)
+  [ML] prédiction : ML_Risk(P3,Low,0.85)   (distribution L=0.85 M=0.14 H=0.01 C=0.00)
+[KB] faits de base : {'ml': 3, 'dl': 3, 'perception': 55} ; faits dérivés : 11 ; règles : 34
+[DÉDUCTION] chaînage avant (extraits : conclusions clés, règle, prémisses, substitution) :
+  [R27] HasSymptom(P3,AbdominalPain) ⊢ RequiresExamination(P3)   θ={x/P3}
+  [R15] FebrileState(P1) ⊢ MediumRisk(P1)   θ={x/P1}
+  [R15] FebrileState(P2) ⊢ MediumRisk(P2)   θ={x/P2}
+  [R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}
+  [R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}
+[BESOINS] exigences transmises à la recherche :
+  P1 priorité Medium   besoins [er_bed, doctor]
+  P2 priorité Medium   besoins [er_bed, doctor]
+  P3 priorité Low      besoins [exam_room]
+[RECHERCHE] ASTAR : coût 0.78, 4 états développés, 17 générés, 0.2 ms
+  P1 ← ER1, D1
+  P2 ← ER2, D2
+  P3 ← EX1
+[PLANIFICATION] plan VALIDE de 10 actions (10 nœuds développés) :
+   1. ReserveERBed(P1,ER1)
+   2. TransferToERBed(P1,ER1)
+   3. AssignDoctor(P1,D1)
+   4. StandardEvaluation(P1,D1)
+   5. ReserveERBed(P2,ER2)
+   6. TransferToERBed(P2,ER2)
+   7. AssignDoctor(P2,D2)
+   8. StandardEvaluation(P2,D2)
+   9. ReserveExamRoom(P3,EX1)
+  10. ExamineInRoom(P3,EX1)
+[EXÉCUTION t=1] ReserveERBed(P1,ER1)   (reste 9)
+----------------------------------------------------------------------------------------------------
+[CHANGEMENT t=1] nouvelles constantes de P1 (mesure 4 : FC 105, TAS 110, SpO2 95 %). Nouvelle mesure de P1 (ligne t1 du tableau de l'énoncé)
+  [DL] réévaluation ML/DL : DL_Risk(P1,Critical,0.5)   (distribution L=0.00 M=0.03 H=0.46 C=0.50)
+  [ML] réévaluation ML/DL : ML_Risk(P1,High,0.52)   (distribution L=0.00 M=0.16 H=0.52 C=0.31)
+----------------------------------------------------------------------------------------------------
+[CYCLE DE DÉLIBÉRATION 2 | t=1]  motif : les besoins dérivés par la KB ont changé ; plan restant invalide (étape 3 StandardEvaluation(P1,D1) : précondition(s) non satisfaite(s) : NotUrgent(P1))
+[KB] faits de base : {'ml': 3, 'dl': 3, 'perception': 55} ; faits dérivés : 13 ; règles : 34
+[DÉDUCTION] chaînage avant (extraits : conclusions clés, règle, prémisses, substitution) :
+  [R27] HasSymptom(P3,AbdominalPain) ⊢ RequiresExamination(P3)   θ={x/P3}
+  [R15] FebrileState(P1) ⊢ MediumRisk(P1)   θ={x/P1}
+  [R15] FebrileState(P2) ⊢ MediumRisk(P2)   θ={x/P2}
+  [L07] ML_Risk(P1,High,0.52) ∧ ChestPain(P1) ∧ GreaterEq(0.52,0.5) ⊢ RequiresUrgentEvaluation(P1)   θ={p/0.52, x/P1}
+  [R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}
+  [R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}
+  [R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}
+[BESOINS] exigences transmises à la recherche :
+  P1 priorité Medium   besoins [er_bed, doctor:cardiology]
+  P2 priorité Medium   besoins [er_bed, doctor]
+  P3 priorité Low      besoins [exam_room]
+[RECHERCHE] ASTAR : coût 0.28, 3 états développés, 16 générés, 0.3 ms
+  P1 ← ER1, D1
+  P2 ← ER2, D2
+  P3 ← EX1
+[PLANIFICATION] plan VALIDE de 9 actions (9 nœuds développés) :
+   1. TransferToERBed(P1,ER1)
+   2. AssignDoctor(P1,D1)
+   3. UrgentEvaluation(P1,D1)
+   4. ReserveERBed(P2,ER2)
+   5. TransferToERBed(P2,ER2)
+   6. AssignDoctor(P2,D2)
+   7. StandardEvaluation(P2,D2)
+   8. ReserveExamRoom(P3,EX1)
+   9. ExamineInRoom(P3,EX1)
+[EXÉCUTION t=2] TransferToERBed(P1,ER1)   (reste 8)
+----------------------------------------------------------------------------------------------------
+[CHANGEMENT t=2] nouvelles constantes de P1 (mesure 5 : FC 112, TAS 105, SpO2 93 %). Nouvelle mesure de P1 (ligne t2 du tableau de l'énoncé)
+  [DL] réévaluation ML/DL : DL_Risk(P1,Critical,0.96)   (distribution L=0.00 M=0.00 H=0.04 C=0.96)
+  [ML] réévaluation ML/DL : ML_Risk(P1,Critical,0.63)   (distribution L=0.00 M=0.01 H=0.36 C=0.63)
+----------------------------------------------------------------------------------------------------
+[CYCLE DE DÉLIBÉRATION 3 | t=2]  motif : les besoins dérivés par la KB ont changé
+[KB] faits de base : {'ml': 3, 'dl': 3, 'perception': 55} ; faits dérivés : 19 ; règles : 34
+[DÉDUCTION] chaînage avant (extraits : conclusions clés, règle, prémisses, substitution) :
+  [L01] DL_Risk(P1,Critical,0.96) ∧ GreaterEq(0.96,0.7) ⊢ CriticalRisk(P1)   θ={p/0.96, x/P1}
+  [R27] HasSymptom(P3,AbdominalPain) ⊢ RequiresExamination(P3)   θ={x/P3}
+  [R15] FebrileState(P1) ⊢ MediumRisk(P1)   θ={x/P1}
+  [R15] FebrileState(P2) ⊢ MediumRisk(P2)   θ={x/P2}
+  [H01] CriticalRisk(P1) ⊢ HighRisk(P1)   θ={x/P1}
+  [R20] CriticalRisk(P1) ⊢ RequiresICU(P1)   θ={x/P1}
+  [R12] HighRisk(P1) ⊢ RequiresUrgentEvaluation(P1)   θ={x/P1}
+  [R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}
+  [R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}
+  [R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}
+[RÉSOLUTION] preuve par réfutation de RequiresICU(P1) :
+  Requête : RequiresICU(P1)
+  Clauses de la KB (pertinentes) :
+   * C1   DL_Risk(P1,Critical,0.96)                                    [fait]
+     C2   DL_Risk(P2,Low,0.71)                                         [fait]
+     C3   DL_Risk(P3,Low,0.93)                                         [fait]
+     C4   ML_Risk(P1,Critical,0.63)                                    [fait]
+     C5   ML_Risk(P2,Low,0.42)                                         [fait]
+     C6   ML_Risk(P3,Low,0.85)                                         [fait]
+     C7   OxygenSaturation(P1,93)                                      [fait]
+     C8   OxygenSaturation(P2,97)                                      [fait]
+     C9   OxygenSaturation(P3,99)                                      [fait]
+     C10  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [règle R03]
+     C11  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [règle R13]
+   * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [règle L01]
+     C13  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [règle L02]
+   * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [règle R20]
+   * C15  ¬RequiresICU(P1)                                             [négation de la requête]
+  Preuve par réfutation (set-of-support, préférence unitaire) :
+     1. C15 [¬RequiresICU(P1)]  +  C14 [¬CriticalRisk(x) ∨ RequiresICU(x)]
+        sur ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}
+        ⇒ C16 : ¬CriticalRisk(P1)
+     2. C16 [¬CriticalRisk(P1)]  +  C12 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]
+        sur ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}
+        ⇒ C18 : ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)
+     3. C18 [¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)]  +  C1 [DL_Risk(P1,Critical,0.96)]
+        sur ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.96), θ = {p/0.96}
+        prédicat intégré GreaterEq(0.96,0.7) = vrai : littéral ¬GreaterEq(0.96,0.7) supprimé
+        ⇒ C21 : □
+  Conclusion : la KB implique RequiresICU(P1) (4 clauses traitées, 6 résolvantes générées).
+[BESOINS] exigences transmises à la recherche :
+  P1 priorité Critical besoins [icu_bed, doctor:cardiology, nurse]
+  P2 priorité Medium   besoins [er_bed, doctor]
+  P3 priorité Low      besoins [exam_room]
+[RECHERCHE] ASTAR : coût 0.50, 3 états développés, 45 générés, 1.0 ms
+  P1 ← ICU1, D1, N1
+  P2 ← ER2, D2
+  P3 ← EX1
+[PLANIFICATION] plan VALIDE de 14 actions (14 nœuds développés) :
+   1. VacateBed(P1,ER1)
+   2. ReserveICUBed(P1,ICU1)
+   3. AssignDoctor(P1,D1)
+   4. UrgentEvaluation(P1,D1)
+   5. TransferToICU(P1,ICU1)
+   6. AssignNurse(P1,N1)
+   7. StartICUMonitoring(P1)
+   8. Reevaluate(P1,D1)
+   9. ReserveERBed(P2,ER2)
+  10. TransferToERBed(P2,ER2)
+  11. AssignDoctor(P2,D2)
+  12. StandardEvaluation(P2,D2)
+  13. ReserveExamRoom(P3,EX1)
+  14. ExamineInRoom(P3,EX1)
+[EXÉCUTION t=3] VacateBed(P1,ER1)   (reste 13)
+----------------------------------------------------------------------------------------------------
+[CHANGEMENT t=3] nouvelles constantes de P1 (mesure 6 : FC 118, TAS 98, SpO2 91 %). Nouvelle mesure de P1 (ligne t3 du tableau de l'énoncé)
+  [DL] réévaluation ML/DL : DL_Risk(P1,Critical,0.99)   (distribution L=0.00 M=0.00 H=0.01 C=0.99)
+  [ML] réévaluation ML/DL : ML_Risk(P1,Critical,0.78)   (distribution L=0.00 M=0.00 H=0.22 C=0.78)
+[DÉCISION] besoins inchangés et plan restant toujours valide : poursuite du plan actuel (nouveaux faits : Hypoxemia(P1))
+[EXÉCUTION t=4] ReserveICUBed(P1,ICU1)   (reste 12)
+----------------------------------------------------------------------------------------------------
+[CHANGEMENT t=4] nouvelles constantes de P1 (mesure 7 : FC 125, TAS 90, SpO2 88 %). Nouvelle mesure de P1 (ligne t4 du tableau de l'énoncé) et apparition d'une dyspnée
+  [DL] réévaluation ML/DL : DL_Risk(P1,Critical,1.0)   (distribution L=0.00 M=0.00 H=0.00 C=1.00)
+  [ML] réévaluation ML/DL : ML_Risk(P1,Critical,0.89)   (distribution L=0.00 M=0.00 H=0.11 C=0.89)
+[DÉCISION] besoins inchangés et plan restant toujours valide : poursuite du plan actuel (nouveaux faits : LowBloodPressure(P1))
+[EXÉCUTION t=5] AssignDoctor(P1,D1)   (reste 11)
+----------------------------------------------------------------------------------------------------
+[CHANGEMENT t=5] nouvelles constantes de P1 (mesure 8 : FC 132, TAS 84, SpO2 87 %). Nouvelle mesure de P1 (ligne t5 du tableau de l'énoncé)
+  [DL] réévaluation ML/DL : DL_Risk(P1,Critical,1.0)   (distribution L=0.00 M=0.00 H=0.00 C=1.00)
+  [ML] réévaluation ML/DL : ML_Risk(P1,Critical,0.88)   (distribution L=0.00 M=0.00 H=0.12 C=0.88)
+[DÉCISION] besoins inchangés et plan restant toujours valide : poursuite du plan actuel
+[EXÉCUTION t=6] UrgentEvaluation(P1,D1)   (reste 10)
+[EXÉCUTION t=7] TransferToICU(P1,ICU1)   (reste 9)
+[EXÉCUTION t=8] AssignNurse(P1,N1)   (reste 8)
+[EXÉCUTION t=9] StartICUMonitoring(P1)   (reste 7)
+[EXÉCUTION t=10] Reevaluate(P1,D1)   (reste 6)
+[EXÉCUTION t=11] ReserveERBed(P2,ER2)   (reste 5)
+[EXÉCUTION t=12] TransferToERBed(P2,ER2)   (reste 4)
+[EXÉCUTION t=13] AssignDoctor(P2,D2)   (reste 3)
+[EXÉCUTION t=14] StandardEvaluation(P2,D2)   (reste 2)
+[EXÉCUTION t=15] ReserveExamRoom(P3,EX1)   (reste 1)
+[EXÉCUTION t=16] ExamineInRoom(P3,EX1)   (reste 0)
+====================================================================================================
+[BILAN t=16] 3 cycle(s) de délibération, 16 actions exécutées
+  P1 : statut in_icu, ressources ['ICU1', 'D1', 'N1'], soins réalisés ['Evaluated', 'Monitored', 'Reevaluated']
+  P2 : statut under_treatment, ressources ['ER2', 'D2'], soins réalisés ['Evaluated']
+  P3 : statut waiting, ressources ['EX1'], soins réalisés ['Examined']
+====================================================================================================

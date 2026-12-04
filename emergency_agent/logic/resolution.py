@@ -264,8 +264,10 @@ def _display_theta(theta: Substitution, lits: frozenset[Literal]) -> str:
     for v in vs:
         if v in theta:
             t: Term = substitute(v, theta)
-            items.append((_pretty(str(v)), _pretty(str(t))))
-    return "{" + ", ".join(f"{a}/{b}" for a, b in sorted(set(items))) + "}"
+            a, b = _pretty(str(v)), _pretty(str(t))
+            if a != b:  # x__3/x__7 is a pure renaming: shown as x/x, so omitted
+                items.append((a, b))
+    return "{" + ", ".join(f"{a}/{b}" for a, b in sorted(set(items))) + "}" if items else "{} (renommage)"
 
 
 def _proof(final: Clause, clauses: dict[int, Clause]) -> list[Clause]:

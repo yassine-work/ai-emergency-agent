@@ -31,7 +31,20 @@ python experiments/dl_seed_variance.py          # GRU vs LSTM sur 5 graines
 python experiments/search_comparison.py         # UCS vs A* vs glouton -> results/search/
 ```
 
-Les commandes de démonstration (interface Streamlit, scénarios) seront ajoutées en Phase 3.
+## Démonstration
+
+```bash
+streamlit run emergency_agent/interface/streamlit_app.py                         # interface web
+python -m emergency_agent.interface.cli run scenarios/s2_new_critical_icu_down.json --short
+python -m emergency_agent.interface.cli prove scenarios/s1_reference.json "RequiresICU(x)"
+python scripts/run_scenarios.py      # rejoue les 3 scénarios -> results/scenarios/*.log (plan B)
+```
+
+L'interface web permet de charger un scénario, d'exécuter le plan action par action, de déclencher
+les événements du scénario, d'ajouter un patient, de mettre une ressource hors service et de saisir
+de nouvelles constantes. Chaque saisie est validée, convertie en faits de la KB, puis l'agent
+réévalue et replanifie si nécessaire. Les journaux enregistrés des trois scénarios se trouvent dans
+`results/scenarios/` et servent de plan B si la démonstration en direct échoue.
 
 ## Structure du dépôt
 

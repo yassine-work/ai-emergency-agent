@@ -1,0 +1,1945 @@
+[
+ {
+  "cycle": 1,
+  "time": 0,
+  "trigger": null,
+  "predictions": [
+   {
+    "patient_id": "P1",
+    "source": "ML",
+    "risk": "Medium",
+    "probability": 0.4706143806513113,
+    "probabilities": {
+     "Low": 0.01572155084080149,
+     "Medium": 0.4706143806513113,
+     "High": 0.23166876484666296,
+     "Critical": 0.28199530366122433
+    },
+    "model_version": "ml-random_forest-calibrated-seed42"
+   },
+   {
+    "patient_id": "P2",
+    "source": "ML",
+    "risk": "Low",
+    "probability": 0.42084280347943703,
+    "probabilities": {
+     "Low": 0.42084280347943703,
+     "Medium": 0.3829857267356337,
+     "High": 0.15288281278500263,
+     "Critical": 0.04328865699992665
+    },
+    "model_version": "ml-random_forest-calibrated-seed42"
+   },
+   {
+    "patient_id": "P3",
+    "source": "ML",
+    "risk": "Low",
+    "probability": 0.8544887993503494,
+    "probabilities": {
+     "Low": 0.8544887993503494,
+     "Medium": 0.1362468668285895,
+     "High": 0.008770299565973628,
+     "Critical": 0.0004940342550873765
+    },
+    "model_version": "ml-random_forest-calibrated-seed42"
+   },
+   {
+    "patient_id": "P1",
+    "source": "DL",
+    "risk": "High",
+    "probability": 0.569945216178894,
+    "probabilities": {
+     "Low": 0.006698206998407841,
+     "Medium": 0.38183143734931946,
+     "High": 0.569945216178894,
+     "Critical": 0.04152517765760422
+    },
+    "model_version": "dl-gru32-seed42"
+   },
+   {
+    "patient_id": "P2",
+    "source": "DL",
+    "risk": "Low",
+    "probability": 0.7146382927894592,
+    "probabilities": {
+     "Low": 0.7146382927894592,
+     "Medium": 0.273318886756897,
+     "High": 0.011731545440852642,
+     "Critical": 0.0003113090351689607
+    },
+    "model_version": "dl-gru32-seed42"
+   },
+   {
+    "patient_id": "P3",
+    "source": "DL",
+    "risk": "Low",
+    "probability": 0.9264383316040039,
+    "probabilities": {
+     "Low": 0.9264383316040039,
+     "Medium": 0.07150761038064957,
+     "High": 0.0020045130513608456,
+     "Critical": 4.9573434807825834e-05
+    },
+    "model_version": "dl-gru32-seed42"
+   }
+  ],
+  "new_facts": [
+   {
+    "predicate": "Age",
+    "args": [
+     "P1",
+     72
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Age",
+    "args": [
+     "P2",
+     45
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Age",
+    "args": [
+     "P3",
+     30
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "D1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "D2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "ER1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "ER2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "EX1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "ICU1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "MON1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "N1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Available",
+    "args": [
+     "N2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Bed",
+    "args": [
+     "ER1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Bed",
+    "args": [
+     "ER2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Bed",
+    "args": [
+     "ICU1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Doctor",
+    "args": [
+     "D1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Doctor",
+    "args": [
+     "D2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Equipment",
+    "args": [
+     "MON1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "ExamRoom",
+    "args": [
+     "EX1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HasSymptom",
+    "args": [
+     "P1",
+     "ChestPain"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HasSymptom",
+    "args": [
+     "P2",
+     "Cough"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HasSymptom",
+    "args": [
+     "P2",
+     "Fever"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HasSymptom",
+    "args": [
+     "P3",
+     "AbdominalPain"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HeartRate",
+    "args": [
+     "P1",
+     97
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HeartRate",
+    "args": [
+     "P2",
+     93
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HeartRate",
+    "args": [
+     "P3",
+     85
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Nurse",
+    "args": [
+     "N1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Nurse",
+    "args": [
+     "N2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "OxygenSaturation",
+    "args": [
+     "P1",
+     96
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "OxygenSaturation",
+    "args": [
+     "P2",
+     97
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "OxygenSaturation",
+    "args": [
+     "P3",
+     99
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Patient",
+    "args": [
+     "P1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Patient",
+    "args": [
+     "P2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Patient",
+    "args": [
+     "P3"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "PatientWaiting",
+    "args": [
+     "P1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "PatientWaiting",
+    "args": [
+     "P2"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "PatientWaiting",
+    "args": [
+     "P3"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "RespiratoryRate",
+    "args": [
+     "P1",
+     20
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "RespiratoryRate",
+    "args": [
+     "P2",
+     17
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "RespiratoryRate",
+    "args": [
+     "P3",
+     15
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Specialty",
+    "args": [
+     "D1",
+     "Cardiology"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Specialty",
+    "args": [
+     "D2",
+     "General"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "SystolicBP",
+    "args": [
+     "P1",
+     118
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "SystolicBP",
+    "args": [
+     "P2",
+     125
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "SystolicBP",
+    "args": [
+     "P3",
+     119
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Temperature",
+    "args": [
+     "P1",
+     38.1
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Temperature",
+    "args": [
+     "P2",
+     38.4
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Temperature",
+    "args": [
+     "P3",
+     37
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Type",
+    "args": [
+     "ER1",
+     "ER"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Type",
+    "args": [
+     "ER2",
+     "ER"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Type",
+    "args": [
+     "ICU1",
+     "ICU"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Type",
+    "args": [
+     "MON1",
+     "Monitor"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P1",
+     0
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P2",
+     0
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P3",
+     0
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "ChestPain",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R08"
+   },
+   {
+    "predicate": "Elderly",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R07"
+   },
+   {
+    "predicate": "FebrileState",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R05"
+   },
+   {
+    "predicate": "FebrileState",
+    "args": [
+     "P2"
+    ],
+    "origin": "derived",
+    "rule_id": "R05"
+   },
+   {
+    "predicate": "MediumRisk",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R15"
+   },
+   {
+    "predicate": "MediumRisk",
+    "args": [
+     "P2"
+    ],
+    "origin": "derived",
+    "rule_id": "R15"
+   },
+   {
+    "predicate": "RequiresDoctor",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R22"
+   },
+   {
+    "predicate": "RequiresDoctor",
+    "args": [
+     "P2"
+    ],
+    "origin": "derived",
+    "rule_id": "R22"
+   },
+   {
+    "predicate": "RequiresERBed",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R23"
+   },
+   {
+    "predicate": "RequiresERBed",
+    "args": [
+     "P2"
+    ],
+    "origin": "derived",
+    "rule_id": "R23"
+   },
+   {
+    "predicate": "RequiresExamination",
+    "args": [
+     "P3"
+    ],
+    "origin": "derived",
+    "rule_id": "R27"
+   }
+  ],
+  "inference_trace": [
+   "[R05] Temperature(P1,38.1) ∧ GreaterEq(38.1,38) ⊢ FebrileState(P1)   θ={v/38.1, x/P1}",
+   "[R05] Temperature(P2,38.4) ∧ GreaterEq(38.4,38) ⊢ FebrileState(P2)   θ={v/38.4, x/P2}",
+   "[R07] Age(P1,72) ∧ GreaterEq(72,65) ⊢ Elderly(P1)   θ={a/72, x/P1}",
+   "[R08] HasSymptom(P1,ChestPain) ⊢ ChestPain(P1)   θ={x/P1}",
+   "[R27] HasSymptom(P3,AbdominalPain) ⊢ RequiresExamination(P3)   θ={x/P3}",
+   "[R15] FebrileState(P1) ⊢ MediumRisk(P1)   θ={x/P1}",
+   "[R15] FebrileState(P2) ⊢ MediumRisk(P2)   θ={x/P2}",
+   "[R22] MediumRisk(P1) ⊢ RequiresDoctor(P1)   θ={x/P1}",
+   "[R22] MediumRisk(P2) ⊢ RequiresDoctor(P2)   θ={x/P2}",
+   "[R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}",
+   "[R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}"
+  ],
+  "requirements": [
+   {
+    "patient_id": "P1",
+    "priority": "Medium",
+    "needs": [
+     {
+      "kind": "er_bed",
+      "specialty": null
+     },
+     {
+      "kind": "doctor",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "MediumRisk(P1)",
+     "RequiresERBed(P1)",
+     "RequiresDoctor(P1)"
+    ]
+   },
+   {
+    "patient_id": "P2",
+    "priority": "Medium",
+    "needs": [
+     {
+      "kind": "er_bed",
+      "specialty": null
+     },
+     {
+      "kind": "doctor",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "MediumRisk(P2)",
+     "RequiresERBed(P2)",
+     "RequiresDoctor(P2)"
+    ]
+   },
+   {
+    "patient_id": "P3",
+    "priority": "Low",
+    "needs": [
+     {
+      "kind": "exam_room",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "RequiresExamination(P3)"
+    ]
+   }
+  ],
+  "allocation": {
+   "algorithm": "astar",
+   "assignments": {
+    "P1": [
+     "ER1",
+     "D1"
+    ],
+    "P2": [
+     "ER2",
+     "D2"
+    ],
+    "P3": [
+     "EX1"
+    ]
+   },
+   "deferred": [],
+   "degraded": [],
+   "cost": 0.775,
+   "violations": [],
+   "stats": {
+    "expanded": 4,
+    "generated": 17,
+    "max_frontier": 11,
+    "time_ms": 0.24299500000779517
+   }
+  },
+  "plan": {
+   "steps": [
+    {
+     "action": "ReserveERBed",
+     "args": [
+      "P1",
+      "ER1"
+     ],
+     "preconditions": [
+      "Allocated(P1,ER1)",
+      "Available(ER1)",
+      "ERBed(ER1)"
+     ],
+     "add_effects": [
+      "ERBedReserved(P1,ER1)",
+      "Holds(P1,ER1)"
+     ],
+     "del_effects": [
+      "Available(ER1)"
+     ]
+    },
+    {
+     "action": "TransferToERBed",
+     "args": [
+      "P1",
+      "ER1"
+     ],
+     "preconditions": [
+      "ERBedReserved(P1,ER1)",
+      "PatientWaiting(P1)"
+     ],
+     "add_effects": [
+      "InERBed(P1)",
+      "InBed(P1)"
+     ],
+     "del_effects": [
+      "PatientWaiting(P1)"
+     ]
+    },
+    {
+     "action": "AssignDoctor",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "Allocated(P1,D1)",
+      "Available(D1)",
+      "Doctor(D1)"
+     ],
+     "add_effects": [
+      "DoctorAssigned(P1,D1)",
+      "Holds(P1,D1)"
+     ],
+     "del_effects": [
+      "Available(D1)"
+     ]
+    },
+    {
+     "action": "StandardEvaluation",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "DoctorAssigned(P1,D1)",
+      "NotUrgent(P1)"
+     ],
+     "add_effects": [
+      "Evaluated(P1)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "ReserveERBed",
+     "args": [
+      "P2",
+      "ER2"
+     ],
+     "preconditions": [
+      "Allocated(P2,ER2)",
+      "Available(ER2)",
+      "ERBed(ER2)"
+     ],
+     "add_effects": [
+      "ERBedReserved(P2,ER2)",
+      "Holds(P2,ER2)"
+     ],
+     "del_effects": [
+      "Available(ER2)"
+     ]
+    },
+    {
+     "action": "TransferToERBed",
+     "args": [
+      "P2",
+      "ER2"
+     ],
+     "preconditions": [
+      "ERBedReserved(P2,ER2)",
+      "PatientWaiting(P2)"
+     ],
+     "add_effects": [
+      "InERBed(P2)",
+      "InBed(P2)"
+     ],
+     "del_effects": [
+      "PatientWaiting(P2)"
+     ]
+    },
+    {
+     "action": "AssignDoctor",
+     "args": [
+      "P2",
+      "D2"
+     ],
+     "preconditions": [
+      "Allocated(P2,D2)",
+      "Available(D2)",
+      "Doctor(D2)"
+     ],
+     "add_effects": [
+      "DoctorAssigned(P2,D2)",
+      "Holds(P2,D2)"
+     ],
+     "del_effects": [
+      "Available(D2)"
+     ]
+    },
+    {
+     "action": "StandardEvaluation",
+     "args": [
+      "P2",
+      "D2"
+     ],
+     "preconditions": [
+      "DoctorAssigned(P2,D2)",
+      "NotUrgent(P2)"
+     ],
+     "add_effects": [
+      "Evaluated(P2)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "ReserveExamRoom",
+     "args": [
+      "P3",
+      "EX1"
+     ],
+     "preconditions": [
+      "Allocated(P3,EX1)",
+      "Available(EX1)",
+      "ExamRoom(EX1)"
+     ],
+     "add_effects": [
+      "ExamRoomReserved(P3,EX1)",
+      "Holds(P3,EX1)"
+     ],
+     "del_effects": [
+      "Available(EX1)"
+     ]
+    },
+    {
+     "action": "ExamineInRoom",
+     "args": [
+      "P3",
+      "EX1"
+     ],
+     "preconditions": [
+      "ExamRoomReserved(P3,EX1)"
+     ],
+     "add_effects": [
+      "Examined(P3)"
+     ],
+     "del_effects": []
+    }
+   ],
+   "goal": [
+    "DoctorAssigned(P1,D1)",
+    "DoctorAssigned(P2,D2)",
+    "ERBedReserved(P1,ER1)",
+    "ERBedReserved(P2,ER2)",
+    "Evaluated(P1)",
+    "Evaluated(P2)",
+    "ExamRoomReserved(P3,EX1)",
+    "Examined(P3)",
+    "InERBed(P1)",
+    "InERBed(P2)"
+   ],
+   "valid": true,
+   "nodes_expanded": 10
+  },
+  "proofs": {},
+  "replan_reason": null
+ },
+ {
+  "cycle": 2,
+  "time": 1,
+  "trigger": {
+   "time": 1,
+   "description": "Nouvelle mesure de P1 (ligne t1 du tableau de l'énoncé)",
+   "type": "vitals_update",
+   "patient_id": "P1",
+   "record": {
+    "heart_rate": 105.0,
+    "systolic_bp": 110.0,
+    "spo2": 95.0,
+    "temperature": 38.4,
+    "respiratory_rate": 22.0,
+    "t": 4
+   },
+   "new_symptoms": []
+  },
+  "predictions": [
+   {
+    "patient_id": "P1",
+    "source": "ML",
+    "risk": "High",
+    "probability": 0.5242403864633753,
+    "probabilities": {
+     "Low": 0.0016752745075073693,
+     "Medium": 0.16280869754984678,
+     "High": 0.5242403864633753,
+     "Critical": 0.3112756414792706
+    },
+    "model_version": "ml-random_forest-calibrated-seed42"
+   },
+   {
+    "patient_id": "P1",
+    "source": "DL",
+    "risk": "Critical",
+    "probability": 0.5004909038543701,
+    "probabilities": {
+     "Low": 0.00019621796673163772,
+     "Medium": 0.03441636636853218,
+     "High": 0.464896559715271,
+     "Critical": 0.5004909038543701
+    },
+    "model_version": "dl-gru32-seed42"
+   }
+  ],
+  "new_facts": [
+   {
+    "predicate": "Assigned",
+    "args": [
+     "P1",
+     "ER1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "HeartRate",
+    "args": [
+     "P1",
+     105
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "OxygenSaturation",
+    "args": [
+     "P1",
+     95
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "RespiratoryRate",
+    "args": [
+     "P1",
+     22
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "SystolicBP",
+    "args": [
+     "P1",
+     110
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Temperature",
+    "args": [
+     "P1",
+     38.4
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P1",
+     1
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P2",
+     1
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P3",
+     1
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "RequiresSpecialist",
+    "args": [
+     "P1",
+     "Cardiology"
+    ],
+    "origin": "derived",
+    "rule_id": "R26"
+   },
+   {
+    "predicate": "RequiresUrgentEvaluation",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "L07"
+   }
+  ],
+  "inference_trace": [
+   "[R05] Temperature(P1,38.4) ∧ GreaterEq(38.4,38) ⊢ FebrileState(P1)   θ={v/38.4, x/P1}",
+   "[R05] Temperature(P2,38.4) ∧ GreaterEq(38.4,38) ⊢ FebrileState(P2)   θ={v/38.4, x/P2}",
+   "[R07] Age(P1,72) ∧ GreaterEq(72,65) ⊢ Elderly(P1)   θ={a/72, x/P1}",
+   "[R08] HasSymptom(P1,ChestPain) ⊢ ChestPain(P1)   θ={x/P1}",
+   "[R27] HasSymptom(P3,AbdominalPain) ⊢ RequiresExamination(P3)   θ={x/P3}",
+   "[R15] FebrileState(P1) ⊢ MediumRisk(P1)   θ={x/P1}",
+   "[R15] FebrileState(P2) ⊢ MediumRisk(P2)   θ={x/P2}",
+   "[L07] ML_Risk(P1,High,0.52) ∧ ChestPain(P1) ∧ GreaterEq(0.52,0.5) ⊢ RequiresUrgentEvaluation(P1)   θ={p/0.52, x/P1}",
+   "[R21] RequiresUrgentEvaluation(P1) ⊢ RequiresDoctor(P1)   θ={x/P1}",
+   "[R22] MediumRisk(P2) ⊢ RequiresDoctor(P2)   θ={x/P2}",
+   "[R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}",
+   "[R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}",
+   "[R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}"
+  ],
+  "requirements": [
+   {
+    "patient_id": "P1",
+    "priority": "Medium",
+    "needs": [
+     {
+      "kind": "er_bed",
+      "specialty": null
+     },
+     {
+      "kind": "doctor",
+      "specialty": "cardiology"
+     }
+    ],
+    "justification": [
+     "MediumRisk(P1)",
+     "RequiresERBed(P1)",
+     "RequiresSpecialist(P1,Cardiology)",
+     "RequiresDoctor(P1)"
+    ]
+   },
+   {
+    "patient_id": "P2",
+    "priority": "Medium",
+    "needs": [
+     {
+      "kind": "er_bed",
+      "specialty": null
+     },
+     {
+      "kind": "doctor",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "MediumRisk(P2)",
+     "RequiresERBed(P2)",
+     "RequiresDoctor(P2)"
+    ]
+   },
+   {
+    "patient_id": "P3",
+    "priority": "Low",
+    "needs": [
+     {
+      "kind": "exam_room",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "RequiresExamination(P3)"
+    ]
+   }
+  ],
+  "allocation": {
+   "algorithm": "astar",
+   "assignments": {
+    "P1": [
+     "ER1",
+     "D1"
+    ],
+    "P2": [
+     "ER2",
+     "D2"
+    ],
+    "P3": [
+     "EX1"
+    ]
+   },
+   "deferred": [],
+   "degraded": [],
+   "cost": 0.275,
+   "violations": [],
+   "stats": {
+    "expanded": 3,
+    "generated": 16,
+    "max_frontier": 13,
+    "time_ms": 0.3268250002292916
+   }
+  },
+  "plan": {
+   "steps": [
+    {
+     "action": "TransferToERBed",
+     "args": [
+      "P1",
+      "ER1"
+     ],
+     "preconditions": [
+      "ERBedReserved(P1,ER1)",
+      "PatientWaiting(P1)"
+     ],
+     "add_effects": [
+      "InERBed(P1)",
+      "InBed(P1)"
+     ],
+     "del_effects": [
+      "PatientWaiting(P1)"
+     ]
+    },
+    {
+     "action": "AssignDoctor",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "Allocated(P1,D1)",
+      "Available(D1)",
+      "Doctor(D1)"
+     ],
+     "add_effects": [
+      "DoctorAssigned(P1,D1)",
+      "Holds(P1,D1)"
+     ],
+     "del_effects": [
+      "Available(D1)"
+     ]
+    },
+    {
+     "action": "UrgentEvaluation",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "DoctorAssigned(P1,D1)",
+      "RequiresUrgentEvaluation(P1)"
+     ],
+     "add_effects": [
+      "Evaluated(P1)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "ReserveERBed",
+     "args": [
+      "P2",
+      "ER2"
+     ],
+     "preconditions": [
+      "Allocated(P2,ER2)",
+      "Available(ER2)",
+      "ERBed(ER2)"
+     ],
+     "add_effects": [
+      "ERBedReserved(P2,ER2)",
+      "Holds(P2,ER2)"
+     ],
+     "del_effects": [
+      "Available(ER2)"
+     ]
+    },
+    {
+     "action": "TransferToERBed",
+     "args": [
+      "P2",
+      "ER2"
+     ],
+     "preconditions": [
+      "ERBedReserved(P2,ER2)",
+      "PatientWaiting(P2)"
+     ],
+     "add_effects": [
+      "InERBed(P2)",
+      "InBed(P2)"
+     ],
+     "del_effects": [
+      "PatientWaiting(P2)"
+     ]
+    },
+    {
+     "action": "AssignDoctor",
+     "args": [
+      "P2",
+      "D2"
+     ],
+     "preconditions": [
+      "Allocated(P2,D2)",
+      "Available(D2)",
+      "Doctor(D2)"
+     ],
+     "add_effects": [
+      "DoctorAssigned(P2,D2)",
+      "Holds(P2,D2)"
+     ],
+     "del_effects": [
+      "Available(D2)"
+     ]
+    },
+    {
+     "action": "StandardEvaluation",
+     "args": [
+      "P2",
+      "D2"
+     ],
+     "preconditions": [
+      "DoctorAssigned(P2,D2)",
+      "NotUrgent(P2)"
+     ],
+     "add_effects": [
+      "Evaluated(P2)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "ReserveExamRoom",
+     "args": [
+      "P3",
+      "EX1"
+     ],
+     "preconditions": [
+      "Allocated(P3,EX1)",
+      "Available(EX1)",
+      "ExamRoom(EX1)"
+     ],
+     "add_effects": [
+      "ExamRoomReserved(P3,EX1)",
+      "Holds(P3,EX1)"
+     ],
+     "del_effects": [
+      "Available(EX1)"
+     ]
+    },
+    {
+     "action": "ExamineInRoom",
+     "args": [
+      "P3",
+      "EX1"
+     ],
+     "preconditions": [
+      "ExamRoomReserved(P3,EX1)"
+     ],
+     "add_effects": [
+      "Examined(P3)"
+     ],
+     "del_effects": []
+    }
+   ],
+   "goal": [
+    "DoctorAssigned(P1,D1)",
+    "DoctorAssigned(P2,D2)",
+    "ERBedReserved(P1,ER1)",
+    "ERBedReserved(P2,ER2)",
+    "Evaluated(P1)",
+    "Evaluated(P2)",
+    "ExamRoomReserved(P3,EX1)",
+    "Examined(P3)",
+    "InERBed(P1)",
+    "InERBed(P2)"
+   ],
+   "valid": true,
+   "nodes_expanded": 9
+  },
+  "proofs": {},
+  "replan_reason": "les besoins dérivés par la KB ont changé ; plan restant invalide (étape 3 StandardEvaluation(P1,D1) : précondition(s) non satisfaite(s) : NotUrgent(P1))"
+ },
+ {
+  "cycle": 3,
+  "time": 2,
+  "trigger": {
+   "time": 2,
+   "description": "Nouvelle mesure de P1 (ligne t2 du tableau de l'énoncé)",
+   "type": "vitals_update",
+   "patient_id": "P1",
+   "record": {
+    "heart_rate": 112.0,
+    "systolic_bp": 105.0,
+    "spo2": 93.0,
+    "temperature": 38.7,
+    "respiratory_rate": 23.0,
+    "t": 5
+   },
+   "new_symptoms": []
+  },
+  "predictions": [
+   {
+    "patient_id": "P1",
+    "source": "ML",
+    "risk": "Critical",
+    "probability": 0.6271783727617952,
+    "probabilities": {
+     "Low": 0.0,
+     "Medium": 0.008031845594607494,
+     "High": 0.3647897816435973,
+     "Critical": 0.6271783727617952
+    },
+    "model_version": "ml-random_forest-calibrated-seed42"
+   },
+   {
+    "patient_id": "P1",
+    "source": "DL",
+    "risk": "Critical",
+    "probability": 0.9632627367973328,
+    "probabilities": {
+     "Low": 1.2205849486690568e-07,
+     "Medium": 0.00015796594379935414,
+     "High": 0.0365791916847229,
+     "Critical": 0.9632627367973328
+    },
+    "model_version": "dl-gru32-seed42"
+   }
+  ],
+  "new_facts": [
+   {
+    "predicate": "HeartRate",
+    "args": [
+     "P1",
+     112
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "OxygenSaturation",
+    "args": [
+     "P1",
+     93
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "RespiratoryRate",
+    "args": [
+     "P1",
+     23
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "SystolicBP",
+    "args": [
+     "P1",
+     105
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "Temperature",
+    "args": [
+     "P1",
+     38.7
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "UnderTreatment",
+    "args": [
+     "P1"
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P1",
+     2
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P2",
+     2
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "WaitingTime",
+    "args": [
+     "P3",
+     2
+    ],
+    "origin": "perception",
+    "rule_id": null
+   },
+   {
+    "predicate": "CriticalRisk",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "L01"
+   },
+   {
+    "predicate": "HighRisk",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "H01"
+   },
+   {
+    "predicate": "RequiresICU",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R20"
+   },
+   {
+    "predicate": "RequiresMonitoring",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R25"
+   },
+   {
+    "predicate": "RequiresNurse",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R24"
+   },
+   {
+    "predicate": "Tachycardia",
+    "args": [
+     "P1"
+    ],
+    "origin": "derived",
+    "rule_id": "R04"
+   }
+  ],
+  "inference_trace": [
+   "[R04] HeartRate(P1,112) ∧ Greater(112,110) ⊢ Tachycardia(P1)   θ={v/112, x/P1}",
+   "[R05] Temperature(P1,38.7) ∧ GreaterEq(38.7,38) ⊢ FebrileState(P1)   θ={v/38.7, x/P1}",
+   "[R05] Temperature(P2,38.4) ∧ GreaterEq(38.4,38) ⊢ FebrileState(P2)   θ={v/38.4, x/P2}",
+   "[R07] Age(P1,72) ∧ GreaterEq(72,65) ⊢ Elderly(P1)   θ={a/72, x/P1}",
+   "[R08] HasSymptom(P1,ChestPain) ⊢ ChestPain(P1)   θ={x/P1}",
+   "[L01] DL_Risk(P1,Critical,0.96) ∧ GreaterEq(0.96,0.7) ⊢ CriticalRisk(P1)   θ={p/0.96, x/P1}",
+   "[R27] HasSymptom(P3,AbdominalPain) ⊢ RequiresExamination(P3)   θ={x/P3}",
+   "[R15] FebrileState(P1) ⊢ MediumRisk(P1)   θ={x/P1}",
+   "[R15] FebrileState(P2) ⊢ MediumRisk(P2)   θ={x/P2}",
+   "[H01] CriticalRisk(P1) ⊢ HighRisk(P1)   θ={x/P1}",
+   "[R20] CriticalRisk(P1) ⊢ RequiresICU(P1)   θ={x/P1}",
+   "[R12] HighRisk(P1) ⊢ RequiresUrgentEvaluation(P1)   θ={x/P1}",
+   "[R22] MediumRisk(P1) ⊢ RequiresDoctor(P1)   θ={x/P1}",
+   "[R22] MediumRisk(P2) ⊢ RequiresDoctor(P2)   θ={x/P2}",
+   "[R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}",
+   "[R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}",
+   "[R24] HighRisk(P1) ⊢ RequiresNurse(P1)   θ={x/P1}",
+   "[R25] HighRisk(P1) ⊢ RequiresMonitoring(P1)   θ={x/P1}",
+   "[R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}"
+  ],
+  "requirements": [
+   {
+    "patient_id": "P1",
+    "priority": "Critical",
+    "needs": [
+     {
+      "kind": "icu_bed",
+      "specialty": null
+     },
+     {
+      "kind": "doctor",
+      "specialty": "cardiology"
+     },
+     {
+      "kind": "nurse",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "CriticalRisk(P1)",
+     "RequiresICU(P1)",
+     "RequiresERBed(P1)",
+     "RequiresSpecialist(P1,Cardiology)",
+     "RequiresDoctor(P1)",
+     "RequiresNurse(P1)",
+     "RequiresMonitoring(P1)"
+    ]
+   },
+   {
+    "patient_id": "P2",
+    "priority": "Medium",
+    "needs": [
+     {
+      "kind": "er_bed",
+      "specialty": null
+     },
+     {
+      "kind": "doctor",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "MediumRisk(P2)",
+     "RequiresERBed(P2)",
+     "RequiresDoctor(P2)"
+    ]
+   },
+   {
+    "patient_id": "P3",
+    "priority": "Low",
+    "needs": [
+     {
+      "kind": "exam_room",
+      "specialty": null
+     }
+    ],
+    "justification": [
+     "RequiresExamination(P3)"
+    ]
+   }
+  ],
+  "allocation": {
+   "algorithm": "astar",
+   "assignments": {
+    "P1": [
+     "ICU1",
+     "D1",
+     "N1"
+    ],
+    "P2": [
+     "ER2",
+     "D2"
+    ],
+    "P3": [
+     "EX1"
+    ]
+   },
+   "deferred": [],
+   "degraded": [],
+   "cost": 0.5,
+   "violations": [],
+   "stats": {
+    "expanded": 3,
+    "generated": 45,
+    "max_frontier": 42,
+    "time_ms": 1.0396780016890261
+   }
+  },
+  "plan": {
+   "steps": [
+    {
+     "action": "VacateBed",
+     "args": [
+      "P1",
+      "ER1"
+     ],
+     "preconditions": [
+      "ToVacate(P1,ER1)"
+     ],
+     "add_effects": [
+      "Available(ER1)",
+      "PatientWaiting(P1)"
+     ],
+     "del_effects": [
+      "ToVacate(P1,ER1)",
+      "Holds(P1,ER1)",
+      "ICUReserved(P1,ER1)",
+      "ERBedReserved(P1,ER1)",
+      "InBed(P1)",
+      "InICU(P1)",
+      "InERBed(P1)",
+      "Monitored(P1)",
+      "Reevaluated(P1)"
+     ]
+    },
+    {
+     "action": "ReserveICUBed",
+     "args": [
+      "P1",
+      "ICU1"
+     ],
+     "preconditions": [
+      "Allocated(P1,ICU1)",
+      "Available(ICU1)",
+      "ICUBed(ICU1)",
+      "CriticalRisk(P1)"
+     ],
+     "add_effects": [
+      "ICUReserved(P1,ICU1)",
+      "Holds(P1,ICU1)"
+     ],
+     "del_effects": [
+      "Available(ICU1)"
+     ]
+    },
+    {
+     "action": "AssignDoctor",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "Allocated(P1,D1)",
+      "Available(D1)",
+      "Doctor(D1)"
+     ],
+     "add_effects": [
+      "DoctorAssigned(P1,D1)",
+      "Holds(P1,D1)"
+     ],
+     "del_effects": [
+      "Available(D1)"
+     ]
+    },
+    {
+     "action": "UrgentEvaluation",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "DoctorAssigned(P1,D1)",
+      "RequiresUrgentEvaluation(P1)"
+     ],
+     "add_effects": [
+      "Evaluated(P1)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "TransferToICU",
+     "args": [
+      "P1",
+      "ICU1"
+     ],
+     "preconditions": [
+      "ICUReserved(P1,ICU1)",
+      "Evaluated(P1)",
+      "PatientWaiting(P1)"
+     ],
+     "add_effects": [
+      "InICU(P1)",
+      "InBed(P1)"
+     ],
+     "del_effects": [
+      "PatientWaiting(P1)"
+     ]
+    },
+    {
+     "action": "AssignNurse",
+     "args": [
+      "P1",
+      "N1"
+     ],
+     "preconditions": [
+      "Allocated(P1,N1)",
+      "Available(N1)",
+      "Nurse(N1)"
+     ],
+     "add_effects": [
+      "NurseAssigned(P1,N1)",
+      "Holds(P1,N1)"
+     ],
+     "del_effects": [
+      "Available(N1)"
+     ]
+    },
+    {
+     "action": "StartICUMonitoring",
+     "args": [
+      "P1"
+     ],
+     "preconditions": [
+      "InICU(P1)"
+     ],
+     "add_effects": [
+      "Monitored(P1)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "Reevaluate",
+     "args": [
+      "P1",
+      "D1"
+     ],
+     "preconditions": [
+      "Monitored(P1)",
+      "Evaluated(P1)",
+      "DoctorAssigned(P1,D1)"
+     ],
+     "add_effects": [
+      "Reevaluated(P1)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "ReserveERBed",
+     "args": [
+      "P2",
+      "ER2"
+     ],
+     "preconditions": [
+      "Allocated(P2,ER2)",
+      "Available(ER2)",
+      "ERBed(ER2)"
+     ],
+     "add_effects": [
+      "ERBedReserved(P2,ER2)",
+      "Holds(P2,ER2)"
+     ],
+     "del_effects": [
+      "Available(ER2)"
+     ]
+    },
+    {
+     "action": "TransferToERBed",
+     "args": [
+      "P2",
+      "ER2"
+     ],
+     "preconditions": [
+      "ERBedReserved(P2,ER2)",
+      "PatientWaiting(P2)"
+     ],
+     "add_effects": [
+      "InERBed(P2)",
+      "InBed(P2)"
+     ],
+     "del_effects": [
+      "PatientWaiting(P2)"
+     ]
+    },
+    {
+     "action": "AssignDoctor",
+     "args": [
+      "P2",
+      "D2"
+     ],
+     "preconditions": [
+      "Allocated(P2,D2)",
+      "Available(D2)",
+      "Doctor(D2)"
+     ],
+     "add_effects": [
+      "DoctorAssigned(P2,D2)",
+      "Holds(P2,D2)"
+     ],
+     "del_effects": [
+      "Available(D2)"
+     ]
+    },
+    {
+     "action": "StandardEvaluation",
+     "args": [
+      "P2",
+      "D2"
+     ],
+     "preconditions": [
+      "DoctorAssigned(P2,D2)",
+      "NotUrgent(P2)"
+     ],
+     "add_effects": [
+      "Evaluated(P2)"
+     ],
+     "del_effects": []
+    },
+    {
+     "action": "ReserveExamRoom",
+     "args": [
+      "P3",
+      "EX1"
+     ],
+     "preconditions": [
+      "Allocated(P3,EX1)",
+      "Available(EX1)",
+      "ExamRoom(EX1)"
+     ],
+     "add_effects": [
+      "ExamRoomReserved(P3,EX1)",
+      "Holds(P3,EX1)"
+     ],
+     "del_effects": [
+      "Available(EX1)"
+     ]
+    },
+    {
+     "action": "ExamineInRoom",
+     "args": [
+      "P3",
+      "EX1"
+     ],
+     "preconditions": [
+      "ExamRoomReserved(P3,EX1)"
+     ],
+     "add_effects": [
+      "Examined(P3)"
+     ],
+     "del_effects": []
+    }
+   ],
+   "goal": [
+    "Available(ER1)",
+    "DoctorAssigned(P1,D1)",
+    "DoctorAssigned(P2,D2)",
+    "ERBedReserved(P2,ER2)",
+    "Evaluated(P1)",
+    "Evaluated(P2)",
+    "ExamRoomReserved(P3,EX1)",
+    "Examined(P3)",
+    "ICUReserved(P1,ICU1)",
+    "InERBed(P2)",
+    "InICU(P1)",
+    "Monitored(P1)",
+    "NurseAssigned(P1,N1)",
+    "Reevaluated(P1)"
+   ],
+   "valid": true,
+   "nodes_expanded": 14
+  },
+  "proofs": {
+   "RequiresICU(P1)": [
+    "Requête : RequiresICU(P1)",
+    "Clauses de la KB (pertinentes) :",
+    " * C1   DL_Risk(P1,Critical,0.96)                                    [fait]",
+    "   C2   DL_Risk(P2,Low,0.71)                                         [fait]",
+    "   C3   DL_Risk(P3,Low,0.93)                                         [fait]",
+    "   C4   ML_Risk(P1,Critical,0.63)                                    [fait]",
+    "   C5   ML_Risk(P2,Low,0.42)                                         [fait]",
+    "   C6   ML_Risk(P3,Low,0.85)                                         [fait]",
+    "   C7   OxygenSaturation(P1,93)                                      [fait]",
+    "   C8   OxygenSaturation(P2,97)                                      [fait]",
+    "   C9   OxygenSaturation(P3,99)                                      [fait]",
+    "   C10  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [règle R03]",
+    "   C11  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [règle R13]",
+    " * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [règle L01]",
+    "   C13  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [règle L02]",
+    " * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [règle R20]",
+    " * C15  ¬RequiresICU(P1)                                             [négation de la requête]",
+    "Preuve par réfutation (set-of-support, préférence unitaire) :",
+    "   1. C15 [¬RequiresICU(P1)]  +  C14 [¬CriticalRisk(x) ∨ RequiresICU(x)]",
+    "      sur ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}",
+    "      ⇒ C16 : ¬CriticalRisk(P1)",
+    "   2. C16 [¬CriticalRisk(P1)]  +  C12 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]",
+    "      sur ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}",
+    "      ⇒ C18 : ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)",
+    "   3. C18 [¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)]  +  C1 [DL_Risk(P1,Critical,0.96)]",
+    "      sur ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.96), θ = {p/0.96}",
+    "      prédicat intégré GreaterEq(0.96,0.7) = vrai : littéral ¬GreaterEq(0.96,0.7) supprimé",
+    "      ⇒ C21 : □",
+    "Conclusion : la KB implique RequiresICU(P1) (4 clauses traitées, 6 résolvantes générées)."
+   ]
+  },
+  "replan_reason": "les besoins dérivés par la KB ont changé"
+ }
+]

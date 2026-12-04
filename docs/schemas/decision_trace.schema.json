@@ -733,6 +733,17 @@
       ],
       "default": null
     },
+    "proofs": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "resolution traces of key queries",
+      "title": "Proofs",
+      "type": "object"
+    },
     "replan_reason": {
       "anyOf": [
         {

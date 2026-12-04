@@ -115,4 +115,5 @@ class DecisionTrace(BaseModel):
     requirements: list[Requirement] = Field(default_factory=list)
     allocation: Allocation | None = None
     plan: Plan | None = None
+    proofs: dict[str, list[str]] = Field(default_factory=dict, description="resolution traces of key queries")
     replan_reason: str | None = None
