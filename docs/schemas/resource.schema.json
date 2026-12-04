@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "ResourceKind": {
+      "description": "Kinds of hospital resources. Every resource is exclusive (one patient at a time).",
+      "enum": [
+        "doctor",
+        "nurse",
+        "er_bed",
+        "icu_bed",
+        "exam_room",
+        "monitor"
+      ],
+      "title": "ResourceKind",
+      "type": "string"
+    },
+    "Specialty": {
+      "description": "Doctor specialties.",
+      "enum": [
+        "general",
+        "cardiology",
+        "pulmonology",
+        "surgery"
+      ],
+      "title": "Specialty",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A hospital resource (doctor, nurse, bed, room, equipment).",
+  "properties": {
+    "id": {
+      "maxLength": 32,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/ResourceKind"
+    },
+    "specialty": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Specialty"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "operational": {
+      "default": true,
+      "title": "Operational",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "kind"
+  ],
+  "title": "Resource",
+  "type": "object"
+}

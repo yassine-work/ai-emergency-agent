@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "SearchStats": {
+      "additionalProperties": false,
+      "description": "Measured cost of a search run (reported in experiments).",
+      "properties": {
+        "expanded": {
+          "default": 0,
+          "title": "Expanded",
+          "type": "integer"
+        },
+        "generated": {
+          "default": 0,
+          "title": "Generated",
+          "type": "integer"
+        },
+        "max_frontier": {
+          "default": 0,
+          "title": "Max Frontier",
+          "type": "integer"
+        },
+        "time_ms": {
+          "default": 0.0,
+          "title": "Time Ms",
+          "type": "number"
+        }
+      },
+      "title": "SearchStats",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Resource configuration selected by Search.\n\n``deferred`` lists patients with at least one unmet need, ``degraded`` the\npatients whose ICU need is met by a substitute (ER bed, with a monitor if one is free);\n``violations`` explains both in plain words.",
+  "properties": {
+    "algorithm": {
+      "enum": [
+        "ucs",
+        "astar",
+        "greedy"
+      ],
+      "title": "Algorithm",
+      "type": "string"
+    },
+    "assignments": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_]*$": {
+          "items": {
+            "maxLength": 32,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 32
+      },
+      "title": "Assignments",
+      "type": "object"
+    },
+    "deferred": {
+      "items": {
+        "maxLength": 32,
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "type": "string"
+      },
+      "title": "Deferred",
+      "type": "array"
+    },
+    "degraded": {
+      "description": "patients whose ICU need is met by a substitute",
+      "items": {
+        "maxLength": 32,
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "type": "string"
+      },
+      "title": "Degraded",
+      "type": "array"
+    },
+    "cost": {
+      "default": 0.0,
+      "title": "Cost",
+      "type": "number"
+    },
+    "violations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Violations",
+      "type": "array"
+    },
+    "stats": {
+      "$ref": "#/$defs/SearchStats"
+    }
+  },
+  "required": [
+    "algorithm"
+  ],
+  "title": "Allocation",
+  "type": "object"
+}

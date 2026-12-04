@@ -1,0 +1,64 @@
+{
+  "$defs": {
+    "FactOrigin": {
+      "description": "Where a fact of the Knowledge Base comes from (used for traces and retraction).",
+      "enum": [
+        "perception",
+        "ml",
+        "dl",
+        "derived"
+      ],
+      "title": "FactOrigin",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A ground fact such as ``HasSymptom(P1, ChestPain)``.",
+  "properties": {
+    "predicate": {
+      "pattern": "^[A-Z][A-Za-z0-9_]*$",
+      "title": "Predicate",
+      "type": "string"
+    },
+    "args": {
+      "default": [],
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      },
+      "title": "Args",
+      "type": "array"
+    },
+    "origin": {
+      "$ref": "#/$defs/FactOrigin",
+      "default": "perception"
+    },
+    "rule_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "rule that derived the fact, if any",
+      "title": "Rule Id"
+    }
+  },
+  "required": [
+    "predicate"
+  ],
+  "title": "FactRecord",
+  "type": "object"
+}

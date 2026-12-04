@@ -1,0 +1,241 @@
+{
+  "name": "s2_new_critical_icu_down",
+  "description": "Scénario dynamique : pendant l'exécution du plan, un second patient critique (P4) arrive, puis le lit USI ICU1 devient indisponible. L'agent doit détecter que son plan est obsolète, raisonner à nouveau, rechercher une nouvelle allocation et replanifier.",
+  "initial_state": {
+    "time": 0,
+    "patients": [
+      {
+        "id": "P1",
+        "age": 72,
+        "arrival_time": 0,
+        "symptoms": [
+          "chest_pain",
+          "shortness_of_breath"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 105.0,
+            "systolic_bp": 110.0,
+            "spo2": 95.0,
+            "temperature": 38.4,
+            "respiratory_rate": 22.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 112.0,
+            "systolic_bp": 105.0,
+            "spo2": 93.0,
+            "temperature": 38.7,
+            "respiratory_rate": 23.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 118.0,
+            "systolic_bp": 98.0,
+            "spo2": 91.0,
+            "temperature": 38.9,
+            "respiratory_rate": 25.0,
+            "t": 3
+          },
+          {
+            "heart_rate": 125.0,
+            "systolic_bp": 90.0,
+            "spo2": 88.0,
+            "temperature": 39.0,
+            "respiratory_rate": 26.0,
+            "t": 4
+          }
+        ],
+        "status": "waiting"
+      },
+      {
+        "id": "P2",
+        "age": 45,
+        "arrival_time": 0,
+        "symptoms": [
+          "fever",
+          "cough"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 94.0,
+            "systolic_bp": 124.0,
+            "spo2": 97.0,
+            "temperature": 38.3,
+            "respiratory_rate": 18.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 92.0,
+            "systolic_bp": 126.0,
+            "spo2": 97.0,
+            "temperature": 38.4,
+            "respiratory_rate": 18.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 93.0,
+            "systolic_bp": 125.0,
+            "spo2": 97.0,
+            "temperature": 38.4,
+            "respiratory_rate": 17.0,
+            "t": 3
+          }
+        ],
+        "status": "waiting"
+      },
+      {
+        "id": "P3",
+        "age": 30,
+        "arrival_time": 0,
+        "symptoms": [
+          "abdominal_pain"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 86.0,
+            "systolic_bp": 121.0,
+            "spo2": 99.0,
+            "temperature": 37.0,
+            "respiratory_rate": 16.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 84.0,
+            "systolic_bp": 120.0,
+            "spo2": 99.0,
+            "temperature": 37.1,
+            "respiratory_rate": 16.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 85.0,
+            "systolic_bp": 119.0,
+            "spo2": 99.0,
+            "temperature": 37.0,
+            "respiratory_rate": 15.0,
+            "t": 3
+          }
+        ],
+        "status": "waiting"
+      }
+    ],
+    "resources": [
+      {
+        "id": "D1",
+        "kind": "doctor",
+        "specialty": "cardiology",
+        "operational": true
+      },
+      {
+        "id": "D2",
+        "kind": "doctor",
+        "specialty": "general",
+        "operational": true
+      },
+      {
+        "id": "N1",
+        "kind": "nurse",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "N2",
+        "kind": "nurse",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "ER1",
+        "kind": "er_bed",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "ER2",
+        "kind": "er_bed",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "ICU1",
+        "kind": "icu_bed",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "EX1",
+        "kind": "exam_room",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "MON1",
+        "kind": "monitor",
+        "specialty": null,
+        "operational": true
+      }
+    ],
+    "assignments": [],
+    "care_facts": []
+  },
+  "events": [
+    {
+      "time": 2,
+      "description": "Arrivée d'un second patient critique P4",
+      "type": "patient_arrival",
+      "patient": {
+        "id": "P4",
+        "age": 66,
+        "arrival_time": 2,
+        "symptoms": [
+          "shortness_of_breath",
+          "confusion"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 118.0,
+            "systolic_bp": 100.0,
+            "spo2": 90.0,
+            "temperature": 38.6,
+            "respiratory_rate": 26.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 126.0,
+            "systolic_bp": 94.0,
+            "spo2": 88.0,
+            "temperature": 38.8,
+            "respiratory_rate": 28.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 133.0,
+            "systolic_bp": 88.0,
+            "spo2": 86.0,
+            "temperature": 39.0,
+            "respiratory_rate": 30.0,
+            "t": 3
+          },
+          {
+            "heart_rate": 140.0,
+            "systolic_bp": 82.0,
+            "spo2": 84.0,
+            "temperature": 39.2,
+            "respiratory_rate": 32.0,
+            "t": 4
+          }
+        ],
+        "status": "waiting"
+      }
+    },
+    {
+      "time": 4,
+      "description": "Le lit USI ICU1 devient indisponible (panne / nettoyage)",
+      "type": "resource_status_change",
+      "resource_id": "ICU1",
+      "operational": false
+    }
+  ],
+  "notes": []
+}

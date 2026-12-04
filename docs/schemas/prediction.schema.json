@@ -1,0 +1,68 @@
+{
+  "$defs": {
+    "RiskLevel": {
+      "description": "Risk categories predicted by ML/DL and used by the reasoning engine.",
+      "enum": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Risk prediction of the ML or DL component; becomes ``ML_Risk`` / ``DL_Risk`` in the KB.",
+  "properties": {
+    "patient_id": {
+      "maxLength": 32,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "ML",
+        "DL"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "risk": {
+      "$ref": "#/$defs/RiskLevel"
+    },
+    "probability": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Probability",
+      "type": "number"
+    },
+    "probabilities": {
+      "additionalProperties": {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/RiskLevel"
+      },
+      "title": "Probabilities",
+      "type": "object"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "source",
+    "risk",
+    "probability",
+    "probabilities",
+    "model_version"
+  ],
+  "title": "Prediction",
+  "type": "object"
+}

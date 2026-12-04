@@ -1,0 +1,256 @@
+{
+  "name": "s3_p1_deterioration",
+  "description": "Scénario dynamique : P1 (72 ans, douleur thoracique) arrive avec trois mesures stables. Les cinq mesures du tableau de l'énoncé arrivent ensuite une à une (dégradation progressive, puis dyspnée). À chaque mesure, les modèles ML/DL sont réévalués, la KB est mise à jour et l'agent replanifie si les besoins en ressources changent.",
+  "initial_state": {
+    "time": 0,
+    "patients": [
+      {
+        "id": "P1",
+        "age": 72,
+        "arrival_time": 0,
+        "symptoms": [
+          "chest_pain"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 96.0,
+            "systolic_bp": 118.0,
+            "spo2": 96.0,
+            "temperature": 37.9,
+            "respiratory_rate": 19.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 98.0,
+            "systolic_bp": 117.0,
+            "spo2": 96.0,
+            "temperature": 38.0,
+            "respiratory_rate": 19.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 97.0,
+            "systolic_bp": 118.0,
+            "spo2": 96.0,
+            "temperature": 38.1,
+            "respiratory_rate": 20.0,
+            "t": 3
+          }
+        ],
+        "status": "waiting"
+      },
+      {
+        "id": "P2",
+        "age": 45,
+        "arrival_time": 0,
+        "symptoms": [
+          "fever",
+          "cough"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 94.0,
+            "systolic_bp": 124.0,
+            "spo2": 97.0,
+            "temperature": 38.3,
+            "respiratory_rate": 18.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 92.0,
+            "systolic_bp": 126.0,
+            "spo2": 97.0,
+            "temperature": 38.4,
+            "respiratory_rate": 18.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 93.0,
+            "systolic_bp": 125.0,
+            "spo2": 97.0,
+            "temperature": 38.4,
+            "respiratory_rate": 17.0,
+            "t": 3
+          }
+        ],
+        "status": "waiting"
+      },
+      {
+        "id": "P3",
+        "age": 30,
+        "arrival_time": 0,
+        "symptoms": [
+          "abdominal_pain"
+        ],
+        "vitals_history": [
+          {
+            "heart_rate": 86.0,
+            "systolic_bp": 121.0,
+            "spo2": 99.0,
+            "temperature": 37.0,
+            "respiratory_rate": 16.0,
+            "t": 1
+          },
+          {
+            "heart_rate": 84.0,
+            "systolic_bp": 120.0,
+            "spo2": 99.0,
+            "temperature": 37.1,
+            "respiratory_rate": 16.0,
+            "t": 2
+          },
+          {
+            "heart_rate": 85.0,
+            "systolic_bp": 119.0,
+            "spo2": 99.0,
+            "temperature": 37.0,
+            "respiratory_rate": 15.0,
+            "t": 3
+          }
+        ],
+        "status": "waiting"
+      }
+    ],
+    "resources": [
+      {
+        "id": "D1",
+        "kind": "doctor",
+        "specialty": "cardiology",
+        "operational": true
+      },
+      {
+        "id": "D2",
+        "kind": "doctor",
+        "specialty": "general",
+        "operational": true
+      },
+      {
+        "id": "N1",
+        "kind": "nurse",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "N2",
+        "kind": "nurse",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "ER1",
+        "kind": "er_bed",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "ER2",
+        "kind": "er_bed",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "ICU1",
+        "kind": "icu_bed",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "EX1",
+        "kind": "exam_room",
+        "specialty": null,
+        "operational": true
+      },
+      {
+        "id": "MON1",
+        "kind": "monitor",
+        "specialty": null,
+        "operational": true
+      }
+    ],
+    "assignments": [],
+    "care_facts": []
+  },
+  "events": [
+    {
+      "time": 1,
+      "description": "Nouvelle mesure de P1 (ligne t1 du tableau de l'énoncé)",
+      "type": "vitals_update",
+      "patient_id": "P1",
+      "record": {
+        "heart_rate": 105.0,
+        "systolic_bp": 110.0,
+        "spo2": 95.0,
+        "temperature": 38.4,
+        "respiratory_rate": 22.0,
+        "t": 4
+      },
+      "new_symptoms": []
+    },
+    {
+      "time": 2,
+      "description": "Nouvelle mesure de P1 (ligne t2 du tableau de l'énoncé)",
+      "type": "vitals_update",
+      "patient_id": "P1",
+      "record": {
+        "heart_rate": 112.0,
+        "systolic_bp": 105.0,
+        "spo2": 93.0,
+        "temperature": 38.7,
+        "respiratory_rate": 23.0,
+        "t": 5
+      },
+      "new_symptoms": []
+    },
+    {
+      "time": 3,
+      "description": "Nouvelle mesure de P1 (ligne t3 du tableau de l'énoncé)",
+      "type": "vitals_update",
+      "patient_id": "P1",
+      "record": {
+        "heart_rate": 118.0,
+        "systolic_bp": 98.0,
+        "spo2": 91.0,
+        "temperature": 38.9,
+        "respiratory_rate": 25.0,
+        "t": 6
+      },
+      "new_symptoms": []
+    },
+    {
+      "time": 4,
+      "description": "Nouvelle mesure de P1 (ligne t4 du tableau de l'énoncé) et apparition d'une dyspnée",
+      "type": "vitals_update",
+      "patient_id": "P1",
+      "record": {
+        "heart_rate": 125.0,
+        "systolic_bp": 90.0,
+        "spo2": 88.0,
+        "temperature": 39.0,
+        "respiratory_rate": 26.0,
+        "t": 7
+      },
+      "new_symptoms": [
+        "shortness_of_breath"
+      ]
+    },
+    {
+      "time": 5,
+      "description": "Nouvelle mesure de P1 (ligne t5 du tableau de l'énoncé)",
+      "type": "vitals_update",
+      "patient_id": "P1",
+      "record": {
+        "heart_rate": 132.0,
+        "systolic_bp": 84.0,
+        "spo2": 87.0,
+        "temperature": 39.1,
+        "respiratory_rate": 28.0,
+        "t": 8
+      },
+      "new_symptoms": []
+    }
+  ],
+  "notes": [
+    "The three initial stable records of P1 are invented for the narrative.",
+    "Records 4..8 are rows t1..t5 of the statement table (SpO2 of row t4 set to 88)."
+  ]
+}

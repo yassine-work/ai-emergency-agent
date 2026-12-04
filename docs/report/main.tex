@@ -1,0 +1,52 @@
+% Rapport technique - GL4 IA - Agent intelligent intégré pour la gestion des urgences
+% Compilable sur Overleaf avec pdfLaTeX (aucune option shell-escape requise).
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+
+\graphicspath{{figures/}}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
+
+\newcommand{\disclaimer}{%
+  \begin{center}\fbox{\parbox{0.9\linewidth}{\textbf{Avertissement.} Simulation pédagogique
+  d'aide à la décision. Ce système ne fournit aucun diagnostic médical ni aucune recommandation
+  de traitement réels. Les données patients sont simulées.}}\end{center}}
+
+\title{\textbf{Agent intelligent intégré pour la gestion des urgences}\\[0.5em]
+  \large GL4 -- Intelligence Artificielle -- Rapport technique}
+\author{E1 \and E2 \and E3 \and E4 \and E5}
+\date{Décembre 2026}
+
+\begin{document}
+\maketitle
+\disclaimer
+\tableofcontents
+
+\input{chapters/01_introduction}
+\input{chapters/02_architecture}
+\input{chapters/03_bloc1_environnement}
+\input{chapters/04_bloc2_logique}
+\input{chapters/05_bloc3_ml}
+\input{chapters/06_bloc3_dl}
+\input{chapters/07_bloc4_recherche}
+\input{chapters/08_bloc5_planification}
+\input{chapters/09_bloc6_integration}
+\input{chapters/10_experiences_scenarios}
+\input{chapters/11_limites_perspectives}
+\input{chapters/12_repartition}
+
+\appendix
+\input{chapters/A_conformite}
+\end{document}

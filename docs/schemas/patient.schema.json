@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "PatientStatus": {
+      "description": "Lifecycle of a patient inside the simulated department.",
+      "enum": [
+        "waiting",
+        "under_treatment",
+        "in_icu",
+        "discharged"
+      ],
+      "title": "PatientStatus",
+      "type": "string"
+    },
+    "Symptom": {
+      "description": "Symptoms that can be reported for a patient.",
+      "enum": [
+        "chest_pain",
+        "shortness_of_breath",
+        "fever",
+        "abdominal_pain",
+        "headache",
+        "confusion",
+        "syncope",
+        "trauma",
+        "cough",
+        "nausea"
+      ],
+      "title": "Symptom",
+      "type": "string"
+    },
+    "VitalsRecord": {
+      "additionalProperties": false,
+      "description": "Vitals recorded at measurement index ``t`` (used by the Deep Learning component).\n\n``t`` is a per-patient measurement index (one record per monitoring\ninterval), independent of the simulation clock ``HospitalState.time``.",
+      "properties": {
+        "heart_rate": {
+          "description": "beats/min",
+          "maximum": 250,
+          "minimum": 20,
+          "title": "Heart Rate",
+          "type": "number"
+        },
+        "systolic_bp": {
+          "description": "mmHg",
+          "maximum": 260,
+          "minimum": 40,
+          "title": "Systolic Bp",
+          "type": "number"
+        },
+        "spo2": {
+          "description": "oxygen saturation, %",
+          "maximum": 100,
+          "minimum": 50,
+          "title": "Spo2",
+          "type": "number"
+        },
+        "temperature": {
+          "description": "degrees Celsius",
+          "maximum": 45,
+          "minimum": 30,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "respiratory_rate": {
+          "description": "breaths/min",
+          "maximum": 70,
+          "minimum": 4,
+          "title": "Respiratory Rate",
+          "type": "number"
+        },
+        "t": {
+          "minimum": 0,
+          "title": "T",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "heart_rate",
+        "systolic_bp",
+        "spo2",
+        "temperature",
+        "respiratory_rate",
+        "t"
+      ],
+      "title": "VitalsRecord",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A patient of the emergency department.\n\n``vitals_history`` is ordered by time; its last record is the current state.\nA form entry with a single measurement is simply a history of length 1.",
+  "properties": {
+    "id": {
+      "maxLength": 32,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "age": {
+      "maximum": 120,
+      "minimum": 0,
+      "title": "Age",
+      "type": "integer"
+    },
+    "arrival_time": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Arrival Time",
+      "type": "integer"
+    },
+    "symptoms": {
+      "items": {
+        "$ref": "#/$defs/Symptom"
+      },
+      "title": "Symptoms",
+      "type": "array"
+    },
+    "vitals_history": {
+      "items": {
+        "$ref": "#/$defs/VitalsRecord"
+      },
+      "minItems": 1,
+      "title": "Vitals History",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/PatientStatus",
+      "default": "waiting"
+    }
+  },
+  "required": [
+    "id",
+    "age",
+    "vitals_history"
+  ],
+  "title": "Patient",
+  "type": "object"
+}

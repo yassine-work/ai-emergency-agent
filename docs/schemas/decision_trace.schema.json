@@ -1,0 +1,755 @@
+{
+  "$defs": {
+    "Allocation": {
+      "additionalProperties": false,
+      "description": "Resource configuration selected by Search.\n\n``deferred`` lists patients with at least one unmet need, ``degraded`` the\npatients whose ICU need is met by a substitute (ER bed, with a monitor if one is free);\n``violations`` explains both in plain words.",
+      "properties": {
+        "algorithm": {
+          "enum": [
+            "ucs",
+            "astar",
+            "greedy"
+          ],
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "assignments": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]*$": {
+              "items": {
+                "maxLength": 32,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 32
+          },
+          "title": "Assignments",
+          "type": "object"
+        },
+        "deferred": {
+          "items": {
+            "maxLength": 32,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Deferred",
+          "type": "array"
+        },
+        "degraded": {
+          "description": "patients whose ICU need is met by a substitute",
+          "items": {
+            "maxLength": 32,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Degraded",
+          "type": "array"
+        },
+        "cost": {
+          "default": 0.0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "violations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Violations",
+          "type": "array"
+        },
+        "stats": {
+          "$ref": "#/$defs/SearchStats"
+        }
+      },
+      "required": [
+        "algorithm"
+      ],
+      "title": "Allocation",
+      "type": "object"
+    },
+    "FactOrigin": {
+      "description": "Where a fact of the Knowledge Base comes from (used for traces and retraction).",
+      "enum": [
+        "perception",
+        "ml",
+        "dl",
+        "derived"
+      ],
+      "title": "FactOrigin",
+      "type": "string"
+    },
+    "FactRecord": {
+      "additionalProperties": false,
+      "description": "A ground fact such as ``HasSymptom(P1, ChestPain)``.",
+      "properties": {
+        "predicate": {
+          "pattern": "^[A-Z][A-Za-z0-9_]*$",
+          "title": "Predicate",
+          "type": "string"
+        },
+        "args": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "title": "Args",
+          "type": "array"
+        },
+        "origin": {
+          "$ref": "#/$defs/FactOrigin",
+          "default": "perception"
+        },
+        "rule_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "rule that derived the fact, if any",
+          "title": "Rule Id"
+        }
+      },
+      "required": [
+        "predicate"
+      ],
+      "title": "FactRecord",
+      "type": "object"
+    },
+    "Patient": {
+      "additionalProperties": false,
+      "description": "A patient of the emergency department.\n\n``vitals_history`` is ordered by time; its last record is the current state.\nA form entry with a single measurement is simply a history of length 1.",
+      "properties": {
+        "id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "age": {
+          "maximum": 120,
+          "minimum": 0,
+          "title": "Age",
+          "type": "integer"
+        },
+        "arrival_time": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Arrival Time",
+          "type": "integer"
+        },
+        "symptoms": {
+          "items": {
+            "$ref": "#/$defs/Symptom"
+          },
+          "title": "Symptoms",
+          "type": "array"
+        },
+        "vitals_history": {
+          "items": {
+            "$ref": "#/$defs/VitalsRecord"
+          },
+          "minItems": 1,
+          "title": "Vitals History",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/PatientStatus",
+          "default": "waiting"
+        }
+      },
+      "required": [
+        "id",
+        "age",
+        "vitals_history"
+      ],
+      "title": "Patient",
+      "type": "object"
+    },
+    "PatientArrival": {
+      "additionalProperties": false,
+      "description": "A new patient enters the emergency department.",
+      "properties": {
+        "time": {
+          "description": "simulation tick at which the event occurs",
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "const": "patient_arrival",
+          "default": "patient_arrival",
+          "title": "Type",
+          "type": "string"
+        },
+        "patient": {
+          "$ref": "#/$defs/Patient"
+        }
+      },
+      "required": [
+        "time",
+        "patient"
+      ],
+      "title": "PatientArrival",
+      "type": "object"
+    },
+    "PatientStatus": {
+      "description": "Lifecycle of a patient inside the simulated department.",
+      "enum": [
+        "waiting",
+        "under_treatment",
+        "in_icu",
+        "discharged"
+      ],
+      "title": "PatientStatus",
+      "type": "string"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "description": "Ordered sequence of actions produced by the planner.",
+      "properties": {
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/PlanStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "goal": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Goal",
+          "type": "array"
+        },
+        "valid": {
+          "default": false,
+          "title": "Valid",
+          "type": "boolean"
+        },
+        "nodes_expanded": {
+          "default": 0,
+          "title": "Nodes Expanded",
+          "type": "integer"
+        }
+      },
+      "title": "Plan",
+      "type": "object"
+    },
+    "PlanStep": {
+      "additionalProperties": false,
+      "description": "A grounded STRIPS action with its preconditions and effects.",
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "maxLength": 32,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Args",
+          "type": "array"
+        },
+        "preconditions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preconditions",
+          "type": "array"
+        },
+        "add_effects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Add Effects",
+          "type": "array"
+        },
+        "del_effects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Del Effects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "args"
+      ],
+      "title": "PlanStep",
+      "type": "object"
+    },
+    "Prediction": {
+      "additionalProperties": false,
+      "description": "Risk prediction of the ML or DL component; becomes ``ML_Risk`` / ``DL_Risk`` in the KB.",
+      "properties": {
+        "patient_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "ML",
+            "DL"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "risk": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "probability": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Probability",
+          "type": "number"
+        },
+        "probabilities": {
+          "additionalProperties": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/RiskLevel"
+          },
+          "title": "Probabilities",
+          "type": "object"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "source",
+        "risk",
+        "probability",
+        "probabilities",
+        "model_version"
+      ],
+      "title": "Prediction",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "description": "Resource requirements of one patient, as concluded by the reasoning engine.\n\n``justification`` lists the KB facts that support the requirement so the\ndecision stays explainable end to end.",
+      "properties": {
+        "patient_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/$defs/RiskLevel"
+        },
+        "needs": {
+          "items": {
+            "$ref": "#/$defs/ResourceNeed"
+          },
+          "title": "Needs",
+          "type": "array"
+        },
+        "justification": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Justification",
+          "type": "array"
+        }
+      },
+      "required": [
+        "patient_id",
+        "priority"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "ResourceKind": {
+      "description": "Kinds of hospital resources. Every resource is exclusive (one patient at a time).",
+      "enum": [
+        "doctor",
+        "nurse",
+        "er_bed",
+        "icu_bed",
+        "exam_room",
+        "monitor"
+      ],
+      "title": "ResourceKind",
+      "type": "string"
+    },
+    "ResourceNeed": {
+      "additionalProperties": false,
+      "description": "One resource a patient needs; ``specialty`` only constrains doctors.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ResourceKind"
+        },
+        "specialty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Specialty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ResourceNeed",
+      "type": "object"
+    },
+    "ResourceStatusChange": {
+      "additionalProperties": false,
+      "description": "A resource goes out of service (operational=False) or comes back.",
+      "properties": {
+        "time": {
+          "description": "simulation tick at which the event occurs",
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "const": "resource_status_change",
+          "default": "resource_status_change",
+          "title": "Type",
+          "type": "string"
+        },
+        "resource_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "operational": {
+          "title": "Operational",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "time",
+        "resource_id",
+        "operational"
+      ],
+      "title": "ResourceStatusChange",
+      "type": "object"
+    },
+    "RiskLevel": {
+      "description": "Risk categories predicted by ML/DL and used by the reasoning engine.",
+      "enum": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ],
+      "title": "RiskLevel",
+      "type": "string"
+    },
+    "SearchStats": {
+      "additionalProperties": false,
+      "description": "Measured cost of a search run (reported in experiments).",
+      "properties": {
+        "expanded": {
+          "default": 0,
+          "title": "Expanded",
+          "type": "integer"
+        },
+        "generated": {
+          "default": 0,
+          "title": "Generated",
+          "type": "integer"
+        },
+        "max_frontier": {
+          "default": 0,
+          "title": "Max Frontier",
+          "type": "integer"
+        },
+        "time_ms": {
+          "default": 0.0,
+          "title": "Time Ms",
+          "type": "number"
+        }
+      },
+      "title": "SearchStats",
+      "type": "object"
+    },
+    "Specialty": {
+      "description": "Doctor specialties.",
+      "enum": [
+        "general",
+        "cardiology",
+        "pulmonology",
+        "surgery"
+      ],
+      "title": "Specialty",
+      "type": "string"
+    },
+    "Symptom": {
+      "description": "Symptoms that can be reported for a patient.",
+      "enum": [
+        "chest_pain",
+        "shortness_of_breath",
+        "fever",
+        "abdominal_pain",
+        "headache",
+        "confusion",
+        "syncope",
+        "trauma",
+        "cough",
+        "nausea"
+      ],
+      "title": "Symptom",
+      "type": "string"
+    },
+    "VitalsRecord": {
+      "additionalProperties": false,
+      "description": "Vitals recorded at measurement index ``t`` (used by the Deep Learning component).\n\n``t`` is a per-patient measurement index (one record per monitoring\ninterval), independent of the simulation clock ``HospitalState.time``.",
+      "properties": {
+        "heart_rate": {
+          "description": "beats/min",
+          "maximum": 250,
+          "minimum": 20,
+          "title": "Heart Rate",
+          "type": "number"
+        },
+        "systolic_bp": {
+          "description": "mmHg",
+          "maximum": 260,
+          "minimum": 40,
+          "title": "Systolic Bp",
+          "type": "number"
+        },
+        "spo2": {
+          "description": "oxygen saturation, %",
+          "maximum": 100,
+          "minimum": 50,
+          "title": "Spo2",
+          "type": "number"
+        },
+        "temperature": {
+          "description": "degrees Celsius",
+          "maximum": 45,
+          "minimum": 30,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "respiratory_rate": {
+          "description": "breaths/min",
+          "maximum": 70,
+          "minimum": 4,
+          "title": "Respiratory Rate",
+          "type": "number"
+        },
+        "t": {
+          "minimum": 0,
+          "title": "T",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "heart_rate",
+        "systolic_bp",
+        "spo2",
+        "temperature",
+        "respiratory_rate",
+        "t"
+      ],
+      "title": "VitalsRecord",
+      "type": "object"
+    },
+    "VitalsUpdate": {
+      "additionalProperties": false,
+      "description": "New measurements (and optionally new symptoms) for an existing patient.",
+      "properties": {
+        "time": {
+          "description": "simulation tick at which the event occurs",
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "const": "vitals_update",
+          "default": "vitals_update",
+          "title": "Type",
+          "type": "string"
+        },
+        "patient_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/VitalsRecord"
+        },
+        "new_symptoms": {
+          "items": {
+            "$ref": "#/$defs/Symptom"
+          },
+          "title": "New Symptoms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "time",
+        "patient_id",
+        "record"
+      ],
+      "title": "VitalsUpdate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Everything the agent did in one deliberation cycle (for UI, logs and report).",
+  "properties": {
+    "cycle": {
+      "title": "Cycle",
+      "type": "integer"
+    },
+    "time": {
+      "title": "Time",
+      "type": "integer"
+    },
+    "trigger": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "patient_arrival": "#/$defs/PatientArrival",
+              "resource_status_change": "#/$defs/ResourceStatusChange",
+              "vitals_update": "#/$defs/VitalsUpdate"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PatientArrival"
+            },
+            {
+              "$ref": "#/$defs/ResourceStatusChange"
+            },
+            {
+              "$ref": "#/$defs/VitalsUpdate"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trigger"
+    },
+    "predictions": {
+      "items": {
+        "$ref": "#/$defs/Prediction"
+      },
+      "title": "Predictions",
+      "type": "array"
+    },
+    "new_facts": {
+      "items": {
+        "$ref": "#/$defs/FactRecord"
+      },
+      "title": "New Facts",
+      "type": "array"
+    },
+    "inference_trace": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Inference Trace",
+      "type": "array"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "allocation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Allocation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Plan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "replan_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Replan Reason"
+    }
+  },
+  "required": [
+    "cycle",
+    "time"
+  ],
+  "title": "DecisionTrace",
+  "type": "object"
+}

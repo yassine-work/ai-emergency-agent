@@ -1,0 +1,80 @@
+{
+  "$defs": {
+    "PlanStep": {
+      "additionalProperties": false,
+      "description": "A grounded STRIPS action with its preconditions and effects.",
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "maxLength": 32,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Args",
+          "type": "array"
+        },
+        "preconditions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preconditions",
+          "type": "array"
+        },
+        "add_effects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Add Effects",
+          "type": "array"
+        },
+        "del_effects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Del Effects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "args"
+      ],
+      "title": "PlanStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Ordered sequence of actions produced by the planner.",
+  "properties": {
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/PlanStep"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "goal": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Goal",
+      "type": "array"
+    },
+    "valid": {
+      "default": false,
+      "title": "Valid",
+      "type": "boolean"
+    },
+    "nodes_expanded": {
+      "default": 0,
+      "title": "Nodes Expanded",
+      "type": "integer"
+    }
+  },
+  "title": "Plan",
+  "type": "object"
+}

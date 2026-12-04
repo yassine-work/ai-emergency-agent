@@ -1,0 +1,438 @@
+{
+  "$defs": {
+    "Assignment": {
+      "additionalProperties": false,
+      "description": "A resource currently committed to a patient.",
+      "properties": {
+        "patient_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "resource_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Resource Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "resource_id"
+      ],
+      "title": "Assignment",
+      "type": "object"
+    },
+    "HospitalState": {
+      "additionalProperties": false,
+      "description": "Complete state of the environment at time ``time``.\n\nInvariants checked on construction: unique ids, assignments reference\nexisting entities, a resource is assigned to at most one patient, and only\noperational resources are assigned.",
+      "properties": {
+        "time": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "patients": {
+          "items": {
+            "$ref": "#/$defs/Patient"
+          },
+          "title": "Patients",
+          "type": "array"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/Resource"
+          },
+          "title": "Resources",
+          "type": "array"
+        },
+        "assignments": {
+          "items": {
+            "$ref": "#/$defs/Assignment"
+          },
+          "title": "Assignments",
+          "type": "array"
+        },
+        "care_facts": {
+          "description": "completed care steps, e.g. 'Evaluated(P1)', 'Monitored(P1)' (used when re-planning)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Care Facts",
+          "type": "array"
+        }
+      },
+      "title": "HospitalState",
+      "type": "object"
+    },
+    "Patient": {
+      "additionalProperties": false,
+      "description": "A patient of the emergency department.\n\n``vitals_history`` is ordered by time; its last record is the current state.\nA form entry with a single measurement is simply a history of length 1.",
+      "properties": {
+        "id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "age": {
+          "maximum": 120,
+          "minimum": 0,
+          "title": "Age",
+          "type": "integer"
+        },
+        "arrival_time": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Arrival Time",
+          "type": "integer"
+        },
+        "symptoms": {
+          "items": {
+            "$ref": "#/$defs/Symptom"
+          },
+          "title": "Symptoms",
+          "type": "array"
+        },
+        "vitals_history": {
+          "items": {
+            "$ref": "#/$defs/VitalsRecord"
+          },
+          "minItems": 1,
+          "title": "Vitals History",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/PatientStatus",
+          "default": "waiting"
+        }
+      },
+      "required": [
+        "id",
+        "age",
+        "vitals_history"
+      ],
+      "title": "Patient",
+      "type": "object"
+    },
+    "PatientArrival": {
+      "additionalProperties": false,
+      "description": "A new patient enters the emergency department.",
+      "properties": {
+        "time": {
+          "description": "simulation tick at which the event occurs",
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "const": "patient_arrival",
+          "default": "patient_arrival",
+          "title": "Type",
+          "type": "string"
+        },
+        "patient": {
+          "$ref": "#/$defs/Patient"
+        }
+      },
+      "required": [
+        "time",
+        "patient"
+      ],
+      "title": "PatientArrival",
+      "type": "object"
+    },
+    "PatientStatus": {
+      "description": "Lifecycle of a patient inside the simulated department.",
+      "enum": [
+        "waiting",
+        "under_treatment",
+        "in_icu",
+        "discharged"
+      ],
+      "title": "PatientStatus",
+      "type": "string"
+    },
+    "Resource": {
+      "additionalProperties": false,
+      "description": "A hospital resource (doctor, nurse, bed, room, equipment).",
+      "properties": {
+        "id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ResourceKind"
+        },
+        "specialty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Specialty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "operational": {
+          "default": true,
+          "title": "Operational",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "title": "Resource",
+      "type": "object"
+    },
+    "ResourceKind": {
+      "description": "Kinds of hospital resources. Every resource is exclusive (one patient at a time).",
+      "enum": [
+        "doctor",
+        "nurse",
+        "er_bed",
+        "icu_bed",
+        "exam_room",
+        "monitor"
+      ],
+      "title": "ResourceKind",
+      "type": "string"
+    },
+    "ResourceStatusChange": {
+      "additionalProperties": false,
+      "description": "A resource goes out of service (operational=False) or comes back.",
+      "properties": {
+        "time": {
+          "description": "simulation tick at which the event occurs",
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "const": "resource_status_change",
+          "default": "resource_status_change",
+          "title": "Type",
+          "type": "string"
+        },
+        "resource_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "operational": {
+          "title": "Operational",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "time",
+        "resource_id",
+        "operational"
+      ],
+      "title": "ResourceStatusChange",
+      "type": "object"
+    },
+    "Specialty": {
+      "description": "Doctor specialties.",
+      "enum": [
+        "general",
+        "cardiology",
+        "pulmonology",
+        "surgery"
+      ],
+      "title": "Specialty",
+      "type": "string"
+    },
+    "Symptom": {
+      "description": "Symptoms that can be reported for a patient.",
+      "enum": [
+        "chest_pain",
+        "shortness_of_breath",
+        "fever",
+        "abdominal_pain",
+        "headache",
+        "confusion",
+        "syncope",
+        "trauma",
+        "cough",
+        "nausea"
+      ],
+      "title": "Symptom",
+      "type": "string"
+    },
+    "VitalsRecord": {
+      "additionalProperties": false,
+      "description": "Vitals recorded at measurement index ``t`` (used by the Deep Learning component).\n\n``t`` is a per-patient measurement index (one record per monitoring\ninterval), independent of the simulation clock ``HospitalState.time``.",
+      "properties": {
+        "heart_rate": {
+          "description": "beats/min",
+          "maximum": 250,
+          "minimum": 20,
+          "title": "Heart Rate",
+          "type": "number"
+        },
+        "systolic_bp": {
+          "description": "mmHg",
+          "maximum": 260,
+          "minimum": 40,
+          "title": "Systolic Bp",
+          "type": "number"
+        },
+        "spo2": {
+          "description": "oxygen saturation, %",
+          "maximum": 100,
+          "minimum": 50,
+          "title": "Spo2",
+          "type": "number"
+        },
+        "temperature": {
+          "description": "degrees Celsius",
+          "maximum": 45,
+          "minimum": 30,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "respiratory_rate": {
+          "description": "breaths/min",
+          "maximum": 70,
+          "minimum": 4,
+          "title": "Respiratory Rate",
+          "type": "number"
+        },
+        "t": {
+          "minimum": 0,
+          "title": "T",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "heart_rate",
+        "systolic_bp",
+        "spo2",
+        "temperature",
+        "respiratory_rate",
+        "t"
+      ],
+      "title": "VitalsRecord",
+      "type": "object"
+    },
+    "VitalsUpdate": {
+      "additionalProperties": false,
+      "description": "New measurements (and optionally new symptoms) for an existing patient.",
+      "properties": {
+        "time": {
+          "description": "simulation tick at which the event occurs",
+          "minimum": 0,
+          "title": "Time",
+          "type": "integer"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "type": {
+          "const": "vitals_update",
+          "default": "vitals_update",
+          "title": "Type",
+          "type": "string"
+        },
+        "patient_id": {
+          "maxLength": 32,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Patient Id",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/VitalsRecord"
+        },
+        "new_symptoms": {
+          "items": {
+            "$ref": "#/$defs/Symptom"
+          },
+          "title": "New Symptoms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "time",
+        "patient_id",
+        "record"
+      ],
+      "title": "VitalsUpdate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A reproducible demonstration scenario.",
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "initial_state": {
+      "$ref": "#/$defs/HospitalState"
+    },
+    "events": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "patient_arrival": "#/$defs/PatientArrival",
+            "resource_status_change": "#/$defs/ResourceStatusChange",
+            "vitals_update": "#/$defs/VitalsUpdate"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/PatientArrival"
+          },
+          {
+            "$ref": "#/$defs/ResourceStatusChange"
+          },
+          {
+            "$ref": "#/$defs/VitalsUpdate"
+          }
+        ]
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "initial_state"
+  ],
+  "title": "Scenario",
+  "type": "object"
+}
