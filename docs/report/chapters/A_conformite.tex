@@ -1,5 +1,65 @@
-% Auteur : E3 (compilation)
+% Auteur : E3 (compilation), vérifié par toute l'équipe
 \chapter{Matrice de conformité à l'énoncé}
 \label{chap:conformite}
 
-% A rédiger en Phase 4 (contenu basé uniquement sur le code et les résultats réels).
+Chaque exigence de l'énoncé est reliée au code qui la réalise, au test qui la vérifie et à la
+section du rapport qui la décrit. Les chemins sont relatifs à \texttt{emergency\_agent/} sauf mention
+contraire.
+
+{\footnotesize
+\begin{longtable}{L{4.4cm}L{4.8cm}L{4.3cm}L{1.1cm}}
+\toprule
+Exigence de l'énoncé & Réalisation (code) & Test & Section \\
+\midrule
+\endhead
+\multicolumn{4}{l}{\textbf{Général}} \\
+Simulation, pas de diagnostic réel & \texttt{DISCLAIMER\_FR} affiché par l'interface, la CLI, les journaux ; rapport ; slides & \texttt{test\_interface} & p.~de garde \\
+Pas de LLM, Python & aucune dépendance de modèle de langage (\texttt{requirements.txt}) & -- & \ref{chap:architecture} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Bloc 1}} \\
+Entités : patients, symptômes, mesures, médecins, infirmiers, lits, USI, équipements, affectations, attente, traitement & \texttt{contracts/domain.py}, \texttt{contracts/enums.py} & \texttt{test\_contracts} & \ref{chap:bloc1_environnement} \\
+Prédicats de l'énoncé (\pred{Patient}, \pred{Age}, \pred{Doctor}, \pred{Type(ICU1,ICU)}\dots) & \texttt{environment/facts.py} & \texttt{test\_environment} & \ref{chap:bloc1_environnement} \\
+État et mise à jour (arrivée, indisponibilité, évolution) & \texttt{environment/world.py}, \texttt{contracts/events.py} & \texttt{test\_environment} & \ref{chap:bloc1_environnement} \\
+Objectifs de l'agent & \texttt{environment/objectives.py} & \texttt{test\_search} & \ref{chap:bloc1_environnement} \\
+Interface structurée convertie en faits & \texttt{interface/streamlit\_app.py}, \texttt{interface/cli.py}, scénarios JSON & \texttt{test\_interface} & \ref{chap:bloc6_integration} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Bloc 2}} \\
+KB de faits et de règles & \texttt{logic/kb.py}, \texttt{logic/rules.py} (34 règles) & \texttt{test\_logic} & \ref{chap:bloc2_logique}, \ref{chap:regles} \\
+Règles de l'énoncé (\pred{HighRisk}, \pred{RequiresUrgentEvaluation}, \pred{RequiresICU}) & R10, R12, R20 & \texttt{test\_logic} & \ref{chap:bloc2_logique} \\
+Conclusions dérivées, non insérées & faits dérivés refusés par \texttt{tell} & \texttt{test\_derived\_facts\_cannot\_be\_told} & \ref{chap:bloc2_logique} \\
+Unification (exemple \pred{RequiresSpecialist}) & \texttt{logic/unify.py} & \texttt{test\_unification\_*} & \ref{chap:bloc2_logique} \\
+Déduction avec traces & \texttt{KnowledgeBase.infer}, \texttt{explain} & \texttt{test\_explain\_*} & \ref{chap:bloc2_logique} \\
+Résolution de \pred{RequiresICU(P1)?} avec trace & \texttt{logic/resolution.py} & \texttt{test\_resolution\_*} & \ref{chap:bloc2_logique} \\
+Intégration de \pred{DL\_Risk}/\pred{ML\_Risk} & règles L01--L07 & \texttt{test\_dl\_evidence\_leads\_to\_icu} & \ref{chap:bloc2_logique} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Bloc 3}} \\
+Jeu de données (âge, FC, TA, SpO2, T°, FR, symptômes ; 4 classes) & \texttt{learning/data/generator.py}, \texttt{docs/data.md} & \texttt{test\_learning\_ml} & \ref{sec:donnees} \\
+Prétraitement, sélection, découpage, entraînement, évaluation & \texttt{learning/ml/train.py} & \texttt{test\_learning\_ml} & \ref{chap:bloc3_ml} \\
+Plusieurs algorithmes justifiés (DT, RF, LR, SVM, $k$-NN) & \texttt{candidate\_models} & -- & \ref{tab:ml-compare} \\
+Prédiction intégrée (\pred{ML\_Risk}) & \texttt{learning/ml/predictor.py} & \texttt{test\_agent} & \ref{chap:bloc3_ml} \\
+DL temporel (LSTM ou GRU) & \texttt{learning/dl/} (GRU + ablation LSTM) & \texttt{test\_learning\_dl} & \ref{chap:bloc3_dl} \\
+Différence de rôle ML/DL & instantané contre séquence ; plafond oracle & -- & \ref{sec:ml-plafond}, \ref{chap:bloc3_dl} \\
+Métriques (exactitude, précision, rappel, F1, confusion) & \texttt{learning/evaluation.py}, \texttt{results/ml}, \texttt{results/dl} & -- & \ref{chap:bloc3_ml}, \ref{chap:bloc3_dl} \\
+Limites : données, complexité, surapprentissage, qualité, déséquilibre, incertitude & -- & -- & \ref{chap:bloc3_ml}, \ref{chap:limites_perspectives} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Bloc 4}} \\
+Formulation (état initial, états, actions, transitions, but, coût) & \texttt{search/problem.py} & \texttt{test\_search} & \ref{chap:bloc4_recherche} \\
+UCS et A* ; heuristique justifiée & \texttt{search/algorithms.py} ; preuve d'admissibilité & \texttt{test\_heuristic\_is\_admissible\_and\_consistent} & \ref{chap:bloc4_recherche} \\
+Comparaison (temps, états, coût, qualité) & \texttt{experiments/search\_comparison.py} & -- & \ref{tab:search} \\
+Besoins issus de la KB & \texttt{Requirement} $\rightarrow$ \texttt{AllocationProblem} & \texttt{test\_reference\_allocation\_matches\_statement} & \ref{chap:bloc4_recherche} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Bloc 5}} \\
+Actions avec préconditions et effets & \texttt{planning/strips.py} & \texttt{test\_statement\_preconditions\_of\_reserve\_icu} & \ref{chap:bloc5_planification} \\
+Séquence ordonnée valide & \texttt{planning/planner.py} & \texttt{test\_reference\_plan\_is\_valid\_and\_ordered} & \ref{chap:bloc5_planification} \\
+Pas d'action à précondition fausse & \texttt{validate}, surveillance d'exécution & \texttt{test\_validator\_*}, \texttt{test\_execution\_monitoring\_*} & \ref{chap:bloc5_planification} \\
+Distinction recherche / planification & -- & -- & \ref{chap:bloc5_planification} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Bloc 6}} \\
+Agent opérationnel de bout en bout & \texttt{agent/orchestrator.py} & \texttt{test\_scenario\_1\_end\_to\_end} & \ref{chap:bloc6_integration} \\
+Aucune décision isolée & ML/DL $\rightarrow$ KB $\rightarrow$ recherche $\rightarrow$ plan & \texttt{test\_without\_learning\_evidence\_no\_icu} & \ref{chap:architecture} \\
+Scénario dynamique : nouveau patient, USI indisponible & \texttt{scenarios/s2\_new\_critical\_icu\_down.json} & \texttt{test\_scenario\_2\_*} & \ref{chap:experiences_scenarios} \\
+Scénario dynamique : dégradation & \texttt{scenarios/s3\_p1\_deterioration.json} & \texttt{test\_scenario\_3\_*} & \ref{sec:sc3} \\
+Démonstration observable (prédictions, faits, conclusions, allocation, plan, changement) & interface Streamlit, \texttt{results/scenarios/*.log} & \texttt{test\_interface} & \ref{chap:bloc6_integration} \\
+\bottomrule
+\end{longtable}
+}

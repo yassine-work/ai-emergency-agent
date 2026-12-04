@@ -2,4 +2,68 @@
 \chapter{Introduction}
 \label{chap:introduction}
 
-% A rédiger en Phase 4 (contenu basé uniquement sur le code et les résultats réels).
+\section{Contexte et objectif}
+
+Un service d'urgences doit décider vite, avec des informations incomplètes et des ressources
+limitées : peu de lits de soins intensifs (USI), des médecins aux spécialités différentes, des patients
+dont l'état évolue d'une minute à l'autre. Ce projet utilise ce cadre comme \emph{cas d'étude
+pédagogique} pour répondre à la question centrale de l'énoncé :
+
+\begin{center}
+\emph{Comment différentes techniques d'intelligence artificielle peuvent-elles coopérer au sein d'un
+seul agent pour prendre des décisions dans un environnement d'urgence complexe et dynamique ?}
+\end{center}
+
+Nous avons conçu et implémenté en Python un agent unique. Il représente son environnement
+(Bloc~1), raisonne logiquement par déduction, unification et résolution (Bloc~2), apprend des profils
+de risque sur des données tabulaires et temporelles (Bloc~3), cherche une allocation des ressources
+(Bloc~4), planifie une séquence d'actions (Bloc~5) et reconsidère ses décisions quand l'environnement
+change (Bloc~6).
+
+\disclaimer
+
+\section{Principes directeurs}
+
+\begin{itemize}
+  \item \textbf{Aucune décision isolée.} Les modèles d'apprentissage produisent des \emph{preuves}
+  (\pred{ML\_Risk}, \pred{DL\_Risk}). La base de connaissances les \emph{interprète}. La recherche
+  \emph{choisit} une configuration et la planification la \emph{réalise}. Aucun composant ne décide seul.
+  \item \textbf{Implémentation des mécanismes formels par nous-mêmes.} L'unification, le chaînage avant,
+  la résolution, UCS, A* et le planificateur STRIPS sont écrits sans bibliothèque de logique ni de
+  planification.
+  \item \textbf{Honnêteté des résultats.} Tous les chiffres de ce rapport proviennent d'exécutions
+  réelles (graine 42), enregistrées dans le dossier \texttt{results/} du dépôt. Quand un résultat ne
+  correspondait pas à nos attentes, nous l'avons analysé plutôt que masqué
+  (sections~\ref{sec:ml-plafond}, \ref{sec:search-poids} et~\ref{sec:sc3}).
+  \item \textbf{Reproductibilité.} Les versions sont figées, les données sont générées par un script à
+  graine fixe, les modèles sont fournis et 111 tests unitaires et d'intégration (pytest) passent.
+\end{itemize}
+
+\section{Contributions principales}
+
+\begin{enumerate}
+  \item Un moteur logique du premier ordre : unification de Robinson avec test d'occurrence, chaînage
+  avant semi-naïf avec traces, résolution par réfutation (stratégie \emph{set-of-support}, extraction de
+  réponse) et prédicats de comparaison intégrés. Un test vérifie que résolution et chaînage avant donnent
+  les mêmes conclusions.
+  \item Un générateur de patients simulés à variables latentes. Il rend \emph{mesurable} la
+  complémentarité entre un modèle qui voit un instantané (forêt aléatoire, F1 macro 0,560) et un modèle
+  qui voit une séquence (GRU, F1 macro 0,763).
+  \item Une formulation de l'allocation des ressources en recherche dans un espace d'états. Elle prévoit
+  des modes dégradés et la continuité des soins, avec une heuristique A* prouvée admissible et cohérente.
+  \item Un planificateur STRIPS avec validateur indépendant, utilisé par l'agent pour \emph{détecter}
+  qu'un plan est devenu obsolète.
+  \item Un agent qui ne replanifie que si nécessaire : quand les besoins dérivés changent, quand une
+  ressource change ou quand une précondition du plan restant est violée. Il est démontré sur trois
+  scénarios, dont deux dynamiques.
+\end{enumerate}
+
+\section{Organisation du rapport}
+
+Le chapitre~\ref{chap:architecture} présente l'architecture et les contrats d'interface. Les
+chapitres~\ref{chap:bloc1_environnement} à~\ref{chap:bloc6_integration} traitent chacun un bloc de
+l'énoncé : choix, formalisation, résultats et limites. Le chapitre~\ref{chap:experiences_scenarios}
+déroule les trois scénarios de démonstration. Le chapitre~\ref{chap:limites_perspectives} discute les
+limites et les perspectives, et le chapitre~\ref{chap:repartition} donne la répartition du travail.
+L'annexe~\ref{chap:conformite} relie chaque exigence de l'énoncé au code et à la section qui la
+satisfait.

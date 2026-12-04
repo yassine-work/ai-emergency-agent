@@ -5,26 +5,61 @@
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
 \usepackage{lmodern}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,longtable}
+\usepackage{booktabs,tabularx,longtable,multirow}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{float}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt}
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\LARGE\bfseries}{\thechapter}{0.7em}{}
+\titlespacing*{\chapter}{0pt}{18pt}{12pt}
+% chapters follow each other without forcing a new page (keeps the report within 35 pages)
+\makeatletter
+\renewcommand\chapter{\par\addvspace{10pt}\global\@topnum\z@\@afterindentfalse\secdef\@chapter\@schapter}
+\makeatother
+\setcounter{tocdepth}{1}
+\usepackage{array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\sloppy\emergencystretch=2em
+% underscores in identifiers may break across lines
+\let\usorig\_ \renewcommand{\_}{\usorig\allowbreak}
 
 \graphicspath{{figures/}}
-\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
-
+\newtheorem{proposition}{Proposition}
+\definecolor{codebg}{gray}{0.96}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible,
+  backgroundcolor=\color{codebg},keepspaces=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c{c}}}1 {ô}{{\^o}}1
+           {î}{{\^i}}1 {ù}{{\`u}}1 {û}{{\^u}}1 {É}{{\'E}}1 {È}{{\`E}}1 {Ô}{{\^O}}1
+           {¬}{{$\neg$}}1 {∨}{{$\vee$}}1 {∧}{{$\wedge$}}1 {□}{{$\square$}}1 {⊢}{{$\vdash$}}1
+           {θ}{{$\theta$}}1 {→}{{$\rightarrow$}}1 {⇒}{{$\Rightarrow$}}1 {←}{{$\leftarrow$}}1
+           {⚠}{{/!\textbackslash}}3 {°}{{$^\circ$}}1 {≥}{{$\geq$}}1 {≤}{{$\leq$}}1 {×}{{$\times$}}1}
+\DeclareUnicodeCharacter{03B8}{\ensuremath{\theta}}
+\DeclareUnicodeCharacter{25A1}{\ensuremath{\square}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2228}{\ensuremath{\vee}}
+\DeclareUnicodeCharacter{22A2}{\ensuremath{\vdash}}
+\DeclareUnicodeCharacter{21D2}{\ensuremath{\Rightarrow}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\newcommand{\pred}[1]{\texttt{#1}}
 \newcommand{\disclaimer}{%
-  \begin{center}\fbox{\parbox{0.9\linewidth}{\textbf{Avertissement.} Simulation pédagogique
+  \begin{center}\fbox{\parbox{0.92\linewidth}{\textbf{Avertissement.} Simulation pédagogique
   d'aide à la décision. Ce système ne fournit aucun diagnostic médical ni aucune recommandation
   de traitement réels. Les données patients sont simulées.}}\end{center}}
 
-\title{\textbf{Agent intelligent intégré pour la gestion des urgences}\\[0.5em]
+\title{\textbf{Agent intelligent intégré pour la gestion des urgences}\\[0.6em]
   \large GL4 -- Intelligence Artificielle -- Rapport technique}
 \author{E1 \and E2 \and E3 \and E4 \and E5}
 \date{Décembre 2026}
@@ -33,6 +68,7 @@
 \maketitle
 \disclaimer
 \tableofcontents
+\clearpage
 
 \input{chapters/01_introduction}
 \input{chapters/02_architecture}
@@ -47,6 +83,20 @@
 \input{chapters/11_limites_perspectives}
 \input{chapters/12_repartition}
 
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{russell} S. Russell, P. Norvig. \emph{Artificial Intelligence: A Modern Approach}, 4\textsuperscript{e} éd., Pearson, 2021.
+\bibitem{robinson} J. A. Robinson. A Machine-Oriented Logic Based on the Resolution Principle. \emph{Journal of the ACM}, 12(1), 1965.
+\bibitem{wos} L. Wos, G. Robinson, D. Carson. Efficiency and Completeness of the Set of Support Strategy in Theorem Proving. \emph{Journal of the ACM}, 12(4), 1965.
+\bibitem{fikes} R. Fikes, N. Nilsson. STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving. \emph{Artificial Intelligence}, 2(3--4), 1971.
+\bibitem{hart} P. Hart, N. Nilsson, B. Raphael. A Formal Basis for the Heuristic Determination of Minimum Cost Paths. \emph{IEEE Trans. SSC}, 4(2), 1968.
+\bibitem{cho} K. Cho et al. Learning Phrase Representations using RNN Encoder--Decoder for Statistical Machine Translation. \emph{EMNLP}, 2014.
+\bibitem{hochreiter} S. Hochreiter, J. Schmidhuber. Long Short-Term Memory. \emph{Neural Computation}, 9(8), 1997.
+\bibitem{guo2017} C. Guo, G. Pleiss, Y. Sun, K. Weinberger. On Calibration of Modern Neural Networks. \emph{ICML}, 2017.
+\bibitem{news2} Royal College of Physicians. \emph{National Early Warning Score (NEWS) 2}, Londres, 2017.
+\end{thebibliography}
+
 \appendix
 \input{chapters/A_conformite}
+\input{chapters/B_regles}
 \end{document}

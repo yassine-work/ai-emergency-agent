@@ -2,4 +2,43 @@
 \chapter{Répartition du travail}
 \label{chap:repartition}
 
-% A rédiger en Phase 4 (contenu basé uniquement sur le code et les résultats réels).
+Le travail a été découpé en parts équilibrées d'environ 20 points chacune, estimés en Phase~0.
+Chaque membre est responsable d'un périmètre technique, du chapitre correspondant du rapport, de sa
+partie de la présentation et de ses questions de soutenance. Les contrats de données ont été conçus
+ensemble au départ : ce sont eux qui ont permis de développer les blocs en parallèle.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lXXc}
+\toprule
+Membre & Périmètre technique & Rôle transverse & Chapitres \\
+\midrule
+\textbf{E1} & Bloc 1 (état, événements, état $\rightarrow$ faits, objectifs), orchestrateur (Bloc 6),
+interface Streamlit et CLI & architecture, contrats, intégration & \ref{chap:architecture},
+\ref{chap:bloc1_environnement}, \ref{chap:bloc6_integration} \\
+\textbf{E2} & Bloc 2 (termes, unification, KB, chaînage avant, résolution, 34 règles, extraction des
+besoins), fichiers de scénarios & responsable des tests (111 tests) & \ref{chap:bloc2_logique},
+\ref{chap:experiences_scenarios} \\
+\textbf{E3} & Bloc 3 ML, générateur de données commun & documentation des données, compilation du
+rapport & \ref{chap:bloc3_ml}, annexes \\
+\textbf{E4} & Bloc 3 DL (GRU, LSTM, références, calibration, variance inter-graines) & présentation,
+script de démonstration, plan~B & \ref{chap:bloc3_dl} \\
+\textbf{E5} & Bloc 4 (formulation, UCS, A*, heuristique, expériences), Bloc 5 (STRIPS,
+planificateur, validateur, exécution) & cohérence rapport/code des blocs 4--5 &
+\ref{chap:bloc4_recherche}, \ref{chap:bloc5_planification} \\
+\bottomrule
+\end{tabularx}
+\caption{Répartition des responsabilités.}
+\end{table}
+
+\paragraph{Interfaces entre membres.} Les dépendances passent toutes par les contrats :
+\begin{itemize}
+  \item E3 et E4 produisent des \texttt{Prediction} ;
+  \item E2 les consomme sous forme de faits et produit des \texttt{Requirement} ;
+  \item E5 consomme ces \texttt{Requirement} et produit \texttt{Allocation} et \texttt{Plan} ;
+  \item E1 orchestre l'ensemble.
+\end{itemize}
+Les tests d'intégration (\texttt{tests/test\_agent.py}) vérifient ces jonctions de bout en bout.
+
+\paragraph{Méthode.} Une branche par bloc, avec relecture croisée avant fusion. Chaque membre doit
+pouvoir réexpliquer chaque ligne de son module : les questions de soutenance sont individuelles.

@@ -1,5 +1,125 @@
 % Auteur : E4
-\chapter{Bloc 3 -- Apprentissage profond sur séries temporelles}
+\chapter{Bloc 3 -- Apprentissage profond (séries temporelles)}
 \label{chap:bloc3_dl}
 
-% A rédiger en Phase 4 (contenu basé uniquement sur le code et les résultats réels).
+\section{Motivation et choix du modèle}
+
+Le chapitre précédent a montré que l'instantané plafonne (F1 macro oracle 0,636) parce que la
+\emph{tendance} est invisible. Les constantes d'un patient forment une séquence courte (3 à 8 mesures)
+et de longueur variable. Le choix naturel est un \textbf{réseau récurrent}. Nous avons écarté :
+\begin{itemize}
+  \item le CNN 1D, adapté aux motifs locaux mais pas au cumul d'une dérive lente ;
+  \item le Transformer, surdimensionné pour 8 pas de temps et 4800 séquences, avec un risque élevé de
+  surapprentissage ;
+  \item le MLP sur la séquence aplatie, qui ne gère pas les longueurs variables.
+\end{itemize}
+Le modèle principal est un \textbf{GRU} \cite{cho} ; un \textbf{LSTM} \cite{hochreiter} sert d'ablation. Les deux variantes sont
+implémentées par la même classe \texttt{RecurrentRiskClassifier}.
+
+\section{Architecture et entraînement}
+
+\begin{itemize}
+  \item \textbf{Entrée} : séquence des 5 constantes, normalisées (moyenne et écart-type appris sur
+  l'entraînement), et l'âge, concaténé à l'état caché final.
+  \item \textbf{Longueur variable} : les séquences sont \emph{empaquetées}
+  (\texttt{pack\_padded\_sequence}), donc le remplissage n'influence pas l'état caché. À l'entraînement,
+  chaque séquence est tronquée à une longueur aléatoire entre 3 et 8 (augmentation). Le modèle apprend
+  ainsi à prédire avec un historique partiel, comme dans l'agent où un patient vient d'arriver.
+  \item \textbf{Couches} : GRU à une couche (32 unités) $\rightarrow$ dropout 0,2 $\rightarrow$ couche
+  linéaire vers 4 classes. Cela fait 5028 paramètres, contre 6308 pour le LSTM.
+  \item \textbf{Optimisation} : Adam (taux 0,003), lots de 128, entropie croisée pondérée par l'inverse
+  de la fréquence des classes.
+  \item \textbf{Régularisation} : dropout, et arrêt anticipé sur le F1 macro de validation (15\,\% de
+  l'entraînement, patience 12, au plus 80 époques). Les poids de la meilleure époque sont restaurés.
+  \item \textbf{Calibration} : \emph{temperature scaling} \cite{guo2017} ajusté sur la validation
+  ($T = 0{,}9$ pour le GRU).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{dl_learning_curve.png}
+\caption{Courbes d'apprentissage du GRU (perte d'entraînement et F1 macro de validation). Meilleure
+époque : 18 ; arrêt à l'époque 30.}
+\end{figure}
+
+\section{Résultats}
+
+Tous les modèles sont évalués sur \emph{le même} test que le ML (1200 patients).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Modèle & Entrée & F1 macro & Exact. & Rappel Crit. & F1 dégrad. \\
+\midrule
+Rég. logistique & instantané & 0,473 & 0,587 & 0,641 & -- \\
+Forêt aléat. (ML) & instantané & 0,560 & 0,691 & 0,308 & 0,344 \\
+Rég. logistique & var. de tendance & 0,633 & 0,673 & 0,821 & 0,590 \\
+\textbf{GRU} (calibré) & séquence & 0,763 & 0,793 & \textbf{0,872} & \textbf{0,706} \\
+LSTM (calibré) & séquence & \textbf{0,768} & \textbf{0,796} & 0,846 & 0,688 \\
+\bottomrule
+\end{tabular}
+\caption{DL contre références sur le jeu de test commun (graine 42).}
+\label{tab:dl}
+\end{table}
+
+\paragraph{Lecture.} La référence « variables de tendance » (dernière valeur, pente des moindres carrés et variation totale de chaque
+constante, puis régression logistique) mesure ce qu'apporte la tendance \emph{calculée à la main} :
+0,473 $\rightarrow$ 0,633. Le GRU va plus loin (0,763) car il apprend lui-même quelles combinaisons
+temporelles comptent. Sur les patients qui se dégradent, le gain par rapport au ML est le plus fort
+(0,344 $\rightarrow$ 0,706). C'est exactement la situation où une alerte précoce est utile.
+
+\paragraph{Historique partiel.} Avec 4 mesures seulement, le GRU obtient un F1 macro de 0,734 et un
+rappel Critical de 0,859, contre 0,724 et 0,756 pour le LSTM. L'augmentation par troncature rend le
+modèle utilisable dès les premières mesures. En dessous de 2 mesures, \texttt{DLRiskPredictor}
+\emph{s'abstient} et seule la preuve ML est utilisée.
+
+\paragraph{Calibration.} Le temperature scaling ne change pas l'$\arg\max$ (F1 inchangé, 0,763). Il
+réduit l'ECE de 0,032 à 0,019 et la log-loss de 0,514 à 0,511.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.46\linewidth]{dl_confusion.png}\hfill
+\includegraphics[width=0.46\linewidth]{dl_reliability.png}
+\caption{GRU calibré : matrice de confusion (test) et diagramme de fiabilité. Aucun patient Critical
+n'est prédit Low ou Medium.}
+\end{figure}
+
+\section{GRU contre LSTM : variance sur 5 graines}
+
+Une seule graine ne suffit pas pour départager deux modèles proches. Nous avons donc ré-entraîné les
+deux architectures avec 5 graines (42, 1, 2, 3, 4), sur les mêmes données
+(\texttt{experiments/dl\_seed\_variance.py}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & F1 macro (moyenne $\pm$ écart-type) & Rappel Critical (moyenne $\pm$ écart-type) \\
+\midrule
+GRU & $0{,}765 \pm 0{,}003$ & $0{,}879 \pm 0{,}030$ \\
+LSTM & $0{,}755 \pm 0{,}012$ & $0{,}862 \pm 0{,}031$ \\
+\bottomrule
+\end{tabular}
+\caption{Variance inter-graines (écart-type d'échantillon, $n=5$).}
+\end{table}
+
+Avec la graine 42 seule, le LSTM paraissait meilleur (0,768 contre 0,763). Sur 5 graines, le GRU est
+légèrement meilleur en moyenne et surtout \emph{quatre fois plus stable} (écart-type 0,003 contre
+0,012), avec 20\,\% de paramètres en moins. L'écart moyen reste faible par rapport à la variance du
+LSTM : nous retenons le GRU pour sa stabilité et sa simplicité, pas pour une supériorité nette.
+
+\section{Intégration et complémentarité avec le ML}
+
+\texttt{DLRiskPredictor} produit \pred{DL\_Risk(P,classe,p)}. Les deux modèles alimentent la
+\emph{même} KB, via des règles distinctes et des seuils de confiance (L01--L06) : aucun ne décide seul,
+et l'un compense les faiblesses de l'autre. Le ML fonctionne dès la première mesure ; le DL détecte les
+tendances. Le scénario~3 (section~\ref{sec:sc3}) le montre : le DL déclenche le besoin d'USI une mesure
+avant le ML.
+
+\section{Limites}
+L'avantage du DL est en partie \emph{construit} par le générateur : l'étiquette dépend de la tendance.
+Ce choix est assumé (c'est le principe de la surveillance continue), mais les chiffres mesurent la
+capacité à retrouver une structure connue, pas une performance clinique. Le pas de temps est régulier
+et les séquences sont courtes. Sur des données réelles, des mesures irrégulières demanderaient un
+encodage explicite du temps.

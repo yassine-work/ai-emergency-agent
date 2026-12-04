@@ -1,5 +1,119 @@
 % Auteur : E5
-\chapter{Bloc 5 -- Planification}
+\chapter{Bloc 5 -- Planification des actions}
 \label{chap:bloc5_planification}
 
-% A rédiger en Phase 4 (contenu basé uniquement sur le code et les résultats réels).
+\section{Rôle : du \emph{quoi} au \emph{comment}}
+
+La recherche répond à la question « \emph{quelles} ressources pour quel patient ? ». La planification
+répond à « \emph{dans quel ordre} agir pour mettre cette allocation en place et réaliser les soins ? ».
+Elle produit une séquence d'actions dont les préconditions sont garanties.
+
+\section{Modèle STRIPS}
+
+Nous utilisons le formalisme STRIPS \cite{fikes}. 
+Un état est un ensemble de faits clos. Une action instanciée a des préconditions $\mathit{Pre}$, une
+liste d'ajouts $\mathit{Add}$ et une liste de retraits $\mathit{Del}$. Elle est applicable dans $s$ si
+$\mathit{Pre} \subseteq s$, et elle produit $(s \setminus \mathit{Del}) \cup \mathit{Add}$. Les
+schémas sont définis dans \texttt{planning/strips.py} :
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabularx}{\linewidth}{L{3.3cm}YL{3.4cm}L{2.6cm}}
+\toprule
+Action & Préconditions & Ajouts & Retraits \\
+\midrule
+\texttt{ReserveICUBed(p,b)} & \pred{Allocated(p,b)}, \pred{Available(b)}, \pred{ICUBed(b)}, \pred{CriticalRisk(p)} & \pred{ICUReserved(p,b)}, \pred{Holds(p,b)} & \pred{Available(b)} \\
+\texttt{AssignDoctor(p,d)} (et \texttt{AssignNurse}, \texttt{ReserveERBed}, \texttt{ReserveExamRoom}, réservation du moniteur) & \pred{Allocated(p,d)}, \pred{Available(d)}, \pred{Doctor(d)} & \pred{DoctorAssigned(p,d)}, \pred{Holds(p,d)} & \pred{Available(d)} \\
+\texttt{UrgentEvaluation(p,d)} & \pred{DoctorAssigned(p,d)}, \pred{RequiresUrgentEvaluation(p)} & \pred{Evaluated(p)} & -- \\
+\texttt{StandardEvaluation(p,d)} & \pred{DoctorAssigned(p,d)}, \pred{NotUrgent(p)} & \pred{Evaluated(p)} & -- \\
+\texttt{TransferToICU(p,b)} & \pred{ICUReserved(p,b)}, \pred{Evaluated(p)}, \pred{PatientWaiting(p)} & \pred{InICU(p)}, \pred{InBed(p)} & \pred{PatientWaiting(p)} \\
+\texttt{TransferToERBed(p,b)} & \pred{ERBedReserved(p,b)}, \pred{PatientWaiting(p)} & \pred{InERBed(p)}, \pred{InBed(p)} & \pred{PatientWaiting(p)} \\
+\texttt{ExamineInRoom(p,r)} & \pred{ExamRoomReserved(p,r)} & \pred{Examined(p)} & -- \\
+\texttt{StartICUMonitoring(p)} & \pred{InICU(p)} & \pred{Monitored(p)} & -- \\
+\texttt{StartMonitoring(p,m)} & \pred{InERBed(p)}, \pred{MonitorReserved(p,m)} & \pred{Monitored(p)} & -- \\
+\texttt{Reevaluate(p,d)} & \pred{Monitored(p)}, \pred{Evaluated(p)}, \pred{DoctorAssigned(p,d)} & \pred{Reevaluated(p)} & -- \\
+\texttt{ReleaseResource(p,r)} & \pred{ToRelease(p,r)} & \pred{Available(r)} & \pred{Holds(p,r)}, réservations \\
+\texttt{VacateBed(p,b)} & \pred{ToVacate(p,b)} & \pred{Available(b)}, \pred{PatientWaiting(p)} & \pred{Holds}, \pred{InBed}\dots \\
+\bottomrule
+\end{tabularx}
+\caption{Schémas d'actions STRIPS (extrait ; la liste complète est dans le code).}
+\end{table}
+
+Par rapport à l'exemple de l'énoncé, \texttt{AssignDoctor} exige \pred{Allocated(p,d)} (choix de
+la recherche) plutôt que \pred{PatientWaiting(p)} : un patient déjà en lit peut aussi recevoir un
+médecin. \pred{NotAvailable(d)} est représenté par le retrait de \pred{Available(d)}, équivalent en
+STRIPS. L'action \texttt{ReserveICUBed} reprend l'exemple de l'énoncé : elle exige \pred{CriticalRisk(p)} et
+\pred{Available(b)}. \pred{CriticalRisk} est un fait \emph{dérivé par la KB} et injecté dans l'état
+initial du planificateur. Le planificateur ne peut donc pas réserver de lit USI sans justification
+logique : un test vérifie qu'aucune réservation USI n'est possible si \pred{CriticalRisk} est absent.
+
+\section{Construction du problème}
+
+\texttt{build\_problem} assemble trois éléments :
+\begin{itemize}
+  \item l'\textbf{état initial} : faits de l'environnement (\pred{Available}, \pred{PatientWaiting},
+  types de ressources, soins déjà réalisés), faits de la KB utiles (\pred{CriticalRisk},
+  \pred{RequiresUrgentEvaluation}, \pred{NotUrgent}) et faits \pred{Allocated(p,r)} issus de la
+  recherche. Une ressource détenue par un patient alors que la nouvelle allocation la donne à un autre
+  produit \pred{ToRelease} (ou \pred{ToVacate} pour un lit) ;
+  \item le \textbf{but} : pour chaque patient servi, ses réservations, et selon les ressources
+  \pred{Evaluated}, \pred{InICU} ou \pred{InERBed}, \pred{Monitored}, \pred{Reevaluated},
+  \pred{Examined}. Pour toute ressource à libérer, \pred{Available(r)} est ajouté au but. Sans cet ajout,
+  un plan vide pouvait paraître valide lors d'une réallocation (erreur détectée par nos tests et
+  corrigée) ;
+  \item les \textbf{actions instanciées}, seulement pour les couples pertinents (patient, ressource
+  allouée), ce qui garde l'espace petit.
+\end{itemize}
+
+\section{Algorithme : A* dans l'espace des états STRIPS}
+
+Le planificateur est une recherche A* en avant. Son heuristique est
+\[
+h(s) = \left\lceil \frac{|\mathit{But} \setminus s|}{M} \right\rceil
+\]
+où $M$ est le plus grand nombre de faits du but qu'une seule action peut ajouter. Chaque action
+réalise au plus $M$ buts, donc $h$ ne surestime jamais le nombre d'actions restantes : elle est
+admissible, et le plan trouvé est de \textbf{longueur minimale}. À $f$ égal, les nœuds les plus profonds sont développés d'abord, puis les ex æquo sont départagés
+en faveur des libérations (pour rendre les ressources disponibles au plus tôt), puis des actions des
+patients les plus prioritaires. Les soins critiques apparaissent donc en tête du plan.
+
+Plan réel produit pour le scénario de référence (13 actions, 13 nœuds développés) :
+
+\begin{lstlisting}
+ 1. ReserveICUBed(P1,ICU1)      6. StartICUMonitoring(P1)    11. StandardEvaluation(P2,D2)
+ 2. AssignDoctor(P1,D1)         7. Reevaluate(P1,D1)         12. ReserveExamRoom(P3,EX1)
+ 3. UrgentEvaluation(P1,D1)     8. ReserveERBed(P2,ER1)      13. ExamineInRoom(P3,EX1)
+ 4. TransferToICU(P1,ICU1)      9. TransferToERBed(P2,ER1)
+ 5. AssignNurse(P1,N1)         10. AssignDoctor(P2,D2)
+\end{lstlisting}
+
+\section{Validation et exécution}
+
+\texttt{validate} rejoue un plan sur un état et renvoie la première précondition non satisfaite. Il est
+\emph{indépendant} du planificateur : il ne partage avec lui que le modèle STRIPS. Il sert trois fois :
+\begin{enumerate}
+  \item vérifier chaque plan produit (le plan est marqué \texttt{valid}) ;
+  \item détecter qu'un plan \emph{restant} est devenu obsolète après un événement. Dans le scénario~2,
+  la panne de l'USI invalide \texttt{StartICUMonitoring(P1)}, dont la précondition \pred{InICU(P1)}
+  n'est plus vraie ;
+  \item à l'exécution, avant chaque action (surveillance d'exécution, chapitre suivant).
+\end{enumerate}
+
+\texttt{execute\_step} traduit chaque action en transition de l'environnement (\texttt{assign},
+\texttt{set\_status}, \texttt{add\_care\_fact}, \texttt{release}). Un test vérifie que les faits obtenus
+par exécution réelle coïncident avec les effets prévus par le modèle STRIPS.
+
+\section{Recherche et planification : pourquoi les deux ?}
+
+Les deux blocs utilisent A*, mais dans des espaces différents. La recherche optimise un
+\emph{coût} sur des affectations ; l'ordre n'y existe pas. La planification minimise un \emph{nombre
+d'actions} sous contraintes de préconditions ; l'allocation y est fixée. Fusionner les deux ferait
+exploser l'espace (ordre $\times$ affectations), alors que la décomposition laisse chaque problème
+petit. Le prix à payer est que l'optimalité globale n'est plus garantie : un ordre d'actions ne peut pas
+remettre en cause l'allocation. Dans notre domaine, ce prix est faible, car toute allocation retenue est
+réalisable par construction.
+
+\section{Limites}
+Les actions durent toutes un pas et ne s'exécutent pas en parallèle (pas d'ordre partiel ni de
+durées). Il n'y a pas de ressources consommables. Un planificateur temporel (PDDL 2.1) serait l'étape
+suivante.

@@ -1,5 +1,174 @@
-% Auteur : E2 / E4
-\chapter{Expériences et scénarios de démonstration}
+% Auteurs : E2 (scénarios), E4 (démonstration), toute l'équipe
+\chapter{Scénarios de démonstration}
 \label{chap:experiences_scenarios}
 
-% A rédiger en Phase 4 (contenu basé uniquement sur le code et les résultats réels).
+Les trois scénarios sont des fichiers JSON (\texttt{scenarios/}), générés par
+\texttt{scripts/build\_scenarios.py} et validés par les contrats. \texttt{scripts/run\_scenarios.py}
+les rejoue et enregistre les journaux complets dans \texttt{results/scenarios/} (104, 289 et 186 lignes).
+Ces journaux servent aussi de plan~B pour la soutenance. Tous les extraits ci-dessous en sont tirés
+tels quels. Un test d'intégration par scénario vérifie automatiquement le comportement décrit.
+
+\section{Scénario 1 -- Référence de l'énoncé}
+
+\paragraph{Situation.} Trois patients, avec les données de l'énoncé :
+\begin{itemize}
+  \item P1 : 72 ans, douleur thoracique, dyspnée, FC 125, TAS 90, SpO2 88\,\%, quatre mesures
+  successives ;
+  \item P2 : 45 ans, fièvre modérée ;
+  \item P3 : 30 ans, douleur abdominale.
+\end{itemize}
+Ressources : D1 (cardiologue), D2 (généraliste), N1, N2, ER1, ER2, ICU1, EX1, MON1.
+
+\paragraph{Déroulement.}
+\begin{enumerate}
+  \item \textbf{Apprentissage} :
+  \begin{itemize}
+    \item P1 : \pred{DL\_Risk(P1,Critical,0.99)} et \pred{ML\_Risk(P1,Critical,0.89)} ;
+    \item P2 : \pred{DL\_Risk(P2,Low,0.71)} et \pred{ML\_Risk(P2,Low,0.42)} ;
+    \item P3 : prédit Low par les deux modèles.
+  \end{itemize}
+  \item \textbf{Déduction} : la KB contient 62 faits de base (56 de perception, 3 ML, 3 DL) et dérive
+  23 faits. Pour P1, elle dérive :
+  \begin{itemize}
+    \item \pred{LowBloodPressure} (R01) et \pred{Hypoxemia} (R02) ;
+    \item \pred{CriticalRisk} (L01) et \pred{HighRisk} (R10, règle de l'énoncé) ;
+    \item \pred{RequiresICU} (R20) et \pred{RequiresSpecialist(P1,Cardiology)} (R26).
+  \end{itemize}
+  P2 est fébrile, donc \pred{MediumRisk} et besoin d'un lit d'urgence. P3 a besoin d'une salle
+  d'examen (R27).
+  \item \textbf{Résolution} : la preuve de \pred{RequiresICU(P1)} en 3 étapes est donnée au
+  chapitre~\ref{chap:bloc2_logique}.
+  \item \textbf{Recherche} (A*, coût 0,50, 3 états développés, 31 générés) :
+  \begin{itemize}
+    \item P1 $\leftarrow$ ICU1, D1 (cardiologue), N1 ;
+    \item P2 $\leftarrow$ ER1, D2 ;
+    \item P3 $\leftarrow$ EX1.
+  \end{itemize}
+  C'est l'allocation attendue par l'énoncé.
+  \item \textbf{Planification} : plan valide de 13 actions. Celles de P1 viennent en premier
+  (chapitre~\ref{chap:bloc5_planification}).
+  \item \textbf{Exécution} : 13 actions. Au bilan :
+  \begin{itemize}
+    \item P1 est \texttt{in\_icu}, évalué, monitoré et réévalué ;
+    \item P2 est en lit d'urgence, évalué ;
+    \item P3 est examiné.
+  \end{itemize}
+\end{enumerate}
+
+\section{Scénario 2 -- Nouveau patient critique, puis panne de l'USI}
+
+\paragraph{Situation.} Même état initial que le scénario~1. Le patient critique P4 arrive à $t=2$
+(TAS 82, SpO2 84\,\%, dyspnée). À $t=4$, le lit USI ICU1 devient indisponible, alors que P1 vient d'y
+être transféré.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+Cycle & Motif détecté par l'agent & Décision \\
+\midrule
+1 ($t=0$) & décision initiale & identique au scénario~1 (13 actions) \\
+2 ($t=2$) & les besoins dérivés ont changé (P4 : \pred{DL\_Risk(P4,Critical,1.0)} $\Rightarrow$ \pred{RequiresICU(P4)}) &
+ coût 5120,68. P1 garde ICU1, D1 et N1 (continuité). P4 reçoit ER1 + MON1 + D2 + N2 (USI en
+ \textbf{mode dégradé}). P2 reçoit ER2, mais son besoin \emph{médecin} n'est pas satisfait, ce qui est
+ signalé. 17 actions. \\
+3 ($t=4$) & ressource modifiée : ICU1 ; \emph{et} plan restant invalide (\texttt{StartICUMonitoring(P1)} :
+ \pred{InICU(P1)} non satisfaite) &
+ coût 13280,42. P1 reçoit ER1 + MON1 + D1 + N1 (dégradé). P4 reçoit ER2 + D2 + N2 (lit d'urgence
+ \emph{sans} moniteur, dégradé). P2 n'a plus aucune ressource (lit et médecin non satisfaits, signalés).
+ 13 actions. \\
+\bottomrule
+\end{tabularx}
+\caption{Adaptation de l'agent dans le scénario~2 (extrait du journal).}
+\end{table}
+
+\paragraph{Analyse.} L'agent remplit les trois exigences de l'énoncé :
+\begin{itemize}
+  \item il \emph{détecte} les changements, avec un motif explicite à chaque fois ;
+  \item il \emph{réévalue} : le nouveau patient est prédit, et les preuves par résolution de
+  \pred{RequiresICU(P1)} et \pred{RequiresICU(P4)} sont rejouées ;
+  \item il \emph{replanifie} : nouvelle allocation, nouveau plan validé.
+\end{itemize}
+La décision du cycle~2 montre l'intérêt du coût de continuité. Prendre ICU1 à P1 pour la donner à P4
+coûterait une réaffectation sans réduire la pénalité de mode dégradé, qui reste identique puisque les
+deux patients sont critiques. L'agent garde donc ICU1 pour P1 et sert P4 par un lit d'urgence monitoré.
+Au cycle~3, les deux patients critiques sont servis en mode dégradé. Les deux affectations
+(moniteur pour P1 ou pour P4) ont exactement le même coût, puisque les deux patients sont critiques :
+le choix entre elles est un départage arbitraire de la recherche, et non une décision clinique. P2
+(Medium) n'est plus servi.
+
+\paragraph{Limite assumée.} Avec deux médecins et deux patients critiques, aucune allocation ne peut
+donner un médecin à P2. Les poids lexicographiques imposent de servir d'abord les patients critiques.
+C'est conforme à l'objectif de l'énoncé, mais en situation réelle, un humain pourrait juger acceptable
+qu'un médecin suive deux patients. Notre modèle (une ressource sert un seul patient à la fois) ne le
+permet pas. L'agent ne masque pas ce manque : chaque besoin non satisfait apparaît comme violation
+dans le journal et dans l'interface.
+
+\section{Scénario 3 -- Dégradation progressive de P1}
+\label{sec:sc3}
+
+\paragraph{Situation.} P1 arrive avec trois mesures stables (FC 97, TAS 118, SpO2 96\,\%,
+douleur thoracique). Les cinq lignes du tableau de l'énoncé arrivent ensuite une à une (mesures 4 à
+8), et une dyspnée apparaît avec la mesure~7. Seule différence avec le tableau : la SpO2 de la ligne
+$t_4$ vaut 88\,\% (et non 89\,\%), pour rester cohérente avec la description de P1 dans l'énoncé
+(SpO2 88\,\%). Ce choix est documenté dans \texttt{scripts/build\_scenarios.py}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{clllp{5.8cm}}
+\toprule
+$t$ & Constantes de P1 & DL & ML & Conséquence dans l'agent \\
+\midrule
+0 & FC 97, TAS 118, SpO2 96 & High 0,57 & Medium 0,47 & P1 : lit d'urgence + médecin \\
+1 & FC 105, TAS 110, SpO2 95 & Critical 0,50 & \textbf{High 0,52} & L07 (règle de l'énoncé) : urgence
+ $\Rightarrow$ cardiologue. \texttt{StandardEvaluation(P1)} est invalidée (\pred{NotUrgent} faux) :
+ \textbf{replanification} \\
+2 & FC 112, TAS 105, SpO2 93 & \textbf{Critical 0,96} & Critical 0,63 & L01 (DL $\geq$ 0,7)
+ $\Rightarrow$ \pred{CriticalRisk} $\Rightarrow$ \pred{RequiresICU}. \textbf{Replanification} : libérer ER1
+ (\texttt{VacateBed}), réserver ICU1 \\
+3 & FC 118, TAS 98, SpO2 91 & Critical 0,99 & Critical 0,78 & nouveau fait \pred{Hypoxemia(P1)}, besoins
+ inchangés : poursuite du plan \\
+4 & FC 125, TAS 90, SpO2 88 & Critical 1,00 & Critical 0,89 & nouveau fait \pred{LowBloodPressure(P1)} :
+ poursuite du plan \\
+5 & FC 132, TAS 84, SpO2 87 & Critical 1,00 & Critical 0,88 & poursuite du plan \\
+\bottomrule
+\end{tabular}
+\caption{Scénario~3 : prédictions réelles à chaque nouvelle mesure.}
+\end{table}
+
+\paragraph{Analyse.}
+\begin{itemize}
+  \item \textbf{Complémentarité ML / DL mesurée en situation.} Le DL franchit le seuil critique
+  ($p \geq 0{,}7$, règle L01) à $t=2$. Le ML ne le franchirait (L02) qu'à $t=3$ (0,78). Le besoin d'USI
+  est donc déduit \emph{une mesure plus tôt} grâce au modèle séquentiel. C'est l'effet mesuré hors ligne
+  au chapitre~\ref{chap:bloc3_dl} (F1 0,706 contre 0,344 sur les patients qui se dégradent). Le test
+  \texttt{test\_scenario\_3\_dl\_detects\_deterioration\_before\_ml} le vérifie.
+  \item \textbf{Le ML reste utile.} À $t=1$, c'est la prédiction ML \pred{High} (0,52), combinée à la
+  douleur thoracique, qui déclenche l'évaluation urgente par un cardiologue (règle L07 de l'énoncé). Le
+  DL donnait alors \pred{Critical} avec seulement 0,50, sous le seuil. Aucun des deux modèles ne suffit
+  seul.
+  \item \textbf{Replanification parcimonieuse.} Sur 5 nouvelles mesures, l'agent replanifie 2 fois et
+  poursuit son plan 3 fois. Il n'y a pas de replanification inutile quand de nouveaux faits ne changent
+  pas les besoins.
+  \item \textbf{Réallocation propre.} Au cycle~3, P1 occupe déjà ER1. Le plan commence par
+  \texttt{VacateBed(P1,ER1)}, puis réserve ICU1. Le validateur garantit que le lit libéré est bien
+  \pred{Available} dans le but.
+\end{itemize}
+
+\section{Synthèse}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+ & Sc.~1 & Sc.~2 & Sc.~3 \\
+\midrule
+Événements & 0 & 2 & 5 \\
+Cycles de délibération & 1 & 3 & 3 \\
+Actions exécutées & 13 & 17 & 16 \\
+Modes dégradés (dernier cycle) & 0 & 2 & 0 \\
+Besoins non satisfaits signalés (dernier cycle) & 0 & 2 (P2) & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Synthèse des trois scénarios (valeurs lues dans les journaux enregistrés).}
+\end{table}
