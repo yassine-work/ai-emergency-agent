@@ -9,10 +9,10 @@ rapport de son périmètre, présente sa partie et prépare ses questions de sou
 
 | Membre | Périmètre technique | Rôle transverse | ≈ pts |
 |---|---|---|---|
-| **E1** | Bloc 1 (état, événements, état → faits, objectifs) + Bloc 6 (orchestrateur) + interface Streamlit/CLI | architecture, contrats, intégration ; **pilote de la démonstration et plan B** | 25 |
-| **E2** | Bloc 2 (unification, KB, chaînage avant, résolution, règles) + **Bloc 5** (STRIPS, planificateur, validateur, exécution) + fichiers de scénarios | responsable des tests | 27 |
-| **E3** | **Bloc 3 complet** : générateur de données, ML (sélection, comparaison, calibration) et DL (GRU, LSTM, références) | documentation des données | 25 |
-| **E4** | Bloc 4 (formulation, UCS, A*, heuristique) + expériences (`search_comparison`, `threshold_sensitivity`) | **slides**, **compilation du rapport** | 23 |
+| **E1** — Oussama LEJMI | Bloc 1 (état, événements, état → faits, objectifs) + Bloc 6 (orchestrateur) + interface Streamlit/CLI | architecture, contrats, intégration ; **pilote de la démonstration et plan B** | 25 |
+| **E2** — Wissem MEKKI | Bloc 2 (unification, KB, chaînage avant, résolution, règles) + **Bloc 5** (STRIPS, planificateur, validateur, exécution) + fichiers de scénarios | responsable des tests | 27 |
+| **E3** — Raef FAHEM | **Bloc 3 complet** : générateur de données, ML (sélection, comparaison, calibration) et DL (GRU, LSTM, références) | documentation des données | 25 |
+| **E4** — Yassine TRABELSI | Bloc 4 (formulation, UCS, A*, heuristique) + expériences (`search_comparison`, `threshold_sensitivity`) | **slides**, **compilation du rapport** | 23 |
 
 ## Ce qui a changé par rapport à l'équipe de 5
 

@@ -1,4 +1,4 @@
-# Script de démonstration minuté (pilote : E1 ; commentaire des prédictions ML/DL : E3)
+# Script de démonstration minuté (pilote : E1 Oussama LEJMI ; commentaire des prédictions ML/DL : E3 Raef FAHEM)
 
 > Simulation pédagogique d'aide à la décision : aucun diagnostic ni traitement médical réel. Données simulées.
 
@@ -69,13 +69,13 @@ Repères pour naviguer dans les journaux : `grep -n "CYCLE\|motif\|←\|⚠" res
 
 | Temps | Qui | Slides |
 |---|---|---|
-| 0:00 – 3:30 | E1 | 1–4 (problème, architecture, cycle, Bloc 1) |
-| 3:30 – 6:30 | E2 | 5–6 (logique, résolution) |
-| 6:30 – 11:30 | E3 | 7–10 (données, ML, DL, GRU contre LSTM) |
-| 11:30 – 14:00 | E4 | 11–12 (recherche, sensibilité du seuil) |
-| 14:00 – 15:30 | E2 | 13 (planification STRIPS) |
-| 15:30 – 22:30 | E1 (pilote) + E3 | 14–16 + démonstration en direct (E3 commente les prédictions et le scénario 3) |
-| 22:30 – 23:30 | E1 | 17–18 (limites, conclusion) |
+| 0:00 – 3:30 | E1 (Oussama LEJMI) | 1–4 (problème, architecture, cycle, Bloc 1) |
+| 3:30 – 6:30 | E2 (Wissem MEKKI) | 5–6 (logique, résolution) |
+| 6:30 – 11:30 | E3 (Raef FAHEM) | 7–10 (données, ML, DL, GRU contre LSTM) |
+| 11:30 – 14:00 | E4 (Yassine TRABELSI) | 11–12 (recherche, sensibilité du seuil) |
+| 14:00 – 15:30 | E2 (Wissem MEKKI) | 13 (planification STRIPS) |
+| 15:30 – 22:30 | E1 (Oussama LEJMI, pilote) + E3 (Raef FAHEM) | 14–16 + démonstration en direct (E3 commente les prédictions et le scénario 3) |
+| 22:30 – 23:30 | E1 (Oussama LEJMI) | 17–18 (limites, conclusion) |
 
 Chaque membre parle environ 5 à 7 minutes au total. E2 intervient deux fois (logique, puis
 planification) pour garder l'ordre logique des blocs : recherche (E4) avant planification (E2).

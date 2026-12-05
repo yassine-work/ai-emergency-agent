@@ -2,28 +2,28 @@
 \chapter{Répartition du travail}
 \label{chap:repartition}
 
-L'équipe compte quatre membres. Le travail a été découpé en parts équilibrées d'environ 25 points
+L'équipe compte quatre membres : \EUn{} (E1), \EDeux{} (E2), \ETrois{} (E3) et \EQuatre{} (E4). Le travail a été découpé en parts équilibrées d'environ 25 points
 chacune. Chaque membre est responsable d'un périmètre technique, du chapitre correspondant du rapport,
 de sa partie de la présentation et de ses questions de soutenance. Les contrats de données ont été
 conçus ensemble au départ : ce sont eux qui ont permis de développer les blocs en parallèle.
 
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\linewidth}{lYYc}
+\begin{tabularx}{\linewidth}{L{2.4cm}YYc}
 \toprule
 Membre & Périmètre technique & Rôle transverse & Chapitres \\
 \midrule
-\textbf{E1} & Bloc 1 (état, événements, état $\rightarrow$ faits, objectifs), orchestrateur (Bloc 6),
+\textbf{E1}\newline \EUn & Bloc 1 (état, événements, état $\rightarrow$ faits, objectifs), orchestrateur (Bloc 6),
 interface Streamlit et CLI & architecture, contrats, intégration ; pilote de la démonstration et plan~B
 & \ref{chap:architecture}, \ref{chap:bloc1_environnement}, \ref{chap:bloc6_integration} \\
-\textbf{E2} & Bloc 2 (termes, unification, KB, chaînage avant, résolution, 34 règles, extraction des
+\textbf{E2}\newline \EDeux & Bloc 2 (termes, unification, KB, chaînage avant, résolution, 34 règles, extraction des
 besoins), Bloc 5 (STRIPS, planificateur, validateur, exécution), fichiers de scénarios &
 responsable des tests (111 tests) & \ref{chap:bloc2_logique}, \ref{chap:bloc5_planification},
 \ref{chap:experiences_scenarios} \\
-\textbf{E3} & Bloc 3 complet : générateur de données, ML (sélection, comparaison, calibration),
+\textbf{E3}\newline \ETrois & Bloc 3 complet : générateur de données, ML (sélection, comparaison, calibration),
 DL (GRU, LSTM, références, variance inter-graines) & documentation des données &
 \ref{chap:bloc3_ml}, \ref{chap:bloc3_dl} \\
-\textbf{E4} & Bloc 4 (formulation, UCS, A*, heuristique), expériences de comparaison et de
+\textbf{E4}\newline \EQuatre & Bloc 4 (formulation, UCS, A*, heuristique), expériences de comparaison et de
 sensibilité & présentation, compilation du rapport & \ref{chap:bloc4_recherche},
 \ref{sec:sensibilite}, annexes \\
 \bottomrule

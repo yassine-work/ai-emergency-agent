@@ -6,7 +6,7 @@
 
 ---
 
-## E1 : environnement (Bloc 1), orchestrateur (Bloc 6), interface, démonstration
+## E1 (Oussama LEJMI) : environnement (Bloc 1), orchestrateur (Bloc 6), interface, démonstration
 
 **1. Pourquoi la disponibilité n'est-elle pas un attribut stocké ?**
 Elle est *dérivée* : `is_available(r) = r.operational ∧ r non affectée`. La stocker créerait deux sources de vérité qui peuvent diverger, par exemple une ressource en panne encore marquée disponible. Les invariants de `HospitalState` (une ressource affectée au plus une fois, aucune affectation d'une ressource hors service) sont vérifiés à la construction.
@@ -43,7 +43,7 @@ Plan B en trois niveaux : la CLI en direct (2 à 3 s par scénario), puis les jo
 
 ---
 
-## E2 : logique (Bloc 2), planification (Bloc 5), scénarios, tests
+## E2 (Wissem MEKKI) : logique (Bloc 2), planification (Bloc 5), scénarios, tests
 
 **1. Expliquez l'unification et le test d'occurrence.**
 Robinson : on parcourt les deux termes en appliquant la substitution courante, et on lie une variable au terme opposé si elle n'y apparaît pas. Sans le test d'occurrence, `x` et `f(x)` seraient unifiés en un terme infini, ce qui est incorrect. Exemple de l'énoncé : `RequiresSpecialist(x,Cardiology)` et `RequiresSpecialist(P1,Cardiology)` donnent `{x/P1}`.
@@ -89,7 +89,7 @@ C'est l'exemple de l'énoncé. `CriticalRisk` est un fait dérivé par la KB et 
 
 ---
 
-## E3 : Bloc 3 complet : données simulées, ML et DL
+## E3 (Raef FAHEM) : Bloc 3 complet : données simulées, ML et DL
 
 **1. Pourquoi des données simulées ?**
 Aucun jeu public ne fournit à la fois instantanés, séries temporelles des mêmes patients et 4 classes de risque. MIMIC et eICU exigent une habilitation. Le générateur est reproductible (graine 42) et documenté (`docs/data.md`). Sa limite principale est la circularité, et nous la déclarons.
@@ -150,7 +150,7 @@ Les classes sont déséquilibrées : un poids inversement proportionnel à la fr
 
 ---
 
-## E4 : recherche (Bloc 4), expériences, slides
+## E4 (Yassine TRABELSI) : recherche (Bloc 4), expériences, slides
 
 **1. Formulez votre problème de recherche.**
 État (k, U) : k patients décidés, U ressources engagées. Initial (0, ∅) ; but k = n. Action : une option pour le patient k (ressource compatible, substitut dégradé ou non servi). Transition U ∪ ressources. Coût : les termes pondérés par la priorité.

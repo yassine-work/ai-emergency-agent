@@ -38,7 +38,7 @@ pres.defineSlideMaster({
   background: { color: P.white },
   margin: [0.5, 0.6, 0.6, 0.6],
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.3, w: 10.4, h: 0.85, fontFace: HEAD,
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.3, w: 9.5, h: 0.85, fontFace: HEAD,
       fontSize: 28, bold: true, color: P.navy, valign: "middle", align: "left" }, text: "" } },
     { text: { text: DISCLAIMER, options: { x: 0.6, y: 7.02, w: 10.5, h: 0.3, fontFace: BODY, fontSize: 10,
       color: P.grey } } },
@@ -48,14 +48,17 @@ pres.defineSlideMaster({
 
 // ------------------------------------------------------------------ helpers
 let n = 0;
+// "Yassine TRABELSI" -> "Y. TRABELSI"
+const short = (full) => { const p = full.trim().split(/\s+/); return p.length > 1 ? `${p[0][0]}. ${p.slice(1).join(" ")}` : full; };
 const id = (s) => `${s}-${++n}`;
 function content(title, section, member) {
   const s = pres.addSlide({ masterName: "CONTENU", sectionTitle: section });
   s.addText(title, { placeholder: "title" });
   if (member) {
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 11.15, y: 0.5, w: 1.6, h: 0.45, rectRadius: 0.22,
+    const label = NAMES[member] && NAMES[member] !== member ? `${member} · ${short(NAMES[member])}` : member;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 10.35, y: 0.5, w: 2.4, h: 0.45, rectRadius: 0.22,
       fill: { color: P.navy }, line: { color: P.navy }, objectName: id("chip") });
-    s.addText(member, { x: 11.15, y: 0.5, w: 1.6, h: 0.45, fontSize: 14, bold: true, color: P.white,
+    s.addText(label, { x: 10.35, y: 0.5, w: 2.4, h: 0.45, fontSize: 13, bold: true, color: P.white,
       align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: id("chip-text") });
   }
   return s;
