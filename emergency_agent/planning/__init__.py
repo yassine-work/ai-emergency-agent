@@ -1,6 +1,6 @@
 """Block 5 - STRIPS planning: actions with preconditions/effects, A* planner, plan validator.
 
-Owner: E5.
+Owner: E2.
 """
 
 from .execution import execute_step

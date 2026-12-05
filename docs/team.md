@@ -1,25 +1,36 @@
-# Répartition du travail (validée en Phase 0)
+# Répartition du travail : équipe de 4
 
-Charge estimée en points (≈ 100 au total, ≈ 20 par membre). Chaque membre écrit le chapitre du
-rapport de son périmètre, présente 3 à 4 minutes et prépare ses 10 questions de soutenance.
+> **À confirmer avec l'enseignant** : l'énoncé indique « Teams of 5 or 6 students ». L'équipe est passée
+> de 5 à 4 membres ; la répartition ci-dessous remplace celle de la Phase 0.
+
+Charge estimée en points (≈ 100 au total, ≈ 25 par membre). Chaque membre écrit le chapitre du
+rapport de son périmètre, présente sa partie et prépare ses questions de soutenance
+(`docs/soutenance/questions_reponses.md`).
 
 | Membre | Périmètre technique | Rôle transverse | ≈ pts |
 |---|---|---|---|
-| **E1** | Bloc 1 (modèle, état, événements, état → faits, objectifs) + interface Streamlit/CLI + orchestrateur Bloc 6 | Architecture, dépôt, intégration des branches | 21 |
-| **E2** | Bloc 2 (unification, KB, chaînage avant, résolution tracée, règles, pont ML/DL) + fichiers des scénarios et tests d'intégration | Responsable des tests | 21 |
-| **E3** | Bloc 3 ML + générateur de données synthétiques commun (tabulaire et temporel) | Documentation des données, compilation du rapport LaTeX | 20 |
-| **E4** | Bloc 3 DL (GRU, modèles de référence, évaluation, `DL_Risk`) | Présentation, script de démo minuté, plan B | 19 |
-| **E5** | Bloc 4 (UCS, A*, heuristique, expériences) + Bloc 5 (STRIPS, planificateur, validateur) | Cohérence rapport/code des blocs 4-5 | 20 |
+| **E1** | Bloc 1 (état, événements, état → faits, objectifs) + Bloc 6 (orchestrateur) + interface Streamlit/CLI | architecture, contrats, intégration ; **pilote de la démonstration et plan B** | 25 |
+| **E2** | Bloc 2 (unification, KB, chaînage avant, résolution, règles) + **Bloc 5** (STRIPS, planificateur, validateur, exécution) + fichiers de scénarios | responsable des tests | 27 |
+| **E3** | **Bloc 3 complet** : générateur de données, ML (sélection, comparaison, calibration) et DL (GRU, LSTM, références) | documentation des données | 25 |
+| **E4** | Bloc 4 (formulation, UCS, A*, heuristique) + expériences (`search_comparison`, `threshold_sensitivity`) | **slides**, **compilation du rapport** | 23 |
 
-Différences avec la proposition initiale :
-- la compilation du rapport passe de E5 (qui porte deux blocs) à E3 ;
-- les fichiers de scénarios et leurs tests passent de E1 à E2 ;
-- le générateur de données commun est confié à E3, pour que ML et DL partagent la même « réalité »
-  simulée ;
-- E4 prend en charge le script de démo et le plan B.
+## Ce qui a changé par rapport à l'équipe de 5
+
+| Ancien périmètre | Avant | Maintenant | Pourquoi |
+|---|---|---|---|
+| Bloc 3 DL | E4 | **E3** | le Bloc 3 de l'énoncé (ML + DL) a un seul responsable ; ML et DL partagent les mêmes données |
+| Bloc 4 recherche | E5 | **E4** | – |
+| Bloc 5 planification | E5 | **E2** | STRIPS = faits logiques (préconditions/effets) : continuité naturelle avec le Bloc 2 |
+| Démo minutée, plan B | E4 | **E1** | E1 connaît l'interface et l'orchestrateur |
+| Slides | E4 | **E4** (nouveau E4 = ancien E5) | – |
+| Compilation du rapport | E3 | **E4** | E3 porte maintenant tout le Bloc 3 |
+
+## Ordre de passage à la soutenance
+
+E1 (problème, architecture, Bloc 1/6) → E2 (logique) → E3 (données, ML, DL) → E4 (recherche, sensibilité)
+→ E2 (planification) → E1 + E3 (démonstration) → E1 (conclusion). Détail minuté : `docs/soutenance/script_demo.md`.
 
 ## Règle de travail Git recommandée
 
-Chaque membre commite lui-même le code de son périmètre (branche `feature/<bloc>`, puis merge
-request relue par un autre membre). Chacun doit pouvoir réexpliquer chaque ligne de son module :
-les questions de soutenance sont individuelles.
+Chaque membre doit pouvoir réexpliquer chaque ligne de son module : les questions de soutenance sont
+individuelles.

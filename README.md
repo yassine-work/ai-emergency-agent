@@ -21,7 +21,7 @@ pytest
 *(Avec `uv` : `uv venv --python 3.12 .venv && uv pip install --index-strategy unsafe-best-match -r requirements.txt -e .`.
 L'option est nécessaire parce que `requirements.txt` ajoute l'index officiel PyTorch CPU.)*
 
-Noms des membres (rapport + slides) : `python scripts/set_team_names.py "Nom 1" "Nom 2" "Nom 3" "Nom 4" "Nom 5"`.
+Noms des membres (rapport + slides) : `python scripts/set_team_names.py "Nom 1" "Nom 2" "Nom 3" "Nom 4"` (équipe de 4, répartition dans `docs/team.md`).
 
 Les modèles entraînés sont fournis dans `models/`. Pour tout régénérer depuis zéro (≈ 1 min sur CPU) :
 
@@ -58,18 +58,18 @@ réévalue et replanifie si nécessaire. Les journaux enregistrés des trois sc�
 | `emergency_agent/logic/` | Bloc 2 : unification, base de connaissances, chaînage avant, résolution tracée | E2 |
 | `emergency_agent/learning/data/` | Générateur de données synthétiques commun (tabulaire + séries temporelles) | E3 |
 | `emergency_agent/learning/ml/` | Bloc 3 ML : prédiction du risque sur données tabulaires → `ML_Risk` | E3 |
-| `emergency_agent/learning/dl/` | Bloc 3 DL : GRU/LSTM sur les séries de constantes → `DL_Risk` | E4 |
-| `emergency_agent/search/` | Bloc 4 : allocation de ressources par UCS et A* | E5 |
-| `emergency_agent/planning/` | Bloc 5 : planification STRIPS et validation de plan | E5 |
+| `emergency_agent/learning/dl/` | Bloc 3 DL : GRU/LSTM sur les séries de constantes → `DL_Risk` | E3 |
+| `emergency_agent/search/` | Bloc 4 : allocation de ressources par UCS et A* | E4 |
+| `emergency_agent/planning/` | Bloc 5 : planification STRIPS et validation de plan | E2 |
 | `emergency_agent/agent/` | Bloc 6 : orchestrateur, détection de changement, replanification | E1 |
 | `emergency_agent/interface/` | Interface Streamlit / CLI / JSON | E1 |
 | `scenarios/` | Scénarios JSON de démonstration (générés par `scripts/build_scenarios.py`) | E2 |
 | `scripts/` | Scripts utilitaires (scénarios, schémas JSON, données, entraînement) | tous |
-| `experiments/` | Expériences reproductibles (ML, DL, recherche) | E3, E4, E5 |
-| `models/` | Modèles entraînés sauvegardés | E3, E4 |
+| `experiments/` | Expériences reproductibles (ML, DL, recherche, sensibilité) | E3, E4 |
+| `models/` | Modèles entraînés sauvegardés | E3 |
 | `tests/` | Tests unitaires et d'intégration (pytest) | E2 + chaque auteur |
-| `docs/` | Rapport LaTeX, schémas JSON, architecture, présentation | E3 (rapport), E4 (slides) |
-| `docs/report/` | Rapport LaTeX (Overleaf, pdfLaTeX) et `main.pdf` | E3 |
+| `docs/` | Rapport LaTeX, schémas JSON, architecture, présentation | E4 (rapport, slides) |
+| `docs/report/` | Rapport LaTeX (Overleaf, pdfLaTeX) et `main.pdf` | E4 |
 | `docs/presentation/` | Slides `soutenance.pptx` et leur générateur `build_slides.js` | E4 |
 | `docs/soutenance/` | Script de démo minuté et plan B, questions-réponses, conformité et revue critique | tous |
 

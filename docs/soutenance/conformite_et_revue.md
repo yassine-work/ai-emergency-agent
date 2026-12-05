@@ -10,7 +10,7 @@
 | B. Rapport LaTeX de 25 à 35 pages, Overleaf | `docs/report/` (`main.pdf` : 32 pages, pdfLaTeX) | ✅ |
 | C. Slides, environ 15 à 20 | `docs/presentation/soutenance.pptx` (18 slides, générateur `build_slides.js`) | ✅ architecture, une partie par membre, slide de démo, avertissement |
 | D. 3 scénarios, script minuté, plan B | `scenarios/*.json`, `docs/soutenance/script_demo.md`, `results/scenarios/*.log` | ✅ |
-| E. 10 questions et réponses par membre | `docs/soutenance/questions_reponses.md` | ✅ |
+| E. 10 questions et réponses par membre (équipe de 4) | `docs/soutenance/questions_reponses.md`, répartition dans `docs/team.md` | ✅ |
 | F. Checklist et revue critique | ce fichier ; matrice détaillée dans l'annexe A du rapport | ✅ |
 
 ## 2. Exigences de l'énoncé (vue condensée)
@@ -53,7 +53,7 @@ Questions qu'un jury sévère peut poser, classées de la plus grave à la moins
 
 1. **« Vos modèles apprennent votre propre générateur. »** C'est vrai. Les performances ML et DL mesurent la capacité à retrouver une structure connue, pas une performance clinique. L'avantage du DL est en partie construit, puisque l'étiquette dépend de la tendance. *Défense* : c'est déclaré partout (rapport, data.md, slide 7), la conséquence est mesurée (oracle 0,636 contre 0,889), et l'énoncé autorise à « construire » le jeu de données. *Il ne faut surtout pas* présenter le 0,763 du GRU comme un résultat médical.
 
-2. **« Vos seuils sont arbitraires (p ≥ 0,7, SpO2 < 92, poids du coût). »** C'est vrai. Les seuils cliniques sont inspirés de NEWS2, mais pas validés. Les seuils de confiance et les poids du coût sont des choix de conception. *Ce que nous avons mesuré* : la sensibilité aux poids de priorité (rapport 3 contre 10), et celle du seuil L01/L02 (`experiments/threshold_sensitivity.py`, rapport 10.4, slide 16). Pour τ de 0,5 à 0,9, le rappel Critical de la décision USI passe de 0,885 à 0,487 et la précision de 0,734 à 0,927. τ = 0,6 paraît légèrement meilleur sur le test, mais choisir τ sur le test serait une fuite : nous gardons 0,7, fixé a priori. *Ce qui manque encore* : la sensibilité des seuils cliniques (SpO2, TA).
+2. **« Vos seuils sont arbitraires (p ≥ 0,7, SpO2 < 92, poids du coût). »** C'est vrai. Les seuils cliniques sont inspirés de NEWS2, mais pas validés. Les seuils de confiance et les poids du coût sont des choix de conception. *Ce que nous avons mesuré* : la sensibilité aux poids de priorité (rapport 3 contre 10), et celle du seuil L01/L02 (`experiments/threshold_sensitivity.py`, rapport 10.4, slide 12). Pour τ de 0,5 à 0,9, le rappel Critical de la décision USI passe de 0,885 à 0,487 et la précision de 0,734 à 0,927. τ = 0,6 paraît légèrement meilleur sur le test, mais choisir τ sur le test serait une fuite : nous gardons 0,7, fixé a priori. *Ce qui manque encore* : la sensibilité des seuils cliniques (SpO2, TA).
 
 3. **« Le rappel Critical du ML (0,308) est inacceptable pour un système de triage. »** Seul, oui. *Défense* : le ML n'est jamais seul. Le DL (0,872), la règle R13 et la KB le complètent, et la calibration est indispensable pour que les seuils aient un sens. Nous rapportons la baisse due à la calibration au lieu de la cacher.
 
@@ -72,9 +72,11 @@ Questions qu'un jury sévère peut poser, classées de la plus grave à la moins
 
 7. **Ordre de l'événement « USI indisponible ».** L'énoncé évoque une panne *avant* le transfert. Dans notre scénario 2, ICU1 tombe juste *après* le transfert de P1 (t=4). C'est un cas plus difficile (le patient doit quitter le lit), mais il faut savoir l'expliquer. Le scénario « avant le transfert » se montre en direct via le formulaire : mettre ICU1 hors service avant d'exécuter `TransferToICU`.
 
-8. **Historique Git.** Les commits ont été faits depuis un seul compte et regroupés par bloc. Si le jury examine les contributions individuelles, l'historique ne les montre pas. *Recommandation* : chaque membre doit pouvoir réexpliquer chaque ligne de son module. Les questions de soutenance sont individuelles.
+8. **Taille de l'équipe.** L'énoncé indique « Teams of 5 or 6 students ». L'équipe est passée à 4 membres. *À confirmer par écrit avec l'enseignant avant la soutenance.* La répartition a été refaite (`docs/team.md`, rapport ch. 12) : chaque bloc a un seul responsable, et la charge est d'environ 25 points par membre.
 
-9. **Date limite.** L'énoncé indique « Project Deadline: December 1st, 2026 ». La soutenance est prévue la semaine du 7 décembre. *À vérifier auprès de l'enseignant* : la date de remise du rapport et du dépôt peut différer de celle de la soutenance.
+9. **Historique Git.** Les commits ont été faits depuis un seul compte et regroupés par bloc. Si le jury examine les contributions individuelles, l'historique ne les montre pas. *Recommandation* : chaque membre doit pouvoir réexpliquer chaque ligne de son module. Les questions de soutenance sont individuelles.
+
+10. **Date limite.** L'énoncé indique « Project Deadline: December 1st, 2026 ». La soutenance est prévue la semaine du 7 décembre. *À vérifier auprès de l'enseignant* : la date de remise du rapport et du dépôt peut différer de celle de la soutenance.
 
 ### Points forts à mettre en avant
 
@@ -98,6 +100,7 @@ Ces affirmations du premier jet du rapport ont été corrigées après vérifica
 | Risque | Mitigation |
 |---|---|
 | Installation lente de torch le jour J | installer la veille ; plan B avec les journaux enregistrés |
+| Équipe de 4 au lieu de 5–6 | confirmation écrite de l'enseignant ; répartition dans `docs/team.md` |
 | Question sur une ligne de code non maîtrisée | chaque membre relit son paquet avec `questions_reponses.md` |
 | Dépassement du temps | répétition chronométrée avec `script_demo.md` (cible : 23 min) |
 | Rapport modifié sur Overleaf avec des chiffres non vérifiés | règle : tout chiffre doit venir de `results/` |

@@ -1,11 +1,12 @@
-# Questions probables du jury et réponses (10 par membre)
+# Questions probables du jury et réponses (au moins 10 par membre)
 
 > Tous les chiffres viennent de `results/` (graine 42) et du rapport. Ne jamais annoncer un chiffre qui n'y figure pas.
 > En cas de doute, répondre « je vérifie dans le code », ouvrir le fichier et montrer.
+> Équipe de 4 : répartition détaillée dans `docs/team.md`.
 
 ---
 
-## E1 : environnement (Bloc 1), orchestrateur (Bloc 6), interface
+## E1 : environnement (Bloc 1), orchestrateur (Bloc 6), interface, démonstration
 
 **1. Pourquoi la disponibilité n'est-elle pas un attribut stocké ?**
 Elle est *dérivée* : `is_available(r) = r.operational ∧ r non affectée`. La stocker créerait deux sources de vérité qui peuvent diverger, par exemple une ressource en panne encore marquée disponible. Les invariants de `HospitalState` (une ressource affectée au plus une fois, aucune affectation d'une ressource hors service) sont vérifiés à la construction.
@@ -37,9 +38,12 @@ Temps discret (une action vaut un pas), pas de durée de soin, pas de localisati
 **10. Que contient une `DecisionTrace` ?**
 L'instant, le motif, les prédictions, les faits de base par origine, les faits dérivés avec règle et θ, les preuves par résolution des besoins USI, les besoins, l'allocation (statistiques, violations) et le plan. C'est la base du journal et de l'explicabilité.
 
+**11. Si la démonstration plante ?**
+Plan B en trois niveaux : la CLI en direct (2 à 3 s par scénario), puis les journaux enregistrés dans `results/scenarios/`, puis les slides 14 à 16 avec les chiffres réels.
+
 ---
 
-## E2 : logique (Bloc 2), scénarios, tests
+## E2 : logique (Bloc 2), planification (Bloc 5), scénarios, tests
 
 **1. Expliquez l'unification et le test d'occurrence.**
 Robinson : on parcourt les deux termes en appliquant la substitution courante, et on lie une variable au terme opposé si elle n'y apparaît pas. Sans le test d'occurrence, `x` et `f(x)` seraient unifiés en un terme infini, ce qui est incorrect. Exemple de l'énoncé : `RequiresSpecialist(x,Cardiology)` et `RequiresSpecialist(P1,Cardiology)` donnent `{x/P1}`.
@@ -68,15 +72,24 @@ Pour éviter les doubles besoins incohérents : l'USI domine le lit d'urgence, l
 **9. Pourquoi la logique de Horn et pas la logique du premier ordre complète ?**
 L'inférence est efficace, la clôture est finie, et l'expressivité suffit pour des règles « si… alors… ». Le prix à payer : pas de disjonction en tête, pas de négation par l'échec. `NotUrgent` est calculé côté planification à partir de l'absence de `RequiresUrgentEvaluation`.
 
-**10 bis. Pourquoi le seuil 0,7 dans L01/L02 ?**
-Il a été fixé a priori, puis sa sensibilité a été mesurée sur les 1 200 patients du test (`experiments/threshold_sensitivity.py`). À τ = 0,7, la décision USI a un rappel Critical de 0,808 et une précision de 0,851. À 0,5 : 0,885 et 0,734. À 0,9 : 0,487 et 0,927. Les règles seules ne détectent que 4 patients : la fusion est indispensable. Choisir τ sur le test serait une fuite d'information ; il faudrait le régler sur la validation ou le faire fixer par un expert.
-
 **10. Comment avez-vous testé ?**
 111 tests pytest : contrats, environnement, unification (cas limites), chaînage avant, résolution (preuve, non-implication, extraction de réponse), ML, DL, recherche (optimalité, force brute, admissibilité), planification, agent (3 scénarios de bout en bout) et interface (Streamlit `AppTest`).
 
+**11. Différence entre recherche et planification ?**
+La recherche choisit *quelle configuration* (optimisation de coût, sans ordre). La planification trouve *quel ordre d'actions* l'atteint en respectant les préconditions. Les fusionner multiplierait les espaces (ordre × affectations).
+
+**12. Votre planificateur est-il optimal ?**
+A* avec h = ⌈buts restants / M⌉, où M est le nombre maximal de buts ajoutés par une action. h est admissible, donc le plan est de longueur minimale. À égalité de f, on préfère les nœuds profonds, puis les libérations, puis les patients prioritaires.
+
+**13. Comment garantissez-vous qu'aucune action n'a de précondition fausse ?**
+Le planificateur n'applique que des actions applicables. Un validateur indépendant rejoue chaque plan. À l'exécution, l'agent revérifie chaque action sur l'état réel. Un test vérifie que l'exécution réelle produit exactement les effets STRIPS.
+
+**14. Pourquoi `ReserveICUBed` exige-t-il `CriticalRisk(p)` ?**
+C'est l'exemple de l'énoncé. `CriticalRisk` est un fait dérivé par la KB et injecté dans l'état initial du planificateur : impossible de réserver l'USI sans justification logique. Un test le vérifie.
+
 ---
 
-## E3 : données simulées et ML
+## E3 : Bloc 3 complet : données simulées, ML et DL
 
 **1. Pourquoi des données simulées ?**
 Aucun jeu public ne fournit à la fois instantanés, séries temporelles des mêmes patients et 4 classes de risque. MIMIC et eICU exigent une habilitation. Le générateur est reproductible (graine 42) et documenté (`docs/data.md`). Sa limite principale est la circularité, et nous la déclarons.
@@ -108,43 +121,36 @@ Pondération des classes, F1 macro comme critère, rappel Critical suivi à part
 **10. Votre prédiction pour P1 diffère de l'énoncé (High 0,87). Pourquoi ?**
 L'énoncé donne un exemple illustratif. Notre modèle prédit réellement `ML_Risk(P1,Critical,0.89)`, et nous rapportons la valeur réelle. La règle de l'énoncé fondée sur `ML_Risk(…,High,…)` (L07) est bien déclenchée dans le scénario 3, à t1 (High 0,52).
 
----
-
-## E4 : DL, démonstration
-
-**1. Pourquoi un réseau récurrent et pas un CNN ou un Transformer ?**
+**11. Pourquoi un réseau récurrent et pas un CNN ou un Transformer ?**
 Les séquences sont courtes (3 à 8 mesures) et de longueur variable, et la dérive est lente et cumulative. Un RNN accumule un état. Un CNN 1D cherche des motifs locaux. Un Transformer est surdimensionné pour 8 pas et 4 800 séquences, avec un risque élevé de surapprentissage.
 
-**2. GRU ou LSTM ?**
+**12. GRU ou LSTM ?**
 Sur 5 graines : GRU 0,765 ± 0,003 contre LSTM 0,755 ± 0,012. Le GRU est un peu meilleur, 4 fois plus stable, avec 20 % de paramètres en moins (5 028 contre 6 308). Avec la seule graine 42, le LSTM semblait meilleur : c'est pour cela que nous avons fait 5 graines. L'écart est faible ; le choix repose sur la stabilité.
 
-**3. Comment gérez-vous les longueurs variables ?**
+**13. Comment gérez-vous les longueurs variables ?**
 `pack_padded_sequence` : le remplissage n'influence pas l'état caché. À l'entraînement, troncature aléatoire entre 3 et 8 mesures (augmentation). Avec 4 mesures, F1 0,734.
 
-**4. Comment évitez-vous le surapprentissage ?**
+**14. Comment évitez-vous le surapprentissage ?**
 Petit modèle (32 unités), dropout 0,2, arrêt anticipé sur le F1 macro de validation (patience 12), restauration de la meilleure époque (18, arrêt à 30). Courbes d'apprentissage dans le rapport.
 
-**5. Qu'apporte réellement le DL par rapport au ML ?**
+**15. Qu'apporte réellement le DL par rapport au ML ?**
 F1 macro 0,763 contre 0,560 ; rappel Critical 0,872 contre 0,308 ; sur les patients qui se dégradent, 0,706 contre 0,344. Dans le scénario 3, le DL déclenche l'USI à t2, le ML seulement à t3.
 
-**6. Ce gain n'est-il pas construit par le générateur ?**
+**16. Ce gain n'est-il pas construit par le générateur ?**
 En partie, oui : l'étiquette dépend de la tendance. C'est un choix assumé (le principe de la surveillance continue) et déclaré dans les limites. La référence « variables de tendance + régression logistique » (0,633) montre ce qu'une tendance calculée à la main apporte. Le GRU va au-delà.
 
-**7. Qu'est-ce que le temperature scaling ?**
+**17. Qu'est-ce que le temperature scaling ?**
 On divise les logits par T, ajusté sur la validation (T = 0,9). L'argmax ne change pas (F1 identique), mais les probabilités sont mieux calibrées : ECE 0,032 → 0,019.
 
-**8. Que se passe-t-il pour un patient qui vient d'arriver ?**
+**18. Que se passe-t-il pour un patient qui vient d'arriver ?**
 En dessous de 2 mesures, `DLRiskPredictor` s'abstient : seul le ML fournit une preuve. C'est une complémentarité explicite.
 
-**9. Pourquoi l'entropie croisée pondérée ?**
+**19. Pourquoi l'entropie croisée pondérée ?**
 Les classes sont déséquilibrées : un poids inversement proportionnel à la fréquence empêche le réseau d'ignorer Critical.
-
-**10. Si la démonstration plante ?**
-Plan B en trois niveaux : la CLI en direct (2 à 3 s par scénario), puis les journaux enregistrés dans `results/scenarios/`, puis les slides 13 à 15 avec les chiffres réels.
 
 ---
 
-## E5 : recherche (Bloc 4) et planification (Bloc 5)
+## E4 : recherche (Bloc 4), expériences, slides
 
 **1. Formulez votre problème de recherche.**
 État (k, U) : k patients décidés, U ressources engagées. Initial (0, ∅) ; but k = n. Action : une option pour le patient k (ressource compatible, substitut dégradé ou non servi). Transition U ∪ ressources. Coût : les termes pondérés par la priorité.
@@ -164,14 +170,14 @@ Avec deux critiques et un lit USI, le problème deviendrait insoluble. La couver
 **6. Qu'est-ce que la brisure de symétrie, et préserve-t-elle l'optimalité ?**
 Parmi des ressources interchangeables, seul le premier membre libre est proposé. L'optimalité est préservée parce qu'elles ont le même coût. Exception : une ressource détenue forme sa propre classe, sinon on ne pourrait pas préférer la continuité des soins.
 
-**7. Différence entre recherche et planification ?**
-La recherche choisit *quelle configuration* (optimisation de coût, sans ordre). La planification trouve *quel ordre d'actions* l'atteint en respectant les préconditions. Les fusionner multiplierait les espaces (ordre × affectations).
+**7. Pourquoi le seuil 0,7 dans L01/L02 ?**
+Il a été fixé a priori, puis sa sensibilité a été mesurée sur les 1 200 patients du test (`experiments/threshold_sensitivity.py`). À τ = 0,7, la décision USI a un rappel Critical de 0,808 et une précision de 0,851. À 0,5 : 0,885 et 0,734. À 0,9 : 0,487 et 0,927. Les règles seules ne détectent que 4 patients : la fusion est indispensable. Choisir τ sur le test serait une fuite d'information ; il faudrait le régler sur la validation ou le faire fixer par un expert.
 
-**8. Votre planificateur est-il optimal ?**
-A* avec h = ⌈buts restants / M⌉, où M est le nombre maximal de buts ajoutés par une action. h est admissible, donc le plan est de longueur minimale. À égalité de f, on préfère les nœuds profonds, puis les libérations, puis les patients prioritaires.
+**8. Comment avez-vous évalué vos algorithmes de recherche ?**
+Sur des instances aléatoires (`random_instance`, rareté 0,7) de 3 à 10 patients, avec 10 graines par taille, soit 80 instances. Nous mesurons les états développés et générés, le temps, le coût, la couverture des besoins critiques et l'écart du glouton à l'optimum. UCS et A* trouvent le même coût sur 80/80 instances.
 
-**9. Comment garantissez-vous qu'aucune action n'a de précondition fausse ?**
-Le planificateur n'applique que des actions applicables. Un validateur indépendant rejoue chaque plan. À l'exécution, l'agent revérifie chaque action sur l'état réel. Un test vérifie que l'exécution réelle produit exactement les effets STRIPS.
+**9. À quoi sert l'A* statique ?**
+C'est l'autre extrême du compromis : h précalculée une fois (minima avec toutes les ressources libres), lookup en O(1). Elle est admissible mais peu informée : elle ne développe presque pas moins d'états que UCS. Avec la version dynamique, elle montre que la qualité de h compte autant que son coût.
 
-**10. Pourquoi `ReserveICUBed` exige-t-il `CriticalRisk(p)` ?**
-C'est l'exemple de l'énoncé. `CriticalRisk` est un fait dérivé par la KB et injecté dans l'état initial du planificateur : impossible de réserver l'USI sans justification logique. Un test le vérifie.
+**10. Comment passer à l'échelle d'un hôpital entier ?**
+L'espace d'états croît de façon exponentielle. Au-delà de quelques dizaines de patients : programmation linéaire en nombres entiers pour l'allocation, ou A* pondéré (f = g + w·h) avec une borne de sous-optimalité de w. Nos expériences s'arrêtent volontairement à 10 patients (quelques dizaines de millisecondes au plus).

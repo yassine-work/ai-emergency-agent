@@ -1,4 +1,4 @@
-"""Block 3 (E4) tests: recurrent model, calibration helpers, DL predictor."""
+"""Block 3 (E3) tests: recurrent model, calibration helpers, DL predictor."""
 
 from __future__ import annotations
 

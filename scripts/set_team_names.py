@@ -1,6 +1,6 @@
 """Write the team members' names into the report and the slides.
 
-Usage:  python scripts/set_team_names.py "Nom E1" "Nom E2" "Nom E3" "Nom E4" "Nom E5"
+Usage:  python scripts/set_team_names.py "Nom E1" "Nom E2" "Nom E3" "Nom E4"
 Updates docs/team_names.json and the name macros of docs/report/main.tex. Then:
   cd docs/report && latexmk -pdf main.tex          # report
   node docs/presentation/build_slides.js           # slides (needs: npm install pptxgenjs@3)
@@ -14,12 +14,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MACROS = ["EUn", "EDeux", "ETrois", "EQuatre", "ECinq"]
+MACROS = ["EUn", "EDeux", "ETrois", "EQuatre"]
 
 
 def main(names: list[str]) -> None:
-    if len(names) != 5:
-        sys.exit("give exactly 5 names, in the order E1 E2 E3 E4 E5")
+    if len(names) != len(MACROS):
+        sys.exit("give exactly 4 names, in the order E1 E2 E3 E4 (see docs/team.md)")
     (ROOT / "docs/team_names.json").write_text(
         json.dumps({f"E{i + 1}": n for i, n in enumerate(names)}, ensure_ascii=False, indent=2) + "\n")
     tex = ROOT / "docs/report/main.tex"

@@ -1,6 +1,6 @@
 """Block 4 - Resource allocation as state-space search (Uniform Cost Search, A*, greedy reference).
 
-Owner: E5.
+Owner: E4.
 """
 
 from .algorithms import solve

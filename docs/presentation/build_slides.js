@@ -7,7 +7,7 @@ const pptxgen = require("pptxgenjs");
 const OUT = path.join(__dirname, "soutenance.pptx");
 // Member names: edit docs/team_names.json (or run scripts/set_team_names.py), then rebuild.
 const NAMES = require(path.join(__dirname, "..", "team_names.json"));
-const MEMBERS = ["E1", "E2", "E3", "E4", "E5"].map((k) => (NAMES[k] && NAMES[k] !== k ? `${k} ${NAMES[k]}` : k)).join(" · ");
+const MEMBERS = ["E1", "E2", "E3", "E4"].map((k) => (NAMES[k] && NAMES[k] !== k ? `${k} ${NAMES[k]}` : k)).join(" · ");
 const P = {
   navy: "14213D", ink: "1B1F2A", red: "C1272D", teal: "0F7C80", amber: "D98E04",
   slate: "5B6C8F", mist: "EEF2F6", line: "C9D2DE", grey: "6B7280", white: "FFFFFF",
@@ -269,7 +269,7 @@ card(s, 7.6, 3.45, 5.15, 3.25, "Ce que nous montrons honnêtement", ["Calibratio
 s.addNotes("E3 – 1 min 30. Choix sur CV, pas sur le test. La calibration est nécessaire car la KB compare p à des seuils (L02 : p ≥ 0,7).");
 
 // 9 - DL
-s = content("DL : un GRU qui voit la tendance", "Bloc 3 - Apprentissage", "E4");
+s = content("DL : un GRU qui voit la tendance", "Bloc 3 - Apprentissage", "E3");
 s.addChart(pres.charts.BAR, [
   { name: "F1 macro", labels: ["ML (forêt)", "Tendance (RL)", "GRU", "LSTM"], values: [0.560, 0.633, 0.763, 0.768] },
   { name: "F1 patients en dégradation", labels: ["ML (forêt)", "Tendance (RL)", "GRU", "LSTM"], values: [0.344, 0.590, 0.706, 0.688] },
@@ -282,10 +282,10 @@ s.addText("RL = régression logistique sur pente et variation de chaque constant
 card(s, 8.2, 1.35, 4.55, 5.1, "Choix du modèle", ["GRU 32 unités, 5 028 paramètres, séquences empaquetées",
   "Troncature aléatoire de 3 à 8 mesures : prédit dès 4 mesures (F1 0,734)", "Entropie croisée pondérée, arrêt anticipé sur F1 de validation",
   "Temperature scaling : ECE 0,032 → 0,019", "Rappel Critical 0,872 contre 0,308 pour le ML", "Abstention s'il y a moins de 2 mesures"], P.navy, { size: 16 });
-s.addNotes("E4 – 1 min 30. Le gain sur les patients en dégradation (0,344 → 0,706) est exactement la situation où une alerte précoce compte. La référence « tendance » montre ce qu'apporte une tendance calculée à la main.");
+s.addNotes("E3 – 1 min 30. Le gain sur les patients en dégradation (0,344 → 0,706) est exactement la situation où une alerte précoce compte. La référence « tendance » montre ce qu'apporte une tendance calculée à la main.");
 
 // 10 - GRU vs LSTM
-s = content("GRU contre LSTM : 5 graines plutôt qu'une", "Bloc 3 - Apprentissage", "E4");
+s = content("GRU contre LSTM : 5 graines plutôt qu'une", "Bloc 3 - Apprentissage", "E3");
 s.addChart(pres.charts.BAR, [
   { name: "GRU", labels: ["42", "1", "2", "3", "4"], values: [0.763, 0.766, 0.768, 0.765, 0.761] },
   { name: "LSTM", labels: ["42", "1", "2", "3", "4"], values: [0.768, 0.746, 0.742, 0.750, 0.769] },
@@ -297,11 +297,11 @@ stat(s, 8.3, 1.45, 2.1, "0,765", "GRU\n± 0,003", P.navy);
 stat(s, 10.6, 1.45, 2.1, "0,755", "LSTM\n± 0,012", P.amber);
 card(s, 8.3, 3.5, 4.45, 2.95, "Conclusion prudente", ["Graine 42 seule : le LSTM semblait meilleur",
   "Sur 5 graines : GRU un peu meilleur et 4× plus stable", "20 % de paramètres en moins", "Écart faible : choix pour la stabilité"], P.navy, { size: 16 });
-s.addNotes("E4 – 1 min. Question type : pourquoi pas un Transformer ? 8 pas de temps et 4 800 séquences : surdimensionné, risque de surapprentissage.");
+s.addNotes("E3 – 1 min. Question type : pourquoi pas un Transformer ? 8 pas de temps et 4 800 séquences : surdimensionné, risque de surapprentissage.");
 
 // 11 - search
 pres.addSection({ title: "Blocs 4 et 5" });
-s = content("Recherche : allocation optimale avec UCS et A*", "Blocs 4 et 5", "E5");
+s = content("Recherche : allocation optimale avec UCS et A*", "Blocs 4 et 5", "E4");
 card(s, 0.6, 1.35, 5.6, 2.9, "Formulation", ["État (k, U) : k patients décidés, U ressources engagées",
   "Action : une option par patient (ressource, substitut dégradé ou non servi)", "But : k = n, conflits impossibles par construction",
   "Brisure de symétrie entre ressources identiques"], P.navy, { size: 16 });
@@ -316,10 +316,27 @@ s.addChart(pres.charts.LINE, [
 s.addText([{ text: "A* : −31 % d'états, mais plus lent en temps réel ", options: { bold: true, breakLine: true } },
   { text: "(calcul de h coûteux). Même coût optimal sur 80/80 instances. Ratio de poids 3 : le glouton est sous-optimal sur 10 à 40 % des instances et l'optimum sacrifie un critique, d'où les poids lexicographiques." }],
   { x: 6.5, y: 5.1, w: 6.25, h: 1.6, fontSize: 14, color: P.ink, margin: 0, valign: "top", isTextBox: true, objectName: "search-note" });
-s.addNotes("E5 – 1 min 30. Preuve de cohérence : les options ne font que diminuer quand U grandit, donc chaque minimum ne fait que croître. Rappeler l'expérience des poids : elle a changé notre conception.");
+s.addNotes("E4 – 1 min 30. Preuve de cohérence : les options ne font que diminuer quand U grandit, donc chaque minimum ne fait que croître. Rappeler l'expérience des poids : elle a changé notre conception.");
+
+// 15b - threshold sensitivity
+s = content("Sensibilité : le seuil de confiance est un vrai compromis", "Blocs 4 et 5", "E4");
+s.addChart(pres.charts.LINE, [
+  { name: "Rappel Critical (ML + DL + règles)", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.885, 0.859, 0.808, 0.679, 0.487] },
+  { name: "Précision des décisions USI", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.734, 0.848, 0.851, 0.898, 0.927] },
+  { name: "Rappel, preuve ML seule", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.321, 0.231, 0.180, 0.154, 0.038] },
+], { x: 0.6, y: 1.35, w: 7.4, h: 5.2, chartColors: [P.navy, P.teal, P.amber], lineSize: 2.5, lineDataSymbolSize: 7,
+  valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b",
+  legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true,
+  title: "Décision RequiresICU sur 1 200 patients du test, selon le seuil τ des règles L01/L02", ...axis,
+  objectName: "sens-chart" });
+card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["τ = 0,7 (fixé a priori) : rappel 0,808, précision 0,851",
+  "Règles seules : 4 patients vers l'USI ; la fusion est indispensable",
+  "Baisser τ : plus de critiques détectés, plus de lits USI occupés",
+  "Choisir τ sur le test serait une fuite : à régler sur validation ou par un expert"], P.navy, { size: 16 });
+s.addNotes("E4 – 1 min. Expérience experiments/threshold_sensitivity.py. Scénario 3 : avec τ = 0,5, l'USI est demandée dès t = 1. Aucune fausse alerte sur un patient Low ou Medium pour τ ≥ 0,6.");
 
 // 12 - planning
-s = content("Planification STRIPS : du quoi au comment", "Blocs 4 et 5", "E5");
+s = content("Planification STRIPS : du quoi au comment", "Blocs 4 et 5", "E2");
 code(s, 0.6, 1.35, 5.4, 5.35, [
   "Plan valide, 13 actions (scénario 1)",
   "",
@@ -343,11 +360,11 @@ card(s, 6.3, 3.3, 6.45, 1.6, "A* sur les états STRIPS", ["h = ⌈buts restants 
   "À égalité : libérations, puis patients prioritaires"], P.teal, { size: 16 });
 card(s, 6.3, 5.1, 6.45, 1.6, "Recherche ≠ planification", ["Recherche : quelle configuration (coût)",
   "Planification : quel ordre d'actions (préconditions)"], P.red, { size: 16 });
-s.addNotes("E5 – 1 min 30. Le validateur est indépendant du planificateur : c'est lui qui détecte qu'un plan restant est devenu obsolète (scénario 2).");
+s.addNotes("E2 – 1 min 30. Le validateur est indépendant du planificateur : c'est lui qui détecte qu'un plan restant est devenu obsolète (scénario 2).");
 
 // 13 - demo
 pres.addSection({ title: "Démonstration" });
-s = content("Démonstration en direct : 3 scénarios", "Démonstration", "E4");
+s = content("Démonstration en direct : 3 scénarios", "Démonstration", "E1");
 const demos = [
   ["Scénario 1 : référence de l'énoncé", "P1, P2, P3 · 2 médecins · 2 lits · 1 USI", "Prédictions → faits → preuve → allocation P1 ← ICU1, D1, N1 → plan de 13 actions", "2 min", P.navy],
   ["Scénario 2 : P4 critique, puis panne de l'USI", "Événements à t=2 et t=4", "Replanification motivée × 2, modes dégradés signalés, P2 non servi (signalé)", "3 min", P.red],
@@ -370,7 +387,7 @@ demos.forEach(([t, sub, d, dur, col], i) => {
 });
 s.addText("streamlit run emergency_agent/interface/streamlit_app.py   ·   plan B : results/scenarios/*.log",
   { x: 0.6, y: 6.4, w: 12.15, h: 0.4, fontFace: "Courier New", fontSize: 13, color: P.slate, margin: 0, isTextBox: true, objectName: "demo-cmd" });
-s.addNotes("E4 pilote la démo, E1 commente l'interface. Si l'interface échoue : ouvrir les journaux enregistrés (plan B), ou la CLI : python -m emergency_agent.interface.cli run scenarios/s2_new_critical_icu_down.json --short");
+s.addNotes("E1 pilote la démo et commente l'interface ; E3 commente les prédictions. Si l'interface échoue : ouvrir les journaux enregistrés (plan B), ou la CLI : python -m emergency_agent.interface.cli run scenarios/s2_new_critical_icu_down.json --short");
 
 // 14 - scenario 2
 s = content("Scénario 2 : l'agent abandonne un plan obsolète", "Démonstration", "E1");
@@ -390,7 +407,7 @@ s.addText("Chaque replanification a un motif écrit dans le journal. Les manques
 s.addNotes("E1 – 1 min 30. Limite assumée : avec 2 médecins et 2 critiques, P2 ne peut pas avoir de médecin dans notre modèle (une ressource sert un seul patient).");
 
 // 15 - scenario 3
-s = content("Scénario 3 : le DL voit la dégradation une mesure plus tôt", "Démonstration", "E4");
+s = content("Scénario 3 : le DL voit la dégradation une mesure plus tôt", "Démonstration", "E3");
 s.addChart(pres.charts.LINE, [
   { name: "DL : P(Critical)", labels: ["t0", "t1", "t2", "t3", "t4", "t5"], values: [0.04, 0.50, 0.96, 0.99, 1.00, 1.00] },
   { name: "ML : P(Critical)", labels: ["t0", "t1", "t2", "t3", "t4", "t5"], values: [0.28, 0.31, 0.63, 0.78, 0.89, 0.88] },
@@ -402,24 +419,7 @@ s.addChart(pres.charts.LINE, [
 card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["t1 : ML High 0,52 + douleur thoracique ⇒ urgence, cardiologue (règle L07)",
   "t2 : DL 0,96 ≥ 0,7 ⇒ CriticalRisk ⇒ USI : VacateBed(ER1), puis ReserveICUBed",
   "t3 : le ML atteindrait le seuil (0,78) seulement maintenant", "t3 à t5 : nouveaux faits, besoins inchangés : plan poursuivi"], P.navy, { size: 16 });
-s.addNotes("E4 – 1 min 30. Le ML reste utile : c'est lui qui déclenche l'évaluation urgente à t1, quand le DL est sous le seuil. Aucun des deux ne suffit seul.");
-
-// 15b - threshold sensitivity
-s = content("Sensibilité : le seuil de confiance est un vrai compromis", "Démonstration", "E2");
-s.addChart(pres.charts.LINE, [
-  { name: "Rappel Critical (ML + DL + règles)", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.885, 0.859, 0.808, 0.679, 0.487] },
-  { name: "Précision des décisions USI", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.734, 0.848, 0.851, 0.898, 0.927] },
-  { name: "Rappel, preuve ML seule", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.321, 0.231, 0.180, 0.154, 0.038] },
-], { x: 0.6, y: 1.35, w: 7.4, h: 5.2, chartColors: [P.navy, P.teal, P.amber], lineSize: 2.5, lineDataSymbolSize: 7,
-  valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b",
-  legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true,
-  title: "Décision RequiresICU sur 1 200 patients du test, selon le seuil τ des règles L01/L02", ...axis,
-  objectName: "sens-chart" });
-card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["τ = 0,7 (fixé a priori) : rappel 0,808, précision 0,851",
-  "Règles seules : 4 patients vers l'USI ; la fusion est indispensable",
-  "Baisser τ : plus de critiques détectés, plus de lits USI occupés",
-  "Choisir τ sur le test serait une fuite : à régler sur validation ou par un expert"], P.navy, { size: 16 });
-s.addNotes("E2 – 1 min. Expérience experiments/threshold_sensitivity.py. Scénario 3 : avec τ = 0,5, l'USI est demandée dès t = 1. Aucune fausse alerte sur un patient Low ou Medium pour τ ≥ 0,6.");
+s.addNotes("E3 – 1 min 30. Le ML reste utile : c'est lui qui déclenche l'évaluation urgente à t1, quand le DL est sous le seuil. Aucun des deux ne suffit seul.");
 
 // 16 - limits
 pres.addSection({ title: "Conclusion" });

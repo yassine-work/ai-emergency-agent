@@ -1,4 +1,4 @@
-# Script de démonstration minuté (responsable : E4, commentaire de l'interface : E1)
+# Script de démonstration minuté (pilote : E1 ; commentaire des prédictions ML/DL : E3)
 
 > Simulation pédagogique d'aide à la décision : aucun diagnostic ni traitement médical réel. Données simulées.
 
@@ -61,19 +61,21 @@ Durée totale de la démonstration : **7 minutes**, dans une soutenance d'enviro
    - `results/scenarios/s1_reference.log` (104 lignes) : preuve de résolution, allocation, plan ;
    - `results/scenarios/s2_new_critical_icu_down.log` (289 lignes) : cycles 2 et 3, lignes « motif : » ;
    - `results/scenarios/s3_p1_deterioration.log` (186 lignes) : lignes « [CHANGEMENT t=…] » et « [DÉCISION] ».
-3. **Si aucune machine ne fonctionne** : les slides 13 à 15 contiennent les chiffres réels des trois scénarios.
+3. **Si aucune machine ne fonctionne** : les slides 14 à 16 contiennent les chiffres réels des trois scénarios.
 
 Repères pour naviguer dans les journaux : `grep -n "CYCLE\|motif\|←\|⚠" results/scenarios/s2_new_critical_icu_down.log`.
 
-## Répartition de la parole pendant la soutenance (≈ 20 min)
+## Répartition de la parole pendant la soutenance (équipe de 4, ≈ 24 min)
 
 | Temps | Qui | Slides |
 |---|---|---|
 | 0:00 – 3:30 | E1 | 1–4 (problème, architecture, cycle, Bloc 1) |
 | 3:30 – 6:30 | E2 | 5–6 (logique, résolution) |
-| 6:30 – 9:30 | E3 | 7–8 (données, ML) |
-| 9:30 – 12:00 | E4 | 9–10 (DL, GRU contre LSTM) |
-| 12:00 – 15:00 | E5 | 11–12 (recherche, planification) |
-| 15:00 – 22:00 | E4 (pilote) + E1 | 13–15 + démonstration en direct |
-| 22:00 – 22:45 | E2 | 16 (sensibilité du seuil de confiance) |
-| 22:45 – 23:45 | E1 | 17–18 (limites, conclusion) |
+| 6:30 – 11:30 | E3 | 7–10 (données, ML, DL, GRU contre LSTM) |
+| 11:30 – 14:00 | E4 | 11–12 (recherche, sensibilité du seuil) |
+| 14:00 – 15:30 | E2 | 13 (planification STRIPS) |
+| 15:30 – 22:30 | E1 (pilote) + E3 | 14–16 + démonstration en direct (E3 commente les prédictions et le scénario 3) |
+| 22:30 – 23:30 | E1 | 17–18 (limites, conclusion) |
+
+Chaque membre parle environ 5 à 7 minutes au total. E2 intervient deux fois (logique, puis
+planification) pour garder l'ordre logique des blocs : recherche (E4) avant planification (E2).
