@@ -13,7 +13,8 @@
   séquentiel est favorisé par conception. Ce choix est assumé, documenté, et sa conséquence est mesurée
   (oracle 0,636 contre 0,889).
   \item \textbf{Seuils et poids inventés.} Les seuils des règles et les poids du coût sont plausibles,
-  inspirés de scores d'alerte comme NEWS2, mais ne sont pas validés.
+  inspirés de scores d'alerte comme NEWS2, mais ne sont pas validés. La sensibilité au seuil de
+  confiance L01/L02 est mesurée (section~\ref{sec:sensibilite}), et non optimisée.
   \item \textbf{Pas de dérive.} Entraînement et test suivent la même distribution. Les performances
   baisseraient sur des données réelles.
 \end{enumerate}

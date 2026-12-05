@@ -7,8 +7,8 @@
 | Livrable | Emplacement | État |
 |---|---|---|
 | A. Dépôt exécutable : un paquet par bloc, orchestrateur, interface, données, scripts, modèles, expériences | `emergency_agent/`, `scripts/`, `experiments/`, `models/`, `results/` | ✅ 111 tests passent ; README en 3 commandes |
-| B. Rapport LaTeX de 25 à 35 pages, Overleaf | `docs/report/` (`main.pdf` : 31 pages, pdfLaTeX) | ✅ |
-| C. Slides, environ 15 à 20 | `docs/presentation/soutenance.pptx` (17 slides, générateur `build_slides.js`) | ✅ architecture, une partie par membre, slide de démo, avertissement |
+| B. Rapport LaTeX de 25 à 35 pages, Overleaf | `docs/report/` (`main.pdf` : 32 pages, pdfLaTeX) | ✅ |
+| C. Slides, environ 15 à 20 | `docs/presentation/soutenance.pptx` (18 slides, générateur `build_slides.js`) | ✅ architecture, une partie par membre, slide de démo, avertissement |
 | D. 3 scénarios, script minuté, plan B | `scenarios/*.json`, `docs/soutenance/script_demo.md`, `results/scenarios/*.log` | ✅ |
 | E. 10 questions et réponses par membre | `docs/soutenance/questions_reponses.md` | ✅ |
 | F. Checklist et revue critique | ce fichier ; matrice détaillée dans l'annexe A du rapport | ✅ |
@@ -53,7 +53,7 @@ Questions qu'un jury sévère peut poser, classées de la plus grave à la moins
 
 1. **« Vos modèles apprennent votre propre générateur. »** C'est vrai. Les performances ML et DL mesurent la capacité à retrouver une structure connue, pas une performance clinique. L'avantage du DL est en partie construit, puisque l'étiquette dépend de la tendance. *Défense* : c'est déclaré partout (rapport, data.md, slide 7), la conséquence est mesurée (oracle 0,636 contre 0,889), et l'énoncé autorise à « construire » le jeu de données. *Il ne faut surtout pas* présenter le 0,763 du GRU comme un résultat médical.
 
-2. **« Vos seuils sont arbitraires (p ≥ 0,7, SpO2 < 92, poids du coût). »** C'est vrai. Les seuils cliniques sont inspirés de NEWS2, mais pas validés. Les seuils de confiance et les poids du coût sont des choix de conception. *Ce qui manque* : une analyse de sensibilité du seuil L01/L02. Nous n'avons étudié que la sensibilité aux poids de priorité (rapport 3 contre 10). *Si on nous la demande* : c'est une perspective, et le code permet de la faire en quelques lignes (modifier `RULE_SPECS`, rejouer `run_scenarios.py`).
+2. **« Vos seuils sont arbitraires (p ≥ 0,7, SpO2 < 92, poids du coût). »** C'est vrai. Les seuils cliniques sont inspirés de NEWS2, mais pas validés. Les seuils de confiance et les poids du coût sont des choix de conception. *Ce que nous avons mesuré* : la sensibilité aux poids de priorité (rapport 3 contre 10), et celle du seuil L01/L02 (`experiments/threshold_sensitivity.py`, rapport 10.4, slide 16). Pour τ de 0,5 à 0,9, le rappel Critical de la décision USI passe de 0,885 à 0,487 et la précision de 0,734 à 0,927. τ = 0,6 paraît légèrement meilleur sur le test, mais choisir τ sur le test serait une fuite : nous gardons 0,7, fixé a priori. *Ce qui manque encore* : la sensibilité des seuils cliniques (SpO2, TA).
 
 3. **« Le rappel Critical du ML (0,308) est inacceptable pour un système de triage. »** Seul, oui. *Défense* : le ML n'est jamais seul. Le DL (0,872), la règle R13 et la KB le complètent, et la calibration est indispensable pour que les seuils aient un sens. Nous rapportons la baisse due à la calibration au lieu de la cacher.
 

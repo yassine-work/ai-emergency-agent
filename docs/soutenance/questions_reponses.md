@@ -68,6 +68,9 @@ Pour éviter les doubles besoins incohérents : l'USI domine le lit d'urgence, l
 **9. Pourquoi la logique de Horn et pas la logique du premier ordre complète ?**
 L'inférence est efficace, la clôture est finie, et l'expressivité suffit pour des règles « si… alors… ». Le prix à payer : pas de disjonction en tête, pas de négation par l'échec. `NotUrgent` est calculé côté planification à partir de l'absence de `RequiresUrgentEvaluation`.
 
+**10 bis. Pourquoi le seuil 0,7 dans L01/L02 ?**
+Il a été fixé a priori, puis sa sensibilité a été mesurée sur les 1 200 patients du test (`experiments/threshold_sensitivity.py`). À τ = 0,7, la décision USI a un rappel Critical de 0,808 et une précision de 0,851. À 0,5 : 0,885 et 0,734. À 0,9 : 0,487 et 0,927. Les règles seules ne détectent que 4 patients : la fusion est indispensable. Choisir τ sur le test serait une fuite d'information ; il faudrait le régler sur la validation ou le faire fixer par un expert.
+
 **10. Comment avez-vous testé ?**
 111 tests pytest : contrats, environnement, unification (cas limites), chaînage avant, résolution (preuve, non-implication, extraction de réponse), ML, DL, recherche (optimalité, force brute, admissibilité), planification, agent (3 scénarios de bout en bout) et interface (Streamlit `AppTest`).
 

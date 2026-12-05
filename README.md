@@ -21,6 +21,8 @@ pytest
 *(Avec `uv` : `uv venv --python 3.12 .venv && uv pip install --index-strategy unsafe-best-match -r requirements.txt -e .`.
 L'option est nécessaire parce que `requirements.txt` ajoute l'index officiel PyTorch CPU.)*
 
+Noms des membres (rapport + slides) : `python scripts/set_team_names.py "Nom 1" "Nom 2" "Nom 3" "Nom 4" "Nom 5"`.
+
 Les modèles entraînés sont fournis dans `models/`. Pour tout régénérer depuis zéro (≈ 1 min sur CPU) :
 
 ```bash
@@ -29,6 +31,7 @@ python -m emergency_agent.learning.ml.train     # ML : sélection, comparaison, 
 python -m emergency_agent.learning.dl.train     # DL : GRU + références -> results/dl/
 python experiments/dl_seed_variance.py          # GRU vs LSTM sur 5 graines
 python experiments/search_comparison.py         # UCS vs A* vs glouton -> results/search/
+python experiments/threshold_sensitivity.py     # sensibilité du seuil L01/L02 -> results/sensitivity/
 ```
 
 ## Démonstration

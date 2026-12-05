@@ -40,7 +40,7 @@ Prédiction intégrée (\pred{ML\_Risk}) & \texttt{learning/ml/predictor.py} & \
 DL temporel (LSTM ou GRU) & \texttt{learning/dl/} (GRU + ablation LSTM) & \texttt{test\_learning\_dl} & \ref{chap:bloc3_dl} \\
 Différence de rôle ML/DL & instantané contre séquence ; plafond oracle & -- & \ref{sec:ml-plafond}, \ref{chap:bloc3_dl} \\
 Métriques (exactitude, précision, rappel, F1, confusion) & \texttt{learning/evaluation.py}, \texttt{results/ml}, \texttt{results/dl} & -- & \ref{chap:bloc3_ml}, \ref{chap:bloc3_dl} \\
-Limites : données, complexité, surapprentissage, qualité, déséquilibre, incertitude & -- & -- & \ref{chap:bloc3_ml}, \ref{chap:limites_perspectives} \\
+Limites : données, complexité, surapprentissage, qualité, déséquilibre, incertitude & \texttt{experiments/threshold\_sensitivity.py} (incertitude : seuil de confiance) & -- & \ref{chap:bloc3_ml}, \ref{sec:sensibilite}, \ref{chap:limites_perspectives} \\
 \midrule
 \multicolumn{4}{l}{\textbf{Bloc 4}} \\
 Formulation (état initial, états, actions, transitions, but, coût) & \texttt{search/problem.py} & \texttt{test\_search} & \ref{chap:bloc4_recherche} \\

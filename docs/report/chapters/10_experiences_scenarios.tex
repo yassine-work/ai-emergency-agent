@@ -155,6 +155,60 @@ $t$ & Constantes de P1 & DL & ML & Conséquence dans l'agent \\
   \pred{Available} dans le but.
 \end{itemize}
 
+\section{Sensibilité au seuil de confiance des règles L01/L02}
+\label{sec:sensibilite}
+
+Le seuil $\tau = 0{,}7$ des règles L01 et L02 a été fixé \emph{a priori}. Pour mesurer son effet sur
+la décision finale, \texttt{experiments/threshold\_sensitivity.py} fait varier $\tau$. Pour chaque
+valeur, l'expérience reconstruit les 1200 patients du test, insère dans la KB complète les faits de
+perception et les preuves ML et DL, puis compare la conclusion \pred{RequiresICU} à l'étiquette
+simulée \texttt{Critical} (78 patients).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+$\tau$ & 0,5 & 0,6 & \textbf{0,7} & 0,8 & 0,9 \\
+\midrule
+Rappel Critical (ML + DL + règles) & 0,885 & 0,859 & \textbf{0,808} & 0,679 & 0,487 \\
+Précision des décisions USI & 0,734 & 0,848 & \textbf{0,851} & 0,898 & 0,927 \\
+Patients orientés vers l'USI & 94 & 79 & \textbf{74} & 59 & 41 \\
+Fausses alertes Low/Medium & 1 & 0 & \textbf{0} & 0 & 0 \\
+\midrule
+Rappel Critical, preuve ML seule & 0,321 & 0,231 & 0,180 & 0,154 & 0,038 \\
+Rappel Critical, preuve DL seule & 0,872 & 0,846 & 0,795 & 0,680 & 0,487 \\
+\midrule
+Scénario 3 : première exigence USI pour P1 & $t=1$ & $t=2$ & $t=2$ & $t=2$ & $t=2$ \\
+\bottomrule
+\end{tabular}
+\caption{Effet du seuil de confiance sur la décision USI (1200 patients du test). Sans aucune preuve
+d'apprentissage, les seules règles symboliques n'orientent que 4 patients vers l'USI (rappel 0,038).}
+\label{tab:sensibilite}
+\end{table}
+
+\paragraph{Lecture.}
+\begin{itemize}
+  \item \textbf{Le seuil est un vrai compromis.} Baisser $\tau$ augmente le rappel des cas critiques,
+  mais envoie davantage de patients non critiques (presque tous \texttt{High}) vers la seule ressource
+  rare. Les fausses alertes sur des patients Low ou Medium restent quasi nulles pour tout $\tau$.
+  \item \textbf{La fusion est utile.} Combiner ML, DL et règles donne un rappel au moins égal à
+  celui de chaque source seule, et strictement supérieur pour $\tau \leq 0{,}7$ (0,808 contre 0,795
+  pour le DL seul et 0,180 pour le ML seul à $\tau = 0{,}7$). Au-delà, la preuve ML ne franchit
+  presque plus le seuil et le DL décide seul. Les règles seules ne suffisent pas : c'est la justification quantitative de
+  l'intégration des modèles dans la KB.
+  \item \textbf{La preuve ML seule déclenche rarement l'USI.} Son rappel à $\tau = 0{,}7$ (0,180) est
+  plus bas que son rappel par $\arg\max$ (0,308), car la calibration rend les probabilités Critical
+  prudentes. Le rôle du ML est plutôt de déclencher l'évaluation urgente (règle L07, scénario~3).
+  \item \textbf{Dans le scénario 3}, avec $\tau = 0{,}5$, la prédiction DL de $t=1$ (Critical à 0,50)
+  suffit déjà à demander l'USI une mesure plus tôt. Pour $\tau \geq 0{,}6$, la décision arrive à $t=2$.
+\end{itemize}
+
+\paragraph{Pourquoi garder 0,7.} Sur ce test, $\tau = 0{,}6$ paraît un meilleur compromis (rappel
+0,859 pour une précision quasi identique). Mais choisir $\tau$ \emph{sur le jeu de test} serait une
+fuite d'information. La bonne pratique serait de le régler sur la validation, ou de le faire fixer par
+un expert du service selon le coût relatif d'un patient critique manqué et d'un lit USI occupé à
+tort. Nous gardons donc la valeur fixée a priori, et nous rapportons la courbe complète.
+
 \section{Synthèse}
 
 \begin{table}[H]

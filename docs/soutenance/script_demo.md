@@ -75,4 +75,5 @@ Repères pour naviguer dans les journaux : `grep -n "CYCLE\|motif\|←\|⚠" res
 | 9:30 – 12:00 | E4 | 9–10 (DL, GRU contre LSTM) |
 | 12:00 – 15:00 | E5 | 11–12 (recherche, planification) |
 | 15:00 – 22:00 | E4 (pilote) + E1 | 13–15 + démonstration en direct |
-| 22:00 – 23:00 | E1 | 16–17 (limites, conclusion) |
+| 22:00 – 22:45 | E2 | 16 (sensibilité du seuil de confiance) |
+| 22:45 – 23:45 | E1 | 17–18 (limites, conclusion) |

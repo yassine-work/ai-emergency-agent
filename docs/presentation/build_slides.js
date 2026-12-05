@@ -5,6 +5,9 @@ const path = require("path");
 const pptxgen = require("pptxgenjs");
 
 const OUT = path.join(__dirname, "soutenance.pptx");
+// Member names: edit docs/team_names.json (or run scripts/set_team_names.py), then rebuild.
+const NAMES = require(path.join(__dirname, "..", "team_names.json"));
+const MEMBERS = ["E1", "E2", "E3", "E4", "E5"].map((k) => (NAMES[k] && NAMES[k] !== k ? `${k} ${NAMES[k]}` : k)).join(" · ");
 const P = {
   navy: "14213D", ink: "1B1F2A", red: "C1272D", teal: "0F7C80", amber: "D98E04",
   slate: "5B6C8F", mist: "EEF2F6", line: "C9D2DE", grey: "6B7280", white: "FFFFFF",
@@ -111,7 +114,7 @@ const axis = { catAxisLabelColor: P.grey, valAxisLabelColor: P.grey, catAxisLabe
 pres.addSection({ title: "Introduction" });
 let s = pres.addSlide({ masterName: "TITRE", sectionTitle: "Introduction" });
 s.addText("Agent intelligent intégré pour la gestion des urgences", { placeholder: "title" });
-s.addText("GL4 – Intelligence artificielle · Soutenance · Décembre 2026\nE1 · E2 · E3 · E4 · E5", { placeholder: "body" });
+s.addText("GL4 – Intelligence artificielle · Soutenance · Décembre 2026\n" + MEMBERS, { placeholder: "body" });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y: 5.6, w: 11.7, h: 0.9, rectRadius: 0.1, fill: { color: "22325A" },
   line: { color: P.red, width: 1.5 }, objectName: "disclaimer-box" });
 s.addText("⚠  " + DISCLAIMER, { x: 1.0, y: 5.6, w: 11.3, h: 0.9, fontSize: 16, color: P.white, valign: "middle",
@@ -128,7 +131,7 @@ card(s, 0.6, 2.55, 3.85, 3.0, "Contraintes", ["Ressources rares : 1 lit USI, 2 m
 card(s, 4.75, 2.55, 3.85, 3.0, "Nos règles", ["Aucun LLM, Python uniquement", "Logique, recherche et planification écrites par nous",
   "Résultats réels uniquement (graine 42)", "111 tests pytest"], P.teal, { size: 18 });
 card(s, 8.9, 2.55, 3.85, 3.0, "Livré", ["Agent de bout en bout", "Interface Streamlit + CLI + JSON",
-  "3 scénarios dont 2 dynamiques", "Rapport LaTeX de 31 pages"], P.navy, { size: 18 });
+  "3 scénarios dont 2 dynamiques", "Rapport LaTeX de 32 pages"], P.navy, { size: 18 });
 s.addNotes("E1 – 1 min. Lire la question de l'énoncé, puis les contraintes. Annoncer : chaque technique a un rôle, aucune ne décide seule.");
 
 // 3 - architecture
@@ -400,6 +403,23 @@ card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["t1 : ML High 0,52 + douleur thoraciqu
   "t2 : DL 0,96 ≥ 0,7 ⇒ CriticalRisk ⇒ USI : VacateBed(ER1), puis ReserveICUBed",
   "t3 : le ML atteindrait le seuil (0,78) seulement maintenant", "t3 à t5 : nouveaux faits, besoins inchangés : plan poursuivi"], P.navy, { size: 16 });
 s.addNotes("E4 – 1 min 30. Le ML reste utile : c'est lui qui déclenche l'évaluation urgente à t1, quand le DL est sous le seuil. Aucun des deux ne suffit seul.");
+
+// 15b - threshold sensitivity
+s = content("Sensibilité : le seuil de confiance est un vrai compromis", "Démonstration", "E2");
+s.addChart(pres.charts.LINE, [
+  { name: "Rappel Critical (ML + DL + règles)", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.885, 0.859, 0.808, 0.679, 0.487] },
+  { name: "Précision des décisions USI", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.734, 0.848, 0.851, 0.898, 0.927] },
+  { name: "Rappel, preuve ML seule", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.321, 0.231, 0.180, 0.154, 0.038] },
+], { x: 0.6, y: 1.35, w: 7.4, h: 5.2, chartColors: [P.navy, P.teal, P.amber], lineSize: 2.5, lineDataSymbolSize: 7,
+  valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b",
+  legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true,
+  title: "Décision RequiresICU sur 1 200 patients du test, selon le seuil τ des règles L01/L02", ...axis,
+  objectName: "sens-chart" });
+card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["τ = 0,7 (fixé a priori) : rappel 0,808, précision 0,851",
+  "Règles seules : 4 patients vers l'USI ; la fusion est indispensable",
+  "Baisser τ : plus de critiques détectés, plus de lits USI occupés",
+  "Choisir τ sur le test serait une fuite : à régler sur validation ou par un expert"], P.navy, { size: 16 });
+s.addNotes("E2 – 1 min. Expérience experiments/threshold_sensitivity.py. Scénario 3 : avec τ = 0,5, l'USI est demandée dès t = 1. Aucune fausse alerte sur un patient Low ou Medium pour τ ≥ 0,6.");
 
 // 16 - limits
 pres.addSection({ title: "Conclusion" });
