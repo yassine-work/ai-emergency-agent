@@ -1,0 +1,540 @@
+% Scripts de soutenance, un par membre (équipe de 4). Compilation : latexmk -pdf scripts_membres.tex
+% Les chiffres sont ceux de results/ (graine 42), identiques au rapport et aux slides.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\sloppy
+
+\definecolor{navy}{HTML}{14213D}
+\definecolor{teal}{HTML}{0F7C80}
+\definecolor{redd}{HTML}{C1272D}
+\definecolor{amber}{HTML}{C98304}
+\definecolor{mist}{HTML}{EEF2F6}
+\definecolor{muted}{HTML}{5F6B7A}
+
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{21D2}{\ensuremath{\Rightarrow}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{25A1}{\ensuremath{\square}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+
+\newcommand{\EUn}{Oussama LEJMI}
+\newcommand{\EDeux}{Wissem MEKKI}
+\newcommand{\ETrois}{Raef FAHEM}
+\newcommand{\EQuatre}{Yassine TRABELSI}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Soutenance GL4 IA -- scripts par membre}
+\fancyhead[R]{\small\color{muted}\leftmark}
+\fancyfoot[L]{\scriptsize\color{muted}Simulation pédagogique : aucun diagnostic ni traitement médical réel. Données simulées.}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% --- building blocks -------------------------------------------------------
+% \slide{numéro}{titre}{durée}
+\newcommand{\slide}[3]{\subsection{Slide #1 · #2 \hfill{\normalsize\color{muted}#3}}}
+% texte à dire (à l'oral, avec ses propres mots si besoin)
+\newtcolorbox{dire}{enhanced,breakable,colback=white,colframe=teal,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=6pt,top=4pt,bottom=4pt,fontupper=\normalsize,before upper={\setlength{\parskip}{5pt}}}
+% gestes et actions à l'écran
+\newcommand{\action}[1]{{\small\color{amber}\textbf{Action :} #1}\par}
+% passage de parole
+\newcommand{\passage}[1]{{\small\color{redd}\textbf{Passage :} #1}\par}
+\newcommand{\clic}{{\color{amber}\small\textbf{[clic]}}~}
+% aide-mémoire
+\newtcolorbox{memo}[1]{enhanced,breakable,colback=mist,colframe=mist,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  title={#1},coltitle=navy,fonttitle=\bfseries,attach title to upper={\par},fontupper=\raggedright}
+
+\begin{document}
+\shorthandoff{:}
+
+% ======================================================================== garde
+\thispagestyle{empty}
+\begin{center}
+{\color{teal}\scshape GL4 · Intelligence artificielle · Décembre 2026}\\[10pt]
+{\LARGE\bfseries\color{navy} Agent intelligent intégré pour la gestion des urgences}\\[6pt]
+{\Large Scripts de soutenance par membre}\\[14pt]
+E1 \EUn{} \quad·\quad E2 \EDeux\\[2pt] E3 \ETrois{} \quad·\quad E4 \EQuatre
+\end{center}
+
+\begin{tcolorbox}[colback=white,colframe=redd,boxrule=0.8pt,arc=3pt]
+\textbf{Avertissement.} Simulation pédagogique d'aide à la décision. Le système ne fournit aucun diagnostic
+médical ni aucune recommandation de traitement réels. Les données patients sont simulées. \emph{Chaque membre doit
+pouvoir le redire si le jury pose la question.}
+\end{tcolorbox}
+
+\subsection*{Comment utiliser ce document}
+\begin{itemize}
+  \item Chaque membre a sa section, qui commence sur une nouvelle page : imprimez seulement vos pages.
+  \item Les encadrés verts sont le texte à dire. Ne les lisez pas mot à mot : retenez les idées et
+        les chiffres en gras, puis parlez avec vos propres mots.
+  \item {\color{amber}\textbf{Action}} : ce qu'il faut faire à l'écran. {\color{redd}\textbf{Passage}} : la phrase
+        qui donne la parole au suivant.
+  \item Tous les chiffres viennent de \texttt{results/} (graine 42). N'annoncez jamais un chiffre absent de ce document,
+        du rapport ou des slides. En cas de doute : « je vérifie dans le code », puis ouvrir le fichier.
+  \item Les réponses complètes aux questions du jury sont dans \texttt{docs/soutenance/questions\_reponses.md}.
+\end{itemize}
+
+\subsection*{La présentation HTML (\texttt{docs/presentation/soutenance.html})}
+\begin{itemize}
+  \item Ouvrir le fichier dans Chrome ou Firefox. Il fonctionne \textbf{sans Internet} (reveal.js et three.js sont inclus).
+  \item \textbf{Flèche droite} ou \textbf{espace} : avancer. \textbf{F} : plein écran. \textbf{Échap} : vue d'ensemble des slides.
+  \item \textbf{S} : vue orateur (notes, minuteur, slide suivante) dans une seconde fenêtre.
+  \item Les slides \textbf{6} (résolution) et \textbf{15} (scénario 2) se dévoilent par étapes : un appui par étape.
+  \item Les graphiques et les chiffres s'animent à l'arrivée sur la slide : laissez 1 à 2 secondes avant de commenter.
+\end{itemize}
+
+\subsection*{Déroulé (\(\approx\) 24 minutes, puis questions)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+Temps & Qui & Slides & Contenu \\
+\midrule
+0:00 -- 3:30 & E1 \EUn & 1--4 & équipe, problème, architecture, cycle de délibération \\
+3:30 -- 6:30 & E2 \EDeux & 5--6 & base de connaissances, preuve par résolution \\
+6:30 -- 11:30 & E3 \ETrois & 7--10 & données simulées, ML, DL, GRU contre LSTM \\
+11:30 -- 14:00 & E4 \EQuatre & 11--12 & recherche UCS / A*, sensibilité du seuil \\
+14:00 -- 15:30 & E2 \EDeux & 13 & planification STRIPS \\
+15:30 -- 22:30 & E1 + E3 & 14--16 & démonstration en direct (E1 pilote, E3 commente) \\
+22:30 -- 23:30 & E1 \EUn & 17--18 & limites, perspectives, conclusion \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ordre de passage : E1 \(\rightarrow\) E2 \(\rightarrow\) E3 \(\rightarrow\) E4 \(\rightarrow\) E2 \(\rightarrow\) E1 + E3
+\(\rightarrow\) E1. Si le temps presse : raccourcir la démonstration (scénario 3 en 1 minute), jamais les explications techniques.
+
+% ======================================================================== E1
+\clearpage
+\section{E1 · \EUn{} : introduction, démonstration, conclusion}
+\textbf{Rôle :} ouvrir la soutenance, piloter la démonstration, conclure. \textbf{Temps de parole :} \(\approx\) 3 min 30
++ démonstration + 1 min. \textbf{Slides :} 1--4, 14--15, 17--18.
+
+\slide{1}{Titre et avertissement}{30 s}
+\begin{dire}
+Bonjour. Nous sommes \EUn, \EDeux, \ETrois{} et \EQuatre. Nous allons vous présenter notre agent intelligent intégré
+pour la gestion des urgences.
+
+Une précision avant de commencer : c'est une \textbf{simulation pédagogique} d'aide à la décision. Le système ne pose
+aucun diagnostic et ne recommande aucun traitement réel ; toutes les données patients sont \textbf{simulées}.
+\end{dire}
+
+\slide{2}{Une seule question}{1 min}
+\begin{dire}
+L'énoncé pose une seule question : comment différentes techniques d'IA peuvent-elles \textbf{coopérer au sein d'un seul
+agent} pour décider dans un environnement d'urgence complexe et dynamique ?
+
+Le contexte est difficile. Les ressources sont rares : dans le scénario de référence, \textbf{un seul lit de réanimation et
+deux médecins}. Les patients peuvent se dégrader, des pannes et des arrivées imprévues surviennent, et chaque décision
+doit être justifiable.
+
+Nous nous sommes fixé des règles : \textbf{aucun LLM}, uniquement du Python ; l'unification, la résolution, la recherche et
+la planification sont \textbf{écrites par nous} ; et tous les chiffres que vous verrez viennent d'exécutions réelles, avec
+la graine 42. Résultat : un agent complet, une interface Streamlit, une ligne de commande, trois scénarios dont deux
+dynamiques, \textbf{111 tests} et un rapport de 32 pages.
+\end{dire}
+
+\slide{3}{Architecture}{1 min 30}
+\action{laisser le schéma se construire (2 s), puis suivre les flèches avec le pointeur.}
+\begin{dire}
+Chaque technique a un rôle précis, et \textbf{aucune ne décide seule}.
+
+Le \textbf{Bloc 1} décrit l'état de l'hôpital ; cet état est converti en faits logiques. En parallèle, le \textbf{Bloc 3}
+produit deux estimations du risque : le modèle de machine learning à partir d'un instantané des constantes, et le réseau
+GRU à partir de la séquence des mesures. Ces estimations n'entrent pas comme des décisions, mais comme des
+\textbf{preuves} dans la base de connaissances du \textbf{Bloc 2}. La KB applique 34 règles et en déduit des besoins,
+par exemple « ce patient a besoin de la réanimation ».
+
+Ensuite, la \textbf{recherche} (Bloc 4) choisit la meilleure allocation des ressources, la \textbf{planification}
+(Bloc 5) la transforme en actions ordonnées, et l'\textbf{orchestrateur} (Bloc 6) surveille les événements et relance le
+cycle si nécessaire.
+
+Un point d'architecture : les blocs ne s'appellent jamais directement. Ils échangent des \textbf{contrats typés} :
+Prediction, Requirement, Allocation, Plan. C'est ce qui nous a permis de travailler en parallèle.
+\end{dire}
+
+\slide{4}{Cycle de délibération}{1 min 30}
+\begin{dire}
+Le cœur dynamique de l'agent, c'est ce cycle en six étapes. L'agent \textbf{perçoit} un événement ; il refait les
+prédictions \textbf{seulement pour les patients touchés} ; il régénère les faits et recalcule les déductions.
+
+Vient alors l'étape 4, la plus importante : \textbf{faut-il replanifier ?} Il y a trois motifs possibles : les besoins
+déduits ont changé, une ressource a changé d'état, ou le plan restant n'est plus valide. Sans motif, l'agent poursuit
+son plan. Sinon, il refait recherche et planification à partir de l'état courant, en préservant la continuité des soins.
+
+En bas à gauche, la représentation : six types de ressources, et une disponibilité toujours \textbf{dérivée}, jamais
+stockée, pour éviter les incohérences. À droite, les objectifs, traduits en coût pondéré : les priorités sont
+\textbf{lexicographiques}, 1, 10, 100, 1000, pour qu'aucun nombre de patients légers ne compense un patient critique.
+\end{dire}
+\passage{« Wissem va maintenant vous présenter la partie logique. »}
+
+\slide{14}{Démonstration en direct}{7 min avec E3}
+\action{annoncer les 3 scénarios (15 s), puis basculer vers l'onglet Streamlit déjà ouvert (zoom 125 \%, algorithme A*).}
+\begin{dire}
+Nous allons maintenant vous montrer l'agent en direct, sur trois scénarios : la référence de l'énoncé, un nouveau patient
+critique suivi d'une panne de la réanimation, et la dégradation progressive d'un patient.
+\end{dire}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+Temps & Action à l'écran (E1) & À dire \\
+\midrule
+0:00 & \textbf{Scénario 1} : choisir \texttt{s1\_reference.json}, \emph{Charger / réinitialiser} ; onglet \emph{État \&
+saisie} & E1 : « P1, 72 ans, douleur thoracique, dyspnée, tension 90, SpO2 88 \% ; 2 médecins, 2 lits, 1 lit USI. » \\
+0:20 & onglet \emph{Prédictions ML/DL} & \textbf{E3} : voir sa section (« ce sont des preuves, pas des décisions »). \\
+0:45 & onglet \emph{Base de connaissances}, requête \texttt{RequiresICU(P1)} & E1 : « La preuve de Wissem, calculée en direct :
+3 étapes, puis la clause vide. » \\
+1:10 & onglet \emph{Recherche}, puis \emph{Comparer UCS / A* / glouton} & E1 : « P1 reçoit ICU1, le cardiologue D1 et
+l'infirmier N1. Même coût pour les trois, A* développe moins d'états. » \\
+1:40 & onglet \emph{Plan} & E1 : « 13 actions, celles de P1 d'abord ; voici les préconditions de ReserveICUBed. » \\
+\midrule
+2:00 & \textbf{Scénario 2} : \texttt{s2\_new\_critical\_icu\_down.json}, \emph{Charger} ; 2 × \emph{Action suivante} &
+E1 : « L'agent exécute son plan : il réserve le lit USI, puis affecte le médecin. » \\
+2:30 & \emph{Déclencher l'événement suivant} (P4 arrive) & E1 : « Le bandeau bleu donne le motif : les besoins déduits par
+la KB ont changé. P1 garde ICU1 pour la continuité des soins ; P4 reçoit un lit d'urgence et un moniteur, en
+\textbf{mode dégradé}, et c'est signalé. P2 n'a plus de médecin : c'est affiché, pas caché. » \\
+3:30 & 2 × \emph{Action suivante}, puis \emph{Déclencher l'événement suivant} (ICU1 en panne) & E1 : « Deux motifs cette
+fois : la ressource a changé, et le plan restant est invalide, car StartICUMonitoring exige que P1 soit en réanimation. » \\
+4:30 & onglets \emph{Plan} puis \emph{Journal} & E1 : « \textbf{L'agent ne continue pas un plan obsolète} : le validateur
+le détecte, et chaque manque est signalé. » \\
+\midrule
+5:00 & \textbf{Scénario 3} : \texttt{s3\_p1\_deterioration.json}, \emph{Charger} ; alterner \emph{Action suivante} et
+\emph{Événement suivant} & \textbf{E3} commente t1, t2, t3 (voir sa section). E1 manipule seulement. \\
+6:30 & (option, s'il reste 30 s) formulaire \emph{Disponibilité d'une ressource} : D2 hors service & E1 : « Replanification
+immédiate, avec son motif. » \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\slide{15}{Récapitulatif du scénario 2 (si le temps le permet)}{30 s}
+\action{revenir aux slides ; trois appuis pour dévoiler t = 2, t = 4 et la phrase finale.}
+\begin{dire}
+Pour résumer : à t = 0, la décision initiale ; à t = 2, P4 arrive et les besoins changent ; à t = 4, la réanimation tombe
+en panne et le plan devient invalide. \textbf{Chaque replanification a un motif écrit dans le journal}, et les manques
+apparaissent comme des violations.
+\end{dire}
+
+\begin{memo}{Plan B si l'interface ne démarre pas}
+\begin{enumerate}[leftmargin=*]
+  \item Terminal : \texttt{python -m emergency\_agent.interface.cli run scenarios/s1\_reference.json --short}
+        (puis \texttt{s2\_new\_critical\_icu\_down.json}) et
+        \texttt{python -m emergency\_agent.interface.cli prove scenarios/s1\_reference.json "RequiresICU(x)"}.
+  \item Si Python échoue : ouvrir \texttt{results/scenarios/*.log} (lignes « motif : », « [DÉCISION] »).
+  \item Si aucune machine ne fonctionne : commenter les slides 14 à 16, qui contiennent les chiffres réels.
+\end{enumerate}
+Phrase à dire : « Nous passons au plan B ; ce sont les journaux de la même exécution. » Rester calme : le plan B est prévu.
+\end{memo}
+
+\slide{17}{Limites et perspectives}{30 s}
+\begin{dire}
+Nous connaissons nos limites. Les données sont simulées : nos performances \textbf{ne sont pas cliniques}. Le temps est
+discret, et une ressource ne sert qu'un patient à la fois. L'allocation ne regarde pas le futur, ce que la
+replanification compense en partie. L'incertitude passe par des seuils, et A* est exponentiel : nous l'avons testé
+jusqu'à 10 patients.
+
+Les perspectives répondent à ces limites : des données réelles anonymisées comme MIMIC-IV, une logique probabiliste,
+la planification temporelle, l'optimisation sur horizon glissant, et la programmation linéaire en nombres entiers pour
+passer à l'échelle.
+\end{dire}
+
+\slide{18}{Conclusion}{30 s}
+\begin{dire}
+En résumé : le ML et le DL \textbf{estiment}, la logique \textbf{justifie}, la recherche \textbf{arbitre}, la
+planification \textbf{ordonne}, et l'agent \textbf{s'adapte}. La décision émerge de la coopération.
+
+Merci de votre attention. Nous sommes prêts pour vos questions.
+\end{dire}
+
+\begin{memo}{Questions probables pour E1 (réponses courtes)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Quand l'agent replanifie-t-il ?} Dans trois cas : besoins changés, ressource changée, plan restant invalide.
+        Dans le scénario 3, sur 5 mesures, il replanifie 2 fois et poursuit 3 fois.
+  \item \textbf{Pourquoi la disponibilité n'est-elle pas stockée ?} Deux sources de vérité pourraient diverger, par exemple
+        une ressource en panne encore marquée disponible.
+  \item \textbf{Pourquoi des poids 1 / 10 / 100 / 1000 ?} Avec un rapport 3, l'optimum laissait en moyenne 0,4 besoin critique
+        non servi pour 8 patients.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== E2
+\clearpage
+\section{E2 · \EDeux{} : logique et planification}
+\textbf{Rôle :} expliquer la base de connaissances, la preuve par résolution et la planification STRIPS.
+\textbf{Temps de parole :} \(\approx\) 4 min 30, en deux passages. \textbf{Slides :} 5--6, puis 13.
+
+\slide{5}{Une KB qui déduit}{1 min 30}
+\begin{dire}
+Merci. Le Bloc 2 est une base de connaissances en logique du premier ordre, \textbf{écrite entièrement par nous}. Nous avons
+implémenté l'\textbf{unification de Robinson} avec le test d'occurrence, un \textbf{chaînage avant semi-naïf} qui garde la
+trace de chaque dérivation, et un moteur de \textbf{résolution} avec la stratégie set-of-support.
+
+La base contient \textbf{34 règles de Horn}, en cinq familles : abstraction des constantes (par exemple, une SpO2
+inférieure à 92 donne une hypoxémie), risque, apprentissage, besoins et ressources. Les règles de l'énoncé y sont,
+comme « douleur thoracique et tension basse impliquent un risque élevé ».
+
+À droite, une vraie trace du scénario 1. La tension de P1 est à 90 : la règle R01 dérive LowBloodPressure, avec la
+substitution affichée. La prédiction du GRU, \textbf{0,99}, dépasse le seuil de \textbf{0,7} : la règle L01 dérive
+CriticalRisk, puis R20 dérive RequiresICU.
+
+Point important : une conclusion n'est \textbf{jamais stockée} comme un fait ; elle est toujours dérivée, et un test
+vérifie qu'on ne peut pas en insérer une à la main.
+\end{dire}
+
+\slide{6}{Preuve par résolution}{1 min 30}
+\action{la slide arrive avec la seule requête niée ; un appui par étape (3 au total).}
+\begin{dire}
+Le chaînage avant calcule tout ce qui est déductible. Pour justifier une conclusion précise, nous utilisons la
+\textbf{résolution par réfutation}. Question : RequiresICU(P1) ? On ajoute sa négation, la clause C15.
+
+\clic Étape 1 : C15 se résout avec la règle C14, « CriticalRisk implique RequiresICU », avec x remplacé par P1. Il
+reste : non CriticalRisk(P1).
+
+\clic Étape 2 : avec la règle d'apprentissage C12, il reste : non DL\_Risk(P1, Critical, p), ou non GreaterEq(p, 0,7).
+
+\clic Étape 3 : avec le fait C1, la prédiction du GRU à 0,99, p prend la valeur 0,99. Le prédicat GreaterEq est évalué
+directement ; il est vrai, donc le littéral disparaît. On obtient la \textbf{clause vide} : la requête est prouvée.
+
+La méthode est \textbf{correcte}, et \textbf{complète} pour les clauses de Horn avec la requête comme support. Si la
+limite de 2\,000 étapes est atteinte, la réponse est « inconnu », jamais « faux ».
+\end{dire}
+\passage{« Raef va maintenant vous expliquer d'où viennent les prédictions. »}
+
+\slide{13}{Planification STRIPS}{1 min 30}
+\begin{dire}
+L'allocation dit \textbf{quoi} faire ; la planification dit \textbf{comment}, et dans quel ordre. Le Bloc 5 utilise le
+formalisme \textbf{STRIPS} : chaque action a des préconditions, des ajouts et des retraits.
+
+Voici l'exemple de l'énoncé, ReserveICUBed. Pour réserver le lit de réanimation b pour le patient p, il faut que b soit
+alloué à p, disponible, que ce soit un lit USI, et que p soit à risque critique. Effet : le lit est réservé et n'est
+plus disponible.
+
+Le planificateur est un \textbf{A* sur les états STRIPS}. L'heuristique est le nombre de buts restants divisé par M, le
+plus grand nombre de buts qu'une seule action peut ajouter, arrondi au-dessus : elle ne surestime jamais, donc le plan
+est de \textbf{longueur minimale}. Pour le scénario 1 : \textbf{13 actions}, en commençant par P1, le plus urgent.
+
+Enfin, un \textbf{validateur indépendant} vérifie chaque plan. C'est lui qui détectera, dans la démonstration, qu'un plan
+est devenu obsolète.
+\end{dire}
+\passage{« Oussama va lancer la démonstration. »}
+
+\begin{memo}{Questions probables pour E2 (réponses courtes)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Pourquoi le test d'occurrence ?} Sans lui, x et f(x) seraient unifiés en un terme infini.
+        Exemple de l'énoncé : RequiresSpecialist(x, Cardiology) et RequiresSpecialist(P1, Cardiology) donnent \{x/P1\}.
+  \item \textbf{Pourquoi le chaînage avant et la résolution ?} Le premier calcule toute la clôture une fois par cycle ;
+        la seconde justifie une conclusion précise par une preuve. Un test vérifie qu'ils sont d'accord.
+  \item \textbf{Différence entre recherche et planification ?} La recherche choisit une configuration selon un coût ;
+        la planification choisit un ordre d'actions qui respecte les préconditions.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== E3
+\clearpage
+\section{E3 · \ETrois{} : données, ML et DL}
+\textbf{Rôle :} expliquer tout le Bloc 3 et commenter les prédictions pendant la démonstration.
+\textbf{Temps de parole :} \(\approx\) 5 min + commentaires de démonstration. \textbf{Slides :} 7--10, 16.
+
+\slide{7}{Données simulées}{1 min 30}
+\begin{dire}
+Merci. Il n'existe pas de jeu de données public qui donne, pour les mêmes patients, un instantané, une série de mesures
+et quatre classes de risque. Nous avons donc écrit un \textbf{générateur reproductible} : \textbf{6\,000 patients}
+simulés avec la graine 42, dont 4\,800 pour l'entraînement et 1\,200 pour le test. Seulement \textbf{6,5 \%} sont
+critiques : le déséquilibre est volontaire, comme dans la réalité.
+
+Dans le modèle, une condition cachée détermine quelles constantes dévient, et la sévérité évolue dans le temps :
+amélioration, stabilité ou dégradation. L'étiquette dépend de la sévérité projetée, donc de la \textbf{tendance}. Nous
+avons ajouté des imperfections : valeurs manquantes, variables de bruit et bruit d'étiquette.
+
+Les deux chiffres de droite sont essentiels : même un oracle qui connaît les variables cachées plafonne à un F1 de
+\textbf{0,636} sans la tendance, et atteint \textbf{0,889} avec. C'est ce qui rend la complémentarité entre ML et DL
+mesurable. Nous assumons les limites : les modèles retrouvent les règles du générateur, et aucune conclusion médicale
+n'est possible.
+\end{dire}
+
+\slide{8}{ML : forêt aléatoire calibrée}{1 min 30}
+\begin{dire}
+Nous avons comparé cinq modèles par \textbf{validation croisée à cinq plis} ; le jeu de test n'a servi qu'à la fin. La
+\textbf{forêt aléatoire} est la meilleure : F1 macro de 0,544 sur le test avant calibration. Un test de permutation a
+écarté deux variables inutiles, l'heure d'arrivée et le poids, comme attendu.
+
+Nous calibrons ensuite les probabilités par régression isotone : l'erreur de calibration ECE passe de 0,080 à
+\textbf{0,026}, et le F1 macro atteint \textbf{0,560}, proche du plafond de 0,636. La calibration est indispensable, car
+la KB compare ces probabilités à des seuils.
+
+Nous montrons aussi ce qui ne va pas : la calibration fait baisser le rappel des critiques de 0,359 à 0,308, et sur les
+patients qui se dégradent, le F1 n'est que de \textbf{0,344}. Le ML est donc une preuve parmi d'autres, jamais le seul
+garde-fou.
+\end{dire}
+
+\slide{9}{DL : un GRU qui voit la tendance}{1 min 15}
+\begin{dire}
+C'est là qu'intervient le deep learning. Le \textbf{GRU} lit la séquence des mesures : il voit la tendance. Sur le même test
+de 1\,200 patients, son F1 macro est de \textbf{0,763}, contre 0,560 pour le ML. Sur les patients en dégradation, ceux pour
+qui une alerte précoce compte, il passe de \textbf{0,344 à 0,706}.
+
+La barre « Tendance » est une référence honnête : une régression logistique sur des pentes calculées à la main atteint
+0,633. Le GRU fait mieux, mais une partie du gain vient simplement de la tendance.
+
+Le réseau est petit : 32 unités, environ 5\,000 paramètres. Pendant l'entraînement, nous tronquons aléatoirement les
+séquences, ce qui lui permet de prédire dès quatre mesures. Il est calibré par temperature scaling, et son rappel sur les
+critiques est de \textbf{0,872}, contre 0,308 pour le ML.
+\end{dire}
+
+\slide{10}{GRU contre LSTM}{45 s}
+\begin{dire}
+Avec la seule graine 42, le LSTM semblait légèrement meilleur. Nous avons donc relancé les deux modèles avec \textbf{cinq
+graines}. Le GRU obtient \textbf{0,765} en moyenne, avec un écart-type de 0,003 ; le LSTM 0,755, avec 0,012. Le GRU est un
+peu meilleur, \textbf{quatre fois plus stable}, et il a 20 \% de paramètres en moins. L'écart reste faible : nous l'avons
+choisi pour sa stabilité.
+\end{dire}
+\passage{« Yassine va maintenant présenter la recherche. »}
+
+\subsection{Pendant la démonstration (E1 manipule, E3 commente)}
+\textbf{Scénario 1, onglet Prédictions ML/DL} (20 s) :
+\begin{dire}
+Le DL voit la séquence : DL\_Risk(P1, Critical, \textbf{0,99}). Le ML voit l'instantané : ML\_Risk(P1, Critical,
+\textbf{0,89}). Ce sont des \textbf{preuves}, pas des décisions : c'est la KB qui décide.
+\end{dire}
+
+\textbf{Scénario 3, dégradation de P1} (1 min 30, au rythme des clics d'E1) :
+\begin{dire}
+Au départ, P1 est stable : risque moyen, lit d'urgence et médecin.
+
+\textbf{t1} : le ML donne High à 0,52, avec la douleur thoracique. La règle L07 de l'énoncé déclenche l'évaluation urgente
+et le cardiologue : l'agent replanifie.
+
+\textbf{t2} : le DL passe à \textbf{0,96}, au-dessus de 0,7 : CriticalRisk, puis RequiresICU. Le plan commence par libérer
+le lit d'urgence, VacateBed, puis réserve la réanimation.
+
+\textbf{t3} : le ML atteint 0,78. Les besoins sont inchangés, donc l'agent poursuit son plan.
+
+Retenez : le DL a déclenché la réanimation une mesure avant le ML, mais c'est le ML qui avait déclenché l'évaluation
+urgente. \textbf{Aucun des deux ne suffit seul.}
+\end{dire}
+
+\slide{16}{Récapitulatif du scénario 3 (si le temps le permet)}{30 s}
+\begin{dire}
+Sur ce graphique tiré du journal réel : la courbe bleue du DL franchit le seuil de 0,7 à t2 ; la courbe orange du ML ne le
+franchit qu'à t3. Ensuite, de t3 à t5, de nouveaux faits arrivent mais les besoins ne changent pas : le plan est poursuivi
+sans replanification.
+\end{dire}
+\passage{« Oussama va conclure. »}
+
+\begin{memo}{Questions probables pour E3 (réponses courtes)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Pourquoi des données simulées ?} Aucun jeu public n'a instantanés, séries et 4 classes pour les mêmes
+        patients ; MIMIC et eICU exigent une habilitation. Limite principale : la circularité, que nous déclarons.
+  \item \textbf{Pourquoi la forêt et pas la régression logistique (rappel Critical 0,615) ?} Meilleur F1 macro en validation
+        croisée (0,524 ± 0,014), critère fixé avant le test ; le rappel critique est aussi assuré par le DL (0,872).
+  \item \textbf{Pourquoi pas un Transformer ?} 8 pas de temps et 4\,800 séquences : surdimensionné, risque de surapprentissage.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== E4
+\clearpage
+\section{E4 · \EQuatre{} : recherche et expériences}
+\textbf{Rôle :} expliquer l'allocation par recherche et l'expérience de sensibilité.
+\textbf{Temps de parole :} \(\approx\) 2 min 30. \textbf{Slides :} 11--12.
+
+\slide{11}{Allocation optimale avec UCS et A*}{1 min 30}
+\begin{dire}
+Merci. Une fois que la KB a déduit les besoins de chaque patient, il faut décider \textbf{qui reçoit quelle ressource}.
+C'est le Bloc 4, formulé comme une recherche dans un espace d'états.
+
+Un état est un couple \textbf{(k, U)} : les k premiers patients sont décidés, et U est l'ensemble des ressources déjà
+engagées. Une action choisit une option pour le patient suivant : la ressource idéale, un substitut dégradé, ou
+« non servi », qui est pénalisé. Le but est atteint quand tous les patients sont décidés ; les conflits sont impossibles
+par construction.
+
+Nous comparons UCS et A*. L'heuristique de A* est la somme, pour chaque patient restant, de son coût minimal s'il était
+\textbf{seul} avec les ressources libres. On relâche les conflits entre patients, donc on ne surestime jamais : elle est
+\textbf{admissible}. Elle est aussi \textbf{cohérente}, car quand U grandit, les options ne font que diminuer.
+
+Sur la courbe, A* développe \textbf{31 \% d'états en moins}, avec le même coût optimal sur \textbf{80 instances sur 80}.
+Honnêtement, il est plus lent en temps réel, car le calcul de h coûte cher. Une autre expérience a changé notre
+conception : avec des poids trop proches, l'optimum sacrifiait un patient critique ; c'est pourquoi les poids sont
+lexicographiques.
+\end{dire}
+
+\slide{12}{Sensibilité au seuil de confiance}{1 min}
+\begin{dire}
+Dernière expérience : la sensibilité au seuil τ des règles L01 et L02, celles qui transforment une prédiction en
+CriticalRisk. Nous avons fait varier τ de 0,5 à 0,9 sur les 1\,200 patients du test.
+
+C'est un \textbf{vrai compromis}. Quand τ baisse, on détecte plus de critiques, avec un rappel de \textbf{0,885} à
+τ = 0,5, mais on occupe plus de lits de réanimation : la précision tombe à 0,734. À τ = 0,9, la précision monte à
+0,927, mais le rappel tombe à 0,487. Notre valeur, \textbf{0,7}, a été fixée a priori : rappel \textbf{0,808}, précision
+\textbf{0,851}.
+
+La courbe orange montre que la preuve ML seule ne suffit pas, et les règles seules n'envoient que \textbf{4 patients} en
+réanimation : la fusion est indispensable. Nous n'avons pas choisi τ sur le test, car ce serait une fuite d'information ;
+il faudrait le régler sur un jeu de validation ou le faire fixer par un expert.
+\end{dire}
+\passage{« Wissem va vous présenter la planification. »}
+
+\begin{memo}{Chiffres à connaître par cœur}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+A* contre UCS & −31 \% d'états développés ; même coût optimal sur 80/80 instances (3 à 10 patients, 10 graines par taille) \\
+Glouton & sous-optimal sur 10 à 40 \% des instances avec un rapport de poids 3 ; optimal avec les poids lexicographiques \\
+τ = 0,7 & rappel 0,808, précision 0,851 ; τ = 0,5 : 0,885 et 0,734 ; τ = 0,9 : 0,487 et 0,927 \\
+Règles seules & 4 patients détectés (rappel 0,038) \\
+\end{tabularx}
+\end{memo}
+
+\begin{memo}{Questions probables pour E4 (réponses courtes)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Prouvez l'admissibilité.} Toute complétion réelle paie au moins le coût minimal de chaque patient, car
+        elle respecte en plus les conflits ; h relâche ces conflits, donc ne surestime jamais. Cohérence : U grandit le long
+        d'un chemin, les options diminuent et les minima croissent, donc h(n) ≤ c(n, n') + h(n').
+  \item \textbf{A* est plus lent : à quoi sert-il ?} Moins d'états, mais h coûte cher à calculer. Sur des instances plus
+        grandes, la réduction du nombre de nœuds finit par l'emporter. L'A* statique, en O(1), montre l'autre extrême :
+        peu informé, il ne développe presque pas moins d'états.
+  \item \textbf{Pourquoi la couverture critique n'est-elle pas une contrainte dure ?} Avec deux critiques et un lit USI, le
+        problème deviendrait insoluble. Elle passe par le coût, et les manques sont signalés comme violations.
+  \item \textbf{Et pour un hôpital entier ?} Programmation linéaire en nombres entiers, ou A* pondéré avec une borne de
+        sous-optimalité w. Nos expériences s'arrêtent volontairement à 10 patients.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== commun
+\clearpage
+\section{Pour tous : la veille et le jour J}
+\begin{itemize}
+  \item \textbf{La veille} : \texttt{source .venv/bin/activate \&\& pytest -q} doit afficher \textbf{111 passed}. Ouvrir
+        \texttt{docs/presentation/soutenance.html} sur l'ordinateur de soutenance, vérifier le plein écran (F) et la vue
+        orateur (S).
+  \item \textbf{10 minutes avant} : lancer \texttt{streamlit run emergency\_agent/interface/streamlit\_app.py}, ouvrir
+        l'onglet (premier chargement \(\approx\) 10 s), couper les notifications, ouvrir un second terminal pour le plan B.
+  \item \textbf{Répétition} : au moins une répétition chronométrée complète, avec les passages de parole.
+  \item \textbf{Pendant les questions} : celui dont c'est la partie répond ; les autres complètent seulement s'il le
+        demande. Si l'on ne sait pas : « Je ne veux pas avancer un chiffre au hasard ; je peux le vérifier dans le code. »
+  \item \textbf{Phrases à éviter} : « le système diagnostique », « le modèle soigne », ou tout chiffre approximatif. Dire
+        plutôt « le système estime un risque simulé » et « aide à la décision ».
+\end{itemize}
+
+\end{document}

@@ -70,8 +70,8 @@ réévalue et replanifie si nécessaire. Les journaux enregistrés des trois sc�
 | `tests/` | Tests unitaires et d'intégration (pytest) | E2 + chaque auteur |
 | `docs/` | Rapport LaTeX, schémas JSON, architecture, présentation | E4 (rapport, slides) |
 | `docs/report/` | Rapport LaTeX (Overleaf, pdfLaTeX) et `main.pdf` | E4 |
-| `docs/presentation/` | Slides `soutenance.pptx` et leur générateur `build_slides.js` | E4 |
-| `docs/soutenance/` | Script de démo minuté et plan B, questions-réponses, conformité et revue critique | tous |
+| `docs/presentation/` | Slides `soutenance.pptx` (`build_slides.js`) et présentation web `soutenance.html` (reveal.js + three.js, hors ligne ; source `web/template.html`, build `web/build_html.py`) | E4 |
+| `docs/soutenance/` | Script de démo minuté et plan B, scripts oraux par membre (`scripts_membres.pdf`), questions-réponses, conformité et revue critique | tous |
 
 ## Scénarios
 
