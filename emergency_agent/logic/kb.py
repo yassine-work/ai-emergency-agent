@@ -213,17 +213,17 @@ class KnowledgeBase:
         a = parse_atom(fact) if isinstance(fact, str) else fact
         pad = "  " * indent
         if a in self._base:
-            return [f"{pad}{a}   [fait {self._base[a].value}]"]
+            return [f"{pad}{a}   [fact {self._base[a].value}]"]
         if a in self._derived:
             d = self._derived[a]
-            lines = [f"{pad}{a}   [règle {d.rule_id}, θ={d.theta}]"]
+            lines = [f"{pad}{a}   [rule {d.rule_id}, θ={d.theta}]"]
             for p in d.premises:
                 if is_builtin(p):
-                    lines.append(f"{pad}  {p}   [prédicat intégré : vrai]")
+                    lines.append(f"{pad}  {p}   [built-in predicate: true]")
                 else:
                     lines += self.explain(p, indent + 1)
             return lines
-        return [f"{pad}{a}   [non déductible]"]
+        return [f"{pad}{a}   [not derivable]"]
 
     def rule(self, rule_id: str) -> Rule:
         """Rule by identifier."""

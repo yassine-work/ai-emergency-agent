@@ -115,7 +115,7 @@ def test_shortage_degrades_gracefully_and_reports() -> None:
     state, reqs = _two_critical()
     a = solve(AllocationProblem(state, reqs), "astar")
     assert sorted(_all_resources(a)) == ["ER1", "ICU1", "MON1"]
-    assert len(a.degraded) == 1 and any("mode dégradé" in v for v in a.violations)
+    assert len(a.degraded) == 1 and any("degraded mode" in v for v in a.violations)
 
 
 def test_continuity_of_care_keeps_held_resource() -> None:

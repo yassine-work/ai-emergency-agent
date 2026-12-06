@@ -1,6 +1,6 @@
 {
   "name": "s2_new_critical_icu_down",
-  "description": "Scénario dynamique : pendant l'exécution du plan, un second patient critique (P4) arrive, puis le lit USI ICU1 devient indisponible. L'agent doit détecter que son plan est obsolète, raisonner à nouveau, rechercher une nouvelle allocation et replanifier.",
+  "description": "Dynamic scenario: while the plan is being executed, a second critical patient (P4) arrives, then ICU bed ICU1 becomes unavailable. The agent must detect that its plan is obsolete, reason again, search for a new allocation and replan.",
   "initial_state": {
     "time": 0,
     "patients": [
@@ -182,7 +182,7 @@
   "events": [
     {
       "time": 2,
-      "description": "Arrivée d'un second patient critique P4",
+      "description": "A second critical patient, P4, arrives",
       "type": "patient_arrival",
       "patient": {
         "id": "P4",
@@ -231,7 +231,7 @@
     },
     {
       "time": 4,
-      "description": "Le lit USI ICU1 devient indisponible (panne / nettoyage)",
+      "description": "ICU bed ICU1 becomes unavailable (failure / cleaning)",
       "type": "resource_status_change",
       "resource_id": "ICU1",
       "operational": false

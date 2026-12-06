@@ -1,73 +1,73 @@
-# Architecture et contrats d'interface
+# Architecture and interface contracts
 
-> Simulation pédagogique d'aide à la décision : aucun diagnostic ni traitement médical réel.
+> Educational decision-support simulation: no real medical diagnosis or treatment.
 
-## Flux de décision (un cycle de l'agent)
+## Decision flow (one agent cycle)
 
 ```
 Interface (Streamlit / CLI / JSON)
-   │  saisie validée (pydantic) → Event
+   │  validated input (pydantic) → Event
    ▼
-Agent (Bloc 6) ── perceive(event) → met à jour HospitalState (Bloc 1)
+Agent (Block 6) ── perceive(event) → updates HospitalState (Block 1)
    │
-   ├─► ML (Bloc 3)  : snapshot courant      → Prediction(source="ML") → fait ML_Risk(P, classe, p)
-   ├─► DL (Bloc 3)  : historique des constantes → Prediction(source="DL") → fait DL_Risk(P, classe, p)
+   ├─► ML (Block 3) : current snapshot       → Prediction(source="ML") → fact ML_Risk(P, class, p)
+   ├─► DL (Block 3) : vital-sign history     → Prediction(source="DL") → fact DL_Risk(P, class, p)
    │
-   ├─► KB (Bloc 2)  : faits de perception + faits ML/DL + règles
-   │                  chaînage avant (traces) ; résolution pour les requêtes (trace)
-   │                  → Requirement par patient (priorité, besoins, justification)
+   ├─► KB (Block 2) : perception facts + ML/DL facts + rules
+   │                  forward chaining (traces); resolution for queries (trace)
+   │                  → Requirement per patient (priority, needs, justification)
    │
-   ├─► Recherche (Bloc 4) : Requirements + ressources disponibles → Allocation (UCS / A*)
+   ├─► Search (Block 4) : Requirements + available resources → Allocation (UCS / A*)
    │
-   ├─► Planification (Bloc 5) : Allocation + état → Plan STRIPS validé
+   ├─► Planning (Block 5) : Allocation + state → validated STRIPS Plan
    │
-   └─► Exécution pas à pas (1 action / tick). À chaque événement : mise à jour, nouvelle
-       prédiction des patients concernés, nouveau raisonnement ; si les besoins changent ou
-       si une précondition d'une action restante est violée → nouvelle recherche + nouveau plan.
-       Chaque cycle produit un DecisionTrace.
+   └─► Step-by-step execution (1 action / tick). On each event: update, new prediction for the
+       affected patients, new reasoning; if the requirements change or a precondition of a
+       remaining action is violated → new search + new plan.
+       Each cycle produces a DecisionTrace.
 ```
 
-## Contrats (module `emergency_agent/contracts/`)
+## Contracts (module `emergency_agent/contracts/`)
 
-| Contrat | Produit par | Consommé par |
+| Contract | Produced by | Consumed by |
 |---|---|---|
-| `Patient`, `Resource`, `HospitalState` | Interface, Bloc 1 | Tous |
-| `Event` (`patient_arrival`, `resource_status_change`, `vitals_update`) | Interface, scénarios | Agent |
+| `Patient`, `Resource`, `HospitalState` | Interface, Block 1 | All |
+| `Event` (`patient_arrival`, `resource_status_change`, `vitals_update`) | Interface, scenarios | Agent |
 | `Prediction` → `FactRecord` (`ML_Risk`, `DL_Risk`) | ML, DL | KB |
-| `FactRecord` | Bloc 1 (perception), KB (dérivés) | KB, UI, traces |
-| `Requirement` / `ResourceNeed` | KB (Bloc 2) | Recherche |
-| `Allocation` (+ `SearchStats`) | Recherche | Planification, UI |
-| `Plan` / `PlanStep` | Planification | Agent (exécution), UI |
-| `DecisionTrace` | Agent | UI, journaux, rapport |
+| `FactRecord` | Block 1 (perception), KB (derived) | KB, UI, traces |
+| `Requirement` / `ResourceNeed` | KB (Block 2) | Search |
+| `Allocation` (+ `SearchStats`) | Search | Planning, UI |
+| `Plan` / `PlanStep` | Planning | Agent (execution), UI |
+| `DecisionTrace` | Agent | UI, logs, report |
 | `Scenario` | `scripts/build_scenarios.py` | Agent, tests |
 
-Les schémas JSON complets sont générés dans `docs/schemas/` par `scripts/export_schemas.py`.
+The complete JSON schemas are generated in `docs/schemas/` by `scripts/export_schemas.py`.
 
-## Choix de modélisation importants
+## Key modelling choices
 
-1. **Disponibilité dérivée.** Une ressource stocke `operational` (en service ou non), jamais
-   « libre ». `Available(r)` ⇔ `operational(r)` ∧ `r` n'est affectée à personne. Un état
-   incohérent (ressource libre *et* affectée) est donc impossible.
-2. **Ressources exclusives.** Chaque ressource sert au plus un patient à la fois. Les invariants
-   sont vérifiés à la construction de `HospitalState`.
-3. **Historique des constantes.** `Patient.vitals_history` contient au moins une mesure ; la
-   dernière est l'état courant (utilisée par le ML), la séquence complète est utilisée par le DL.
-   `VitalsRecord.t` est un indice de mesure propre au patient, indépendant de l'horloge de simulation.
-4. **Vocabulaire contrôlé.** Symptômes, types de ressources, spécialités et niveaux de risque sont
-   des énumérations : une saisie inconnue est rejetée par l'interface. `to_symbol("chest_pain")`
-   donne la constante `ChestPain` de la KB.
-5. **Les conclusions ne sont jamais saisies.** L'interface et le Bloc 1 ne produisent que des faits
-   d'origine `perception`. `LowBloodPressure`, `HighRisk`, `RequiresICU`, etc. sont *dérivés* par
-   les règles du Bloc 2 à partir des valeurs numériques et des faits ML/DL.
+1. **Derived availability.** A resource stores `operational` (in service or not), never "free".
+   `Available(r)` ⇔ `operational(r)` ∧ `r` is assigned to nobody. An inconsistent state (resource
+   free *and* assigned) is therefore impossible.
+2. **Exclusive resources.** Each resource serves at most one patient at a time. The invariants are
+   checked when `HospitalState` is constructed.
+3. **Vital-sign history.** `Patient.vitals_history` contains at least one measurement; the last one
+   is the current state (used by ML), the full sequence is used by DL. `VitalsRecord.t` is a
+   per-patient measurement index, independent of the simulation clock.
+4. **Controlled vocabulary.** Symptoms, resource types, specialties and risk levels are
+   enumerations: unknown input is rejected by the interface. `to_symbol("chest_pain")` gives the KB
+   constant `ChestPain`.
+5. **Conclusions are never entered.** The interface and Block 1 only produce facts with the
+   `perception` origin. `LowBloodPressure`, `HighRisk`, `RequiresICU`, etc. are *derived* by the
+   Block 2 rules from numeric values and ML/DL facts.
 
-## Données des scénarios
+## Scenario data
 
-- Scénarios 1 et 2 : l'historique de P1 reprend le tableau de l'énoncé (Bloc 3) pour t1..t4. La SpO2
-  de t4 vaut 88 % (au lieu de 89 %) pour correspondre à la description de P1 dans l'énoncé (« SpO2 = 88 % »).
-- Scénario 3 : P1 arrive avec trois mesures stables, **inventées pour le récit**, puis les cinq lignes du
-  tableau arrivent une à une (mesures 4 à 8). Raison : avec seulement les lignes t1..t3, les deux modèles
-  classent déjà P1 Critique, car la dégradation y est déjà nette. Aucun changement de prédiction ne serait
-  alors observable.
-- En plus des ressources de l'énoncé (2 médecins dont un cardiologue, 2 lits d'urgence, 1 lit
-  USI), on modélise 2 infirmiers, 1 salle d'examen et 1 moniteur, car le Bloc 1 demande de représenter
-  infirmiers et équipements.
+- Scenarios 1 and 2: P1's history follows the assignment's table (Block 3) for t1..t4. The SpO2 at
+  t4 is 88 % (instead of 89 %) to match the description of P1 in the assignment ("SpO2 = 88 %").
+- Scenario 3: P1 arrives with three stable measurements, **invented for the storyline**, then the
+  five rows of the table arrive one by one (measurements 4 to 8). Reason: with only rows t1..t3, both
+  models already classify P1 as Critical, because the deterioration is already clear there. No
+  change in prediction would then be observable.
+- In addition to the resources in the assignment (2 physicians including a cardiologist, 2 emergency
+  beds, 1 ICU bed), we model 2 nurses, 1 examination room and 1 monitor, because Block 1 asks us to
+  represent nurses and equipment.

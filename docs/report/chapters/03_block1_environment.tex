@@ -1,0 +1,92 @@
+% Author: E1
+\chapter{Block 1 -- Environment representation}
+\label{chap:bloc1_environnement}
+
+\section{State modelling}
+
+The environment is a discrete, time-stamped state, \texttt{HospitalState}, which contains:
+\begin{itemize}
+  \item \textbf{patients}: identifier, age, arrival time, symptoms, status (\texttt{waiting},
+  \texttt{under\_treatment}, \texttt{in\_icu}) and a \emph{history} of vital signs (heart rate,
+  systolic blood pressure, SpO2, temperature, respiratory rate). The history feeds the DL model, and
+  the latest measurement feeds the ML model and the rules;
+  \item \textbf{resources} of six types: physician (with a mandatory specialty), nurse, emergency
+  bed, ICU bed, examination room, monitor. Each one carries an \texttt{operational} flag;
+  \item \textbf{assignments} (patient, resource, time);
+  \item the \textbf{care already delivered} (\texttt{Evaluated}, \texttt{Monitored},
+  \texttt{Reevaluated}, \texttt{Examined}), which prevents replanning care that has already been done.
+\end{itemize}
+
+In Russell and Norvig's classification, the environment is \emph{partially observable} (the true
+risk is not observed, it is estimated), \emph{stochastic} (unexpected deteriorations and failures),
+\emph{sequential} and \emph{dynamic} (events occur while the plan is being executed). It is
+discretised into time steps: one action lasts one step.
+
+\section{Events and transitions}
+
+Three types of event modify the state. Each one is validated by pydantic before it is applied:
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Event & Effect of \texttt{apply\_event} \\
+\midrule
+\texttt{PatientArrival} & adds the patient (rejected if the identifier already exists) \\
+\texttt{ResourceStatusChange} & takes a resource out of service or back into service. A resource that
+fails is \emph{released}: its assignment is removed. If it was a patient's bed, the patient goes back
+to \texttt{waiting} and loses the bed-related care (\texttt{Monitored}, \texttt{Reevaluated}). \\
+\texttt{VitalsUpdate} & appends a measurement to the history, and possibly new symptoms \\
+\bottomrule
+\end{tabularx}
+\caption{Environment events.}
+\end{table}
+
+All transitions (\texttt{apply\_event}, \texttt{assign}, \texttt{release}, \texttt{advance\_time})
+are \emph{pure functions}: they return a new state without modifying the old one. This choice makes
+the tests deterministic and lets planning simulate actions without side effects.
+
+\section{From the world to logical facts}
+
+The \texttt{state\_to\_facts} function translates the state into first-order facts, using the
+vocabulary of the assignment: \pred{Patient(P1)}, \pred{Age(P1,72)}, \pred{HeartRate(P1,125)},
+\pred{SystolicBP(P1,90)}, \pred{OxygenSaturation(P1,88)}, \pred{HasSymptom(P1,ChestPain)},
+\pred{PatientWaiting(P1)}, \pred{Doctor(D1)}, \pred{Specialty(D1,Cardiology)}, \pred{Bed(ICU1)},
+\pred{Type(ICU1,ICU)}, \pred{Available(ICU1)}, \pred{OutOfService(ICU1)}, \pred{Assigned(P1,ICU1)}\dots{}
+
+These facts carry the \texttt{perception} origin. They are fully regenerated at every cycle, which
+guarantees that the KB never holds a stale fact: a resource that fails loses its \pred{Available}
+fact. The non-monotonicity of the environment is thus handled by \emph{recomputing} the closure,
+not by a non-monotonic logic.
+
+\section{Decision objectives}
+
+The objectives of the assignment are formalised in \texttt{environment/objectives.py} as a weighted
+cost, which search (chapter~\ref{chap:bloc4_recherche}) minimises:
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{Xl}
+\toprule
+Objective from the assignment & Translation into the cost \\
+\midrule
+Prioritise critical patients & priority weight $w$ = 1 / 10 / 100 / 1000 (Low $\to$ Critical) \\
+Leave no requirement unanswered & penalty $w \times (10 + \text{waiting time})$ per unmet requirement \\
+Reduce waiting & waiting time increases the non-service penalty \\
+Respect competences & $w \times 2$ if the required specialist is replaced by another physician \\
+Degraded mode when ICU is short & emergency bed + monitor: $w \times 5$; emergency bed alone: $w \times 8$ \\
+Use resources efficiently & usage cost $0.05 \times$ scarcity of the type; over-qualification $0.5$ \\
+Continuity of care & taking a resource away from a patient who holds it costs $4$ \\
+\bottomrule
+\end{tabularx}
+\caption{Objectives and the associated cost terms.}
+\end{table}
+
+The priority weights are \emph{lexicographic} (ratio 10). Section~\ref{sec:search-poids} shows
+experimentally why: with a ratio of 3, the optimum can sacrifice a critical requirement to serve
+several less severe patients.
+
+\section{Limitations of the block}
+Time is discrete and every action lasts one step. There is no care duration, no staff fatigue, and
+resources have no location. These simplifications keep the state space tractable for exact methods.
+They are discussed in chapter~\ref{chap:limites_perspectives}.

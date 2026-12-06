@@ -1,0 +1,149 @@
+% Author: E2
+\chapter{Block 2 -- Logical reasoning}
+\label{chap:bloc2_logique}
+
+This block is written entirely by us (\texttt{emergency\_agent/logic/}, 1059 lines), without any
+logic library. It has four components: terms and the parser, unification, forward chaining, and
+refutation resolution.
+
+\section{Language}
+
+We use a fragment of first-order logic: \textbf{Horn clauses}. A term is a variable (lowercase:
+\texttt{x}, \texttt{p}), a constant (\texttt{P1}, \texttt{Critical}, \texttt{0.89}) or a functional
+term. An atom is a predicate applied to terms. A rule has the form
+$B_1 \wedge \dots \wedge B_n \rightarrow H$. Every rule is checked to be \emph{safe}
+(\emph{range-restricted}) when it is created: every variable in the head appears in the body, which
+guarantees that forward chaining only produces ground facts.
+
+Numeric comparisons are \textbf{built-in predicates} (\pred{Less}, \pred{LessEq}, \pred{Greater},
+\pred{GreaterEq}, \pred{NotEqual}). They are evaluated by procedural attachment as soon as their
+arguments are ground, without enumerating arithmetic axioms.
+
+\section{Knowledge base}
+
+The KB contains \textbf{34 rules} (full list in appendix~\ref{chap:regles}), grouped into five
+families:
+\begin{itemize}
+  \item \textbf{clinical abstraction} (R01--R09): vital signs to states, for example
+  $\pred{OxygenSaturation(x,v)} \wedge \pred{Less(v,92)} \rightarrow \pred{Hypoxemia(x)}$;
+  \item \textbf{symbolic risk} (R10--R17): for example the rule from the assignment
+  $\pred{ChestPain(x)} \wedge \pred{LowBloodPressure(x)} \rightarrow \pred{HighRisk(x)}$;
+  \item \textbf{learning integration} (L01--L07): predictions become evidence subject to a
+  confidence threshold, for example
+  $\pred{DL\_Risk(x,Critical,p)} \wedge \pred{GreaterEq(p,0.7)} \rightarrow \pred{CriticalRisk(x)}$, or
+  the rule from the assignment
+  $\pred{ML\_Risk(x,High,p)} \wedge \pred{GreaterEq(p,0.5)} \wedge \pred{ChestPain(x)} \rightarrow
+  \pred{RequiresUrgentEvaluation(x)}$;
+  \item \textbf{hierarchy} (H01, H02): $\pred{CriticalRisk} \rightarrow \pred{HighRisk} \rightarrow
+  \pred{MediumRisk}$;
+  \item \textbf{requirements} (R12, R20--R27): for example
+  $\pred{CriticalRisk(x)} \rightarrow \pred{RequiresICU(x)}$ (assignment),
+  $\pred{ChestPain(x)} \wedge \pred{RequiresUrgentEvaluation(x)} \rightarrow
+  \pred{RequiresSpecialist(x,Cardiology)}$.
+\end{itemize}
+
+Every fact carries an \textbf{origin} (\texttt{perception}, \texttt{ml}, \texttt{dl},
+\texttt{derived}), which makes it possible to selectively retract stale evidence
+(\texttt{retract\_where}) when a model is re-evaluated.
+
+\section{Unification}
+
+\texttt{unify(a, b, θ)} implements Robinson's algorithm \cite{robinson}. It walks both terms in
+parallel while applying the current substitution. A variable is bound to the opposite term
+\emph{after the occurs check}, which forbids $x / f(x)$ and guarantees soundness. Two different
+constants or two different function symbols fail. The result is the \emph{most general unifier}
+(MGU), or \texttt{None}.
+
+The tests cover the example from the assignment, \pred{RequiresSpecialist(x,Cardiology)} with
+\pred{RequiresSpecialist(P1,Cardiology)} (MGU $\{x/P1\}$), as well as edge cases: failure on a
+constant clash (\pred{Specialty(x,Cardiology)} against \pred{Specialty(D2,General)}), occurs-check
+failure, shared variable and chained bindings, numbers unified by value. The interface and the CLI
+always display the substitution used, in the form $\theta = \{x/P1, p/0.99\}$.
+
+\section{Deduction: forward chaining}
+
+The engine computes the deductive closure by \emph{semi-naive} forward chaining. At each iteration,
+a rule fires only if at least one of its premises unifies with a fact that is \emph{new} since the
+previous iteration. This avoids recomputing the same conclusions. Each derived fact stores a
+\texttt{Derivation}: the rule, the instantiated premises and $\theta$. From it, \texttt{explain()}
+rebuilds the proof tree. Example taken from the log of scenario~1:
+
+\begin{lstlisting}
+[R02] OxygenSaturation(P1,88) ∧ Less(88,92) ⊢ Hypoxemia(P1)   θ={v/88, x/P1}
+[L01] DL_Risk(P1,Critical,0.99) ∧ GreaterEq(0.99,0.7) ⊢ CriticalRisk(P1)   θ={p/0.99, x/P1}
+[R10] ChestPain(P1) ∧ LowBloodPressure(P1) ⊢ HighRisk(P1)   θ={x/P1}
+[R20] CriticalRisk(P1) ⊢ RequiresICU(P1)   θ={x/P1}
+[R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}
+\end{lstlisting}
+
+\paragraph{Termination.} The set of constants is finite and the rules create no new terms (no
+function symbol in a head). The closure is therefore finite and forward chaining terminates.
+
+\section{Refutation resolution}
+
+To justify a \emph{specific} conclusion, the agent uses resolution (\texttt{resolution.py}):
+\begin{enumerate}
+  \item clausal form: a fact gives a positive unit clause, a rule
+  $B_1 \wedge \dots \wedge B_n \rightarrow H$ gives $\neg B_1 \vee \dots \vee \neg B_n \vee H$. Only
+  the clauses whose predicate is \emph{relevant} (reachable backwards from the query) are kept,
+  which keeps the traces readable;
+  \item the negated query is added. If the query contains variables, the literal
+  \pred{Answer(vars)} is added to it (Green's answer extraction);
+  \item binary resolution with the \textbf{set-of-support} strategy \cite{wos} (every resolvent
+  descends from the negated query) and \textbf{unit preference} (the shortest clause is processed
+  first). Variables are \textbf{standardised apart} before each step (suffix \texttt{\_\_N});
+  \item simplification of ground built-in predicates. A false literal is deleted; a clause that
+  contains a true literal is already satisfied and is therefore discarded. Tautologies and variants
+  already seen are eliminated;
+  \item the empty clause $\square$ (or a clause containing only \pred{Answer} literals) proves
+  $\mathit{KB} \models Q$. The proof is rebuilt by following the parent links back.
+\end{enumerate}
+
+Real trace produced by the agent (scenario~1, cycle~1), which justifies assigning the ICU bed to P1:
+
+\begin{lstlisting}
+Query: RequiresICU(P1)
+   * C1   DL_Risk(P1,Critical,0.99)                                    [fact]
+   * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [rule L01]
+   * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [rule R20]
+   * C15  ¬RequiresICU(P1)                                             [negated query]
+Refutation proof (set-of-support, unit preference):
+   1. C15 [¬RequiresICU(P1)]  +  C14 [¬CriticalRisk(x) ∨ RequiresICU(x)]
+      on ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}
+      ⇒ C16: ¬CriticalRisk(P1)
+   2. C16 [¬CriticalRisk(P1)]  +  C12 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]
+      on ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}
+      ⇒ C18: ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)
+   3. C18 [...]  +  C1 [DL_Risk(P1,Critical,0.99)]
+      on ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.99), θ = {p/0.99}
+      built-in predicate GreaterEq(0.99,0.7) = true: literal ¬GreaterEq(0.99,0.7) deleted
+      ⇒ C21: □
+Conclusion: the KB entails RequiresICU(P1) (4 clauses processed, 6 resolvents generated).
+\end{lstlisting}
+
+The complete trace (in the log and in the KB tab of the interface) also lists the 11 other relevant
+clauses, which are not starred. The query \pred{RequiresICU(x)} returns the answer $\{x/P1\}$
+thanks to the \pred{Answer} literal.
+
+\paragraph{Soundness and completeness.} Resolution is sound: each resolvent is a logical consequence
+of its parents. For a consistent set of Horn clauses, linear resolution with \emph{set-of-support}
+is refutation-complete, provided the support set is the negated query (the rest of the KB being
+satisfiable). A limit of 2000 steps guarantees termination on any input: reaching it gives the
+status ``unknown'', never ``false''. If the space is exhausted without the empty clause, the status
+is ``not entailed''. A test checks, for several queries, that resolution proves exactly what forward
+chaining derives.
+
+\section{From conclusions to requirements}
+
+\texttt{extract\_requirements} converts the derived facts into a \texttt{Requirement} (priority =
+highest derived risk, needs, justification). A dominance policy avoids duplicate needs: ICU dominates
+the emergency bed; the monitor is dropped if ICU is required (ICU includes monitoring); the
+examination room is used only if no bed is required; \pred{RequiresSpecialist} refines
+\pred{RequiresDoctor}. For P1 in scenario~1, we obtain: priority \texttt{Critical}, needs
+\{ICU bed, cardiologist, nurse\}.
+
+\section{Limitations}
+The Horn fragment cannot express disjunction in the head nor negation as failure. The thresholds
+(SpO2 < 92, BP $\leq$ 90\dots) are inspired by early-warning scores such as NEWS2 \cite{news2}, but
+are not clinically validated. Uncertainty is handled through confidence thresholds on the
+predictions, not through a probabilistic logic.

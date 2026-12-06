@@ -733,7 +733,7 @@
     "expanded": 4,
     "generated": 17,
     "max_frontier": 11,
-    "time_ms": 0.24299500000779517
+    "time_ms": 0.2588049999303621
    }
   },
   "plan": {
@@ -937,7 +937,7 @@
   "time": 1,
   "trigger": {
    "time": 1,
-   "description": "Nouvelle mesure de P1 (ligne t1 du tableau de l'énoncé)",
+   "description": "New measurement for P1 (row t1 of the assignment's table)",
    "type": "vitals_update",
    "patient_id": "P1",
    "record": {
@@ -1170,7 +1170,7 @@
     "expanded": 3,
     "generated": 16,
     "max_frontier": 13,
-    "time_ms": 0.3268250002292916
+    "time_ms": 0.3095839999787131
    }
   },
   "plan": {
@@ -1348,14 +1348,14 @@
    "nodes_expanded": 9
   },
   "proofs": {},
-  "replan_reason": "les besoins dérivés par la KB ont changé ; plan restant invalide (étape 3 StandardEvaluation(P1,D1) : précondition(s) non satisfaite(s) : NotUrgent(P1))"
+  "replan_reason": "the requirements derived by the KB have changed; remaining plan invalid (step 3 StandardEvaluation(P1,D1): unsatisfied precondition(s): NotUrgent(P1))"
  },
  {
   "cycle": 3,
   "time": 2,
   "trigger": {
    "time": 2,
-   "description": "Nouvelle mesure de P1 (ligne t2 du tableau de l'énoncé)",
+   "description": "New measurement for P1 (row t2 of the assignment's table)",
    "type": "vitals_update",
    "patient_id": "P1",
    "record": {
@@ -1632,7 +1632,7 @@
     "expanded": 3,
     "generated": 45,
     "max_frontier": 42,
-    "time_ms": 1.0396780016890261
+    "time_ms": 1.031646000001274
    }
   },
   "plan": {
@@ -1909,37 +1909,37 @@
   },
   "proofs": {
    "RequiresICU(P1)": [
-    "Requête : RequiresICU(P1)",
-    "Clauses de la KB (pertinentes) :",
-    " * C1   DL_Risk(P1,Critical,0.96)                                    [fait]",
-    "   C2   DL_Risk(P2,Low,0.71)                                         [fait]",
-    "   C3   DL_Risk(P3,Low,0.93)                                         [fait]",
-    "   C4   ML_Risk(P1,Critical,0.63)                                    [fait]",
-    "   C5   ML_Risk(P2,Low,0.42)                                         [fait]",
-    "   C6   ML_Risk(P3,Low,0.85)                                         [fait]",
-    "   C7   OxygenSaturation(P1,93)                                      [fait]",
-    "   C8   OxygenSaturation(P2,97)                                      [fait]",
-    "   C9   OxygenSaturation(P3,99)                                      [fait]",
-    "   C10  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [règle R03]",
-    "   C11  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [règle R13]",
-    " * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [règle L01]",
-    "   C13  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [règle L02]",
-    " * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [règle R20]",
-    " * C15  ¬RequiresICU(P1)                                             [négation de la requête]",
-    "Preuve par réfutation (set-of-support, préférence unitaire) :",
+    "Query: RequiresICU(P1)",
+    "KB clauses (relevant):",
+    " * C1   DL_Risk(P1,Critical,0.96)                                    [fact]",
+    "   C2   DL_Risk(P2,Low,0.71)                                         [fact]",
+    "   C3   DL_Risk(P3,Low,0.93)                                         [fact]",
+    "   C4   ML_Risk(P1,Critical,0.63)                                    [fact]",
+    "   C5   ML_Risk(P2,Low,0.42)                                         [fact]",
+    "   C6   ML_Risk(P3,Low,0.85)                                         [fact]",
+    "   C7   OxygenSaturation(P1,93)                                      [fact]",
+    "   C8   OxygenSaturation(P2,97)                                      [fact]",
+    "   C9   OxygenSaturation(P3,99)                                      [fact]",
+    "   C10  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [rule R03]",
+    "   C11  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [rule R13]",
+    " * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [rule L01]",
+    "   C13  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [rule L02]",
+    " * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [rule R20]",
+    " * C15  ¬RequiresICU(P1)                                             [negated query]",
+    "Refutation proof (set-of-support, unit preference):",
     "   1. C15 [¬RequiresICU(P1)]  +  C14 [¬CriticalRisk(x) ∨ RequiresICU(x)]",
-    "      sur ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}",
-    "      ⇒ C16 : ¬CriticalRisk(P1)",
+    "      on ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}",
+    "      ⇒ C16: ¬CriticalRisk(P1)",
     "   2. C16 [¬CriticalRisk(P1)]  +  C12 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]",
-    "      sur ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}",
-    "      ⇒ C18 : ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)",
+    "      on ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}",
+    "      ⇒ C18: ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)",
     "   3. C18 [¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)]  +  C1 [DL_Risk(P1,Critical,0.96)]",
-    "      sur ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.96), θ = {p/0.96}",
-    "      prédicat intégré GreaterEq(0.96,0.7) = vrai : littéral ¬GreaterEq(0.96,0.7) supprimé",
-    "      ⇒ C21 : □",
-    "Conclusion : la KB implique RequiresICU(P1) (4 clauses traitées, 6 résolvantes générées)."
+    "      on ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.96), θ = {p/0.96}",
+    "      built-in predicate GreaterEq(0.96,0.7) = true: literal ¬GreaterEq(0.96,0.7) deleted",
+    "      ⇒ C21: □",
+    "Conclusion: the KB entails RequiresICU(P1) (4 clauses processed, 6 resolvents generated)."
    ]
   },
-  "replan_reason": "les besoins dérivés par la KB ont changé"
+  "replan_reason": "the requirements derived by the KB have changed"
  }
 ]

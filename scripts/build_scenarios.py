@@ -100,9 +100,9 @@ def scenario_1() -> Scenario:
     )
     return Scenario(
         name="s1_reference",
-        description="Scénario de référence de l'énoncé : P1 (72 ans, douleur thoracique, dyspnée, TA basse, "
-        "SpO2 88 %), P2 (45 ans, fièvre modérée, stable), P3 (30 ans, douleur abdominale, stable) ; "
-        "2 médecins, 2 lits d'urgence, 1 lit USI.",
+        description="Reference scenario from the assignment: P1 (72 y/o, chest pain, shortness of breath, low BP, "
+        "SpO2 88 %), P2 (45 y/o, moderate fever, stable), P3 (30 y/o, abdominal pain, stable); "
+        "2 physicians, 2 emergency beds, 1 ICU bed.",
         initial_state=state,
         notes=["P1 history = statement table t1..t4, with SpO2(t4)=88 to match the patient description."],
     )
@@ -113,14 +113,14 @@ def scenario_2() -> Scenario:
     base = scenario_1().initial_state
     return Scenario(
         name="s2_new_critical_icu_down",
-        description="Scénario dynamique : pendant l'exécution du plan, un second patient critique (P4) arrive, "
-        "puis le lit USI ICU1 devient indisponible. L'agent doit détecter que son plan est obsolète, "
-        "raisonner à nouveau, rechercher une nouvelle allocation et replanifier.",
+        description="Dynamic scenario: while the plan is being executed, a second critical patient (P4) arrives, "
+        "then ICU bed ICU1 becomes unavailable. The agent must detect that its plan is obsolete, "
+        "reason again, search for a new allocation and replan.",
         initial_state=base,
         events=[
-            PatientArrival(time=2, patient=patient_p4(), description="Arrivée d'un second patient critique P4"),
+            PatientArrival(time=2, patient=patient_p4(), description="A second critical patient, P4, arrives"),
             ResourceStatusChange(time=4, resource_id="ICU1", operational=False,
-                                 description="Le lit USI ICU1 devient indisponible (panne / nettoyage)"),
+                                 description="ICU bed ICU1 becomes unavailable (failure / cleaning)"),
         ],
     )
 
@@ -152,16 +152,16 @@ def scenario_3() -> Scenario:
     events = []
     for k, record in enumerate(P1_TABLE_AS_UPDATES, start=1):
         new_symptoms = [Symptom.SHORTNESS_OF_BREATH] if record.t == 7 else []
-        label = f"ligne t{k} du tableau de l'énoncé"
+        label = f"row t{k} of the assignment's table"
         events.append(VitalsUpdate(time=k, patient_id="P1", record=record, new_symptoms=new_symptoms,
-                                   description=f"Nouvelle mesure de P1 ({label})"
-                                   + (" et apparition d'une dyspnée" if new_symptoms else "")))
+                                   description=f"New measurement for P1 ({label})"
+                                   + (" and onset of shortness of breath" if new_symptoms else "")))
     return Scenario(
         name="s3_p1_deterioration",
-        description="Scénario dynamique : P1 (72 ans, douleur thoracique) arrive avec trois mesures stables. "
-        "Les cinq mesures du tableau de l'énoncé arrivent ensuite une à une (dégradation progressive, puis "
-        "dyspnée). À chaque mesure, les modèles ML/DL sont réévalués, la KB est mise à jour et l'agent "
-        "replanifie si les besoins en ressources changent.",
+        description="Dynamic scenario: P1 (72 y/o, chest pain) arrives with three stable measurements. "
+        "The five measurements from the assignment's table then arrive one by one (progressive deterioration, "
+        "then shortness of breath). At each measurement, the ML/DL models are re-evaluated, the KB is updated "
+        "and the agent replans if the resource requirements change.",
         initial_state=state,
         events=events,
         notes=["The three initial stable records of P1 are invented for the narrative.",

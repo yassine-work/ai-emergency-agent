@@ -1,4 +1,4 @@
-"""Build docs/presentation/soutenance.html: one self-contained file (reveal.js + three.js inlined).
+"""Build docs/presentation/defense.html: one self-contained file (reveal.js + three.js inlined).
 
 The page works offline (no CDN), which matters on the defense day.
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template.html"
-OUT = HERE.parent / "soutenance.html"
+OUT = HERE.parent / "defense.html"
 NAMES = HERE.parent.parent / "team_names.json"
 
 

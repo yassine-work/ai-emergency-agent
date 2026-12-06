@@ -211,8 +211,8 @@ def validate(initial: frozenset[str], steps: list[PlanStep], goal: frozenset[str
     for i, step in enumerate(steps, start=1):
         missing = [p for p in step.preconditions if p not in s]
         if missing:
-            return False, [f"étape {i} {step} : précondition(s) non satisfaite(s) : {', '.join(missing)}"]
+            return False, [f"step {i} {step}: unsatisfied precondition(s): {', '.join(missing)}"]
         s = apply(step, s)
     if goal is not None and not goal <= s:
-        return False, [f"but non atteint : {', '.join(sorted(goal - s))}"]
+        return False, [f"goal not reached: {', '.join(sorted(goal - s))}"]
     return True, []

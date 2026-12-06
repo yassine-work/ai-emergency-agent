@@ -1,14 +1,14 @@
-% Auteur : E1 (architecture), validé par toute l'équipe
-\chapter{Architecture de l'agent}
+% Author: E1 (architecture), approved by the whole team
+\chapter{Agent architecture}
 \label{chap:architecture}
 
-\section{Vue d'ensemble}
+\section{Overview}
 
-L'agent suit le cycle classique \emph{percevoir -- raisonner -- décider -- agir}
-\cite{russell}. Chaque étape est confiée à la technique d'IA la mieux adaptée, et toutes
-communiquent par des \emph{contrats de données} typés. La figure~\ref{fig:archi} montre le flux
-complet. Aucun module n'appelle directement l'algorithme d'un autre : chacun consomme et produit des
-objets définis dans \texttt{emergency\_agent/contracts/}.
+The agent follows the classic \emph{perceive -- reason -- decide -- act} cycle
+\cite{russell}. Each step is assigned to the AI technique best suited to it, and all of them
+communicate through typed \emph{data contracts}. Figure~\ref{fig:archi} shows the complete flow.
+No module calls another module's algorithm directly: each one consumes and produces objects defined
+in \texttt{emergency\_agent/contracts/}.
 
 \begin{figure}[H]
 \centering
@@ -18,16 +18,16 @@ objets définis dans \texttt{emergency\_agent/contracts/}.
   box/.default=white,
   arr/.style={-{Stealth[length=2.2mm]}, thick},
   lab/.style={font=\scriptsize\itshape, align=center, fill=white, inner sep=1pt}]
-  \node[box=gray!12] (env) {\textbf{Bloc 1}\\ \textbf{Environnement}\\ \texttt{HospitalState}, événements};
-  \node[box=blue!8, right=1.5cm of env] (facts) {\textbf{Faits de perception}\\ \texttt{state\_to\_facts}};
-  \node[box=green!10, below=of env] (ml) {\textbf{Bloc 3 : ML}\\ forêt aléatoire calibrée\\ (instantané)};
-  \node[box=green!10, below=of ml] (dl) {\textbf{Bloc 3 : DL}\\ GRU calibré\\ (séquence)};
-  \node[box=orange!12, below=of facts, minimum height=2.7cm] (kb) {\textbf{Bloc 2 : KB}\\ 34 règles de Horn\\ chaînage avant\\ résolution tracée\\ $\Rightarrow$ \texttt{Requirement}};
-  \node[box=red!8, right=1.5cm of kb] (search) {\textbf{Bloc 4}\\ \textbf{Recherche}\\ UCS / A*\\ $\Rightarrow$ \texttt{Allocation}};
-  \node[box=purple!8, above=of search] (plan) {\textbf{Bloc 5}\\ \textbf{Planification}\\ STRIPS + A*, validateur\\ $\Rightarrow$ \texttt{Plan}};
-  \node[box=yellow!15, below=of search] (agent) {\textbf{Bloc 6}\\ \textbf{Orchestrateur}\\ exécution, surveillance,\\ replanification};
-  \node[box=gray!5, below=1.0cm of dl, text width=14.6cm, xshift=5.35cm] (ui) {\textbf{Interface} : Streamlit (saisie validée, onglets KB / recherche / plan / journal), CLI, JSON
-  \quad -- \quad \emph{journal de décision \texttt{DecisionTrace}}};
+  \node[box=gray!12] (env) {\textbf{Block 1}\\ \textbf{Environment}\\ \texttt{HospitalState}, events};
+  \node[box=blue!8, right=1.5cm of env] (facts) {\textbf{Perception facts}\\ \texttt{state\_to\_facts}};
+  \node[box=green!10, below=of env] (ml) {\textbf{Block 3: ML}\\ calibrated\\ random forest (snapshot)};
+  \node[box=green!10, below=of ml] (dl) {\textbf{Block 3: DL}\\ calibrated GRU\\ (sequence)};
+  \node[box=orange!12, below=of facts, minimum height=2.7cm] (kb) {\textbf{Block 2: KB}\\ 34 Horn rules\\ forward chaining\\ traced resolution\\ $\Rightarrow$ \texttt{Requirement}};
+  \node[box=red!8, right=1.5cm of kb] (search) {\textbf{Block 4}\\ \textbf{Search}\\ UCS / A*\\ $\Rightarrow$ \texttt{Allocation}};
+  \node[box=purple!8, above=of search] (plan) {\textbf{Block 5}\\ \textbf{Planning}\\ STRIPS + A*, validator\\ $\Rightarrow$ \texttt{Plan}};
+  \node[box=yellow!15, below=of search] (agent) {\textbf{Block 6}\\ \textbf{Orchestrator}\\ execution, monitoring,\\ replanning};
+  \node[box=gray!5, below=1.0cm of dl, text width=14.6cm, xshift=5.35cm] (ui) {\textbf{Interface}: Streamlit (validated input, KB / search / plan / log tabs), CLI, JSON
+  \quad -- \quad \emph{decision log \texttt{DecisionTrace}}};
 
   \draw[arr] (env) -- node[lab, above]{conversion} (facts);
   \draw[arr] (env) -- (ml);
@@ -35,101 +35,101 @@ objets définis dans \texttt{emergency\_agent/contracts/}.
   \draw[arr] (facts) -- (kb);
   \draw[arr] (ml.east) -- node[lab, above]{\texttt{ML\_Risk}} (kb.west |- ml.east);
   \draw[arr] (dl.east) -- node[lab, above]{\texttt{DL\_Risk}} (kb.west |- dl.east);
-  \draw[arr] (kb) -- node[lab, above]{besoins} (search);
+  \draw[arr] (kb) -- node[lab, above]{needs} (search);
   \draw[arr] (search) -- node[lab, right]{allocation} (plan);
-  \draw[arr] (plan.north) |- ++(0,0.45) -| node[lab, pos=0.25, above]{actions exécutées} (env.north);
-  \draw[arr, dashed] (agent) -- node[lab, right]{contrôle} (search);
+  \draw[arr] (plan.north) |- ++(0,0.45) -| node[lab, pos=0.25, above]{executed actions} (env.north);
+  \draw[arr, dashed] (agent) -- node[lab, right]{control} (search);
   \draw[arr, dashed] (agent.east) -- ++(0.35,0) |- (plan.east);
   \draw[arr, dashed] (agent) -- (ui.north -| agent);
 \end{tikzpicture}
-\caption{Architecture de l'agent intégré. Flèches pleines : flux de données (contrats). Flèches
-pointillées : contrôle par l'orchestrateur, qui décide \emph{quand} relancer prédiction, raisonnement,
-recherche et planification.}
+\caption{Architecture of the integrated agent. Solid arrows: data flow (contracts). Dashed arrows:
+control by the orchestrator, which decides \emph{when} to rerun prediction, reasoning, search and
+planning.}
 \label{fig:archi}
 \end{figure}
 
-\paragraph{Répartition des rôles.} L'apprentissage \emph{estime} un risque, la logique
-\emph{interprète} les preuves et déduit des besoins justifiés, la recherche \emph{choisit} la meilleure
-configuration de ressources, la planification \emph{ordonne} les actions et l'orchestrateur
-\emph{surveille} leur exécution. Cette séparation répond à l'exigence « aucune décision isolée » :
-une prédiction ML n'alloue jamais directement un lit. Elle doit passer par une règle (par exemple
-\texttt{L01}), qui produit un besoin, que la recherche arbitre avec les autres patients.
+\paragraph{Division of roles.} Learning \emph{estimates} a risk, logic \emph{interprets} the evidence
+and deduces justified requirements, search \emph{chooses} the best resource configuration, planning
+\emph{orders} the actions and the orchestrator \emph{monitors} their execution. This separation meets
+the ``no isolated decision'' requirement: an ML prediction never allocates a bed directly. It must go
+through a rule (for example \texttt{L01}), which produces a requirement that search then weighs
+against the other patients.
 
-\section{Contrats de données}
+\section{Data contracts}
 
-Les contrats (pydantic v2, \texttt{contracts/}) sont la source unique de vérité. Ils sont exportés
-en schémas JSON (\texttt{docs/schemas/}) et servent aussi au format d'entrée JSON des scénarios.
+The contracts (pydantic v2, \texttt{contracts/}) are the single source of truth. They are exported
+as JSON schemas (\texttt{docs/schemas/}) and also define the JSON input format of the scenarios.
 
 \begin{table}[H]
 \centering\small
 \begin{tabularx}{\linewidth}{lX}
 \toprule
-Contrat & Rôle \\
+Contract & Role \\
 \midrule
-\texttt{HospitalState} & Patients, ressources, affectations, temps. Invariants vérifiés à la
-construction : identifiants uniques, une ressource affectée au plus une fois, pas d'affectation d'une
-ressource hors service. La disponibilité est \emph{dérivée} (en service $\wedge$ non affectée), jamais
-stockée, ce qui évite toute incohérence. \\
-\texttt{PatientArrival}, \texttt{ResourceStatusChange}, \texttt{VitalsUpdate} & Événements (union
-discriminée par le champ \texttt{type}). \\
-\texttt{FactRecord} & Fait de la KB avec son origine (\texttt{perception}, \texttt{ml}, \texttt{dl},
+\texttt{HospitalState} & Patients, resources, assignments, time. Invariants checked at
+construction: unique identifiers, a resource assigned at most once, no assignment of an
+out-of-service resource. Availability is \emph{derived} (in service $\wedge$ not assigned), never
+stored, which rules out any inconsistency. \\
+\texttt{PatientArrival}, \texttt{ResourceStatusChange}, \texttt{VitalsUpdate} & Events (union
+discriminated by the \texttt{type} field). \\
+\texttt{FactRecord} & KB fact with its origin (\texttt{perception}, \texttt{ml}, \texttt{dl},
 \texttt{derived}). \\
-\texttt{Prediction} & Distribution de probabilité sur 4 classes, convertie en fait
-\texttt{ML\_Risk(P,classe,p)} ou \texttt{DL\_Risk(P,classe,p)}. \\
-\texttt{Requirement} & Priorité, liste de besoins (\texttt{ResourceNeed}) et justification (règles). \\
-\texttt{Allocation} & Affectations, coût, statistiques de recherche, modes dégradés, violations. \\
-\texttt{Plan}, \texttt{PlanStep} & Actions instanciées avec préconditions et effets. \\
-\texttt{DecisionTrace} & Trace complète d'un cycle : motif, faits, prédictions, preuves, besoins,
-allocation, plan. \\
+\texttt{Prediction} & Probability distribution over 4 classes, converted into a fact
+\texttt{ML\_Risk(P,class,p)} or \texttt{DL\_Risk(P,class,p)}. \\
+\texttt{Requirement} & Priority, list of needs (\texttt{ResourceNeed}) and justification (rules). \\
+\texttt{Allocation} & Assignments, cost, search statistics, degraded modes, violations. \\
+\texttt{Plan}, \texttt{PlanStep} & Instantiated actions with preconditions and effects. \\
+\texttt{DecisionTrace} & Complete trace of one cycle: trigger, facts, predictions, proofs,
+requirements, allocation, plan. \\
 \bottomrule
 \end{tabularx}
-\caption{Contrats partagés entre les blocs.}
+\caption{Contracts shared between the blocks.}
 \end{table}
 
-\section{Cycle de délibération}
+\section{Deliberation cycle}
 \label{sec:cycle}
 
 \begin{enumerate}
-  \item \textbf{Perception.} Un événement est appliqué à l'état par une fonction pure
-  (\texttt{apply\_event}), qui renvoie le nouvel état et un \texttt{ChangeSet} (patients et ressources
-  touchés).
-  \item \textbf{Apprentissage.} Seuls les patients touchés sont re-prédits par le ML et le DL.
-  \item \textbf{Raisonnement.} Les faits de perception sont régénérés, les faits ML/DL des patients
-  concernés sont remplacés, puis la clôture est recalculée par chaînage avant. Les besoins sont extraits
-  des faits dérivés.
-  \item \textbf{Décision de replanifier.} L'agent ne replanifie que si au moins un motif est présent :
-  (i) les besoins ont changé, (ii) une ressource a changé d'état, (iii) le plan restant ne se valide plus
-  sur l'état courant. Sinon, il poursuit son plan et l'écrit dans le journal.
-  \item \textbf{Recherche, puis planification} sur l'état courant, en tenant compte des ressources déjà
-  détenues (continuité des soins).
-  \item \textbf{Exécution surveillée.} Avant chaque action, ses préconditions sont vérifiées sur l'état
-  réel. Une action invalide n'est jamais exécutée et déclenche une nouvelle délibération.
+  \item \textbf{Perception.} An event is applied to the state by a pure function
+  (\texttt{apply\_event}), which returns the new state and a \texttt{ChangeSet} (affected patients
+  and resources).
+  \item \textbf{Learning.} Only the affected patients are re-predicted by the ML and DL models.
+  \item \textbf{Reasoning.} Perception facts are regenerated, the ML/DL facts of the affected
+  patients are replaced, and the closure is recomputed by forward chaining. Requirements are
+  extracted from the derived facts.
+  \item \textbf{Replanning decision.} The agent replans only if at least one trigger is present:
+  (i) the requirements have changed, (ii) a resource has changed state, (iii) the remaining plan no
+  longer validates on the current state. Otherwise it keeps its plan and records that in the log.
+  \item \textbf{Search, then planning} on the current state, taking into account the resources
+  already held (continuity of care).
+  \item \textbf{Monitored execution.} Before each action, its preconditions are checked against the
+  real state. An invalid action is never executed and triggers a new deliberation.
 \end{enumerate}
 
-\section{Organisation du code}
+\section{Code organisation}
 
 \begin{table}[H]
 \centering\small
 \begin{tabular}{llrl}
 \toprule
-Paquet & Bloc & Lignes & Responsable \\
+Package & Block & Lines & Owner \\
 \midrule
-\texttt{contracts/} & contrats partagés & 549 & E1 (validé par tous) \\
-\texttt{environment/} & Bloc 1 & 349 & E1 \\
-\texttt{logic/} & Bloc 2 & 1059 & E2 \\
-\texttt{learning/} (données, ML, DL) & Bloc 3 & 1013 & E3 \\
-\texttt{search/} & Bloc 4 & 381 & E4 \\
-\texttt{planning/} & Bloc 5 & 372 & E2 \\
-\texttt{agent/} & Bloc 6 & 395 & E1 \\
+\texttt{contracts/} & shared contracts & 549 & E1 (approved by all) \\
+\texttt{environment/} & Block 1 & 349 & E1 \\
+\texttt{logic/} & Block 2 & 1059 & E2 \\
+\texttt{learning/} (data, ML, DL) & Block 3 & 1013 & E3 \\
+\texttt{search/} & Block 4 & 381 & E4 \\
+\texttt{planning/} & Block 5 & 372 & E2 \\
+\texttt{agent/} & Block 6 & 395 & E1 \\
 \texttt{interface/} & interface & 335 & E1 \\
-\texttt{tests/} & 111 tests pytest & 1064 & E2 + auteurs \\
+\texttt{tests/} & 111 pytest tests & 1064 & E2 + authors \\
 \bottomrule
 \end{tabular}
-\caption{Taille du code par paquet (lignes Python, commentaires et docstrings compris).}
+\caption{Code size per package (Python lines, including comments and docstrings).}
 \end{table}
 
-\paragraph{Choix techniques.} Python 3.12 ; pydantic pour les contrats ; scikit-learn pour le ML ;
-PyTorch (CPU) pour le DL ; Streamlit pour l'interface ; pytest pour les tests. La logique, la
-recherche et la planification n'utilisent \emph{aucune} bibliothèque spécialisée, conformément à
-l'énoncé. Le système ne contient aucun modèle de langage. Toutes les versions sont figées dans
-\texttt{requirements.txt}, et la graine globale (42) est fixée par \texttt{set\_global\_seed()}.
+\paragraph{Technical choices.} Python 3.12; pydantic for the contracts; scikit-learn for ML;
+PyTorch (CPU) for DL; Streamlit for the interface; pytest for testing. Logic, search and planning
+use \emph{no} specialised library, as the assignment requires. The system contains no language
+model. All versions are pinned in \texttt{requirements.txt}, and the global seed (42) is set by
+\texttt{set\_global\_seed()}.

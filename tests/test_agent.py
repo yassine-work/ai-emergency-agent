@@ -93,7 +93,7 @@ def test_execution_monitoring_blocks_invalid_action() -> None:
     agent.state = type(agent.state).model_validate(data)
     executed = agent.step()
     assert executed is None and len(agent.traces) == 2
-    assert "précondition" in agent.traces[-1].replan_reason
+    assert "precondition" in agent.traces[-1].replan_reason
 
 
 @needs_models
@@ -126,4 +126,4 @@ def test_scenario_3_dl_detects_deterioration_before_ml() -> None:
     assert not (preds["ML"].risk == RiskLevel.CRITICAL and preds["ML"].probability >= 0.7)
     assert agent.traces[0].allocation and "ICU1" not in agent.traces[0].allocation.assignments["P1"]
     assert agent.state.patient("P1").status == PatientStatus.IN_ICU
-    assert "poursuite du plan actuel" in agent.log.text()  # some updates did not require re-planning
+    assert "continuing the current plan" in agent.log.text()  # some updates did not require re-planning

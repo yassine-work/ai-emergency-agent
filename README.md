@@ -1,16 +1,15 @@
-# Agent intelligent intégré pour la gestion des urgences (GL4 — IA)
+# Integrated Intelligent Agent for Emergency Management (GL4 — AI)
 
-> **Avertissement.** Simulation pédagogique d'aide à la décision. Ce système ne fournit aucun
-> diagnostic médical ni aucune recommandation de traitement réels. Les données patients sont simulées.
+> **Disclaimer.** Educational decision-support simulation. This system provides no real medical
+> diagnosis and no real treatment recommendation. All patient data are simulated.
 
-Un agent unique qui combine représentation des connaissances, raisonnement logique (déduction,
-unification, résolution), apprentissage automatique, apprentissage profond, recherche et
-planification. Son but : allouer les ressources limitées d'un service d'urgences simulé et
-s'adapter quand l'environnement change.
+A single agent that combines knowledge representation, logical reasoning (deduction, unification,
+resolution), machine learning, deep learning, search and planning. Its goal: allocate the limited
+resources of a simulated emergency department and adapt when the environment changes.
 
-## Installation et exécution
+## Installation and running
 
-Prérequis : Python 3.12 (testé). Sous Windows, remplacer `source .venv/bin/activate` par `.venv\Scripts\activate`.
+Requirements: Python 3.12 (tested). On Windows, replace `source .venv/bin/activate` with `.venv\Scripts\activate`.
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -18,71 +17,71 @@ pip install -r requirements.txt && pip install -e .
 pytest
 ```
 
-*(Avec `uv` : `uv venv --python 3.12 .venv && uv pip install --index-strategy unsafe-best-match -r requirements.txt -e .`.
-L'option est nécessaire parce que `requirements.txt` ajoute l'index officiel PyTorch CPU.)*
+*(With `uv`: `uv venv --python 3.12 .venv && uv pip install --index-strategy unsafe-best-match -r requirements.txt -e .`.
+The option is needed because `requirements.txt` adds the official PyTorch CPU index.)*
 
-Noms des membres (rapport + slides) : `python scripts/set_team_names.py "Nom 1" "Nom 2" "Nom 3" "Nom 4"` (équipe de 4, répartition dans `docs/team.md`).
+Member names (report + slides): `python scripts/set_team_names.py "Name 1" "Name 2" "Name 3" "Name 4"` (team of 4, split described in `docs/team.md`).
 
-Les modèles entraînés sont fournis dans `models/`. Pour tout régénérer depuis zéro (≈ 1 min sur CPU) :
+The trained models are provided in `models/`. To regenerate everything from scratch (≈ 1 min on CPU):
 
 ```bash
-python scripts/generate_data.py                 # données simulées (graine 42)
-python -m emergency_agent.learning.ml.train     # ML : sélection, comparaison, calibration -> results/ml/
-python -m emergency_agent.learning.dl.train     # DL : GRU + références -> results/dl/
-python experiments/dl_seed_variance.py          # GRU vs LSTM sur 5 graines
-python experiments/search_comparison.py         # UCS vs A* vs glouton -> results/search/
-python experiments/threshold_sensitivity.py     # sensibilité du seuil L01/L02 -> results/sensitivity/
+python scripts/generate_data.py                 # simulated data (seed 42)
+python -m emergency_agent.learning.ml.train     # ML: selection, comparison, calibration -> results/ml/
+python -m emergency_agent.learning.dl.train     # DL: GRU + baselines -> results/dl/
+python experiments/dl_seed_variance.py          # GRU vs LSTM over 5 seeds
+python experiments/search_comparison.py         # UCS vs A* vs greedy -> results/search/
+python experiments/threshold_sensitivity.py     # sensitivity of the L01/L02 threshold -> results/sensitivity/
 ```
 
-## Démonstration
+## Demonstration
 
 ```bash
-streamlit run emergency_agent/interface/streamlit_app.py                         # interface web
+streamlit run emergency_agent/interface/streamlit_app.py                         # web interface
 python -m emergency_agent.interface.cli run scenarios/s2_new_critical_icu_down.json --short
 python -m emergency_agent.interface.cli prove scenarios/s1_reference.json "RequiresICU(x)"
-python scripts/run_scenarios.py      # rejoue les 3 scénarios -> results/scenarios/*.log (plan B)
+python scripts/run_scenarios.py      # replays the 3 scenarios -> results/scenarios/*.log (plan B)
 ```
 
-L'interface web permet de charger un scénario, d'exécuter le plan action par action, de déclencher
-les événements du scénario, d'ajouter un patient, de mettre une ressource hors service et de saisir
-de nouvelles constantes. Chaque saisie est validée, convertie en faits de la KB, puis l'agent
-réévalue et replanifie si nécessaire. Les journaux enregistrés des trois scénarios se trouvent dans
-`results/scenarios/` et servent de plan B si la démonstration en direct échoue.
+The web interface lets you load a scenario, execute the plan action by action, trigger the
+scenario's events, add a patient, take a resource out of service and enter new vital signs. Every
+input is validated and converted into KB facts, then the agent re-evaluates and replans if needed.
+The saved logs of the three scenarios are in `results/scenarios/` and serve as plan B if the live
+demonstration fails.
 
-## Structure du dépôt
+## Repository layout
 
-| Dossier | Contenu | Responsable |
+| Folder | Content | Owner |
 |---|---|---|
-| `emergency_agent/contracts/` | Contrats de données partagés (pydantic), source unique de vérité | E1 (validé par tous) |
-| `emergency_agent/environment/` | Bloc 1 : état du monde, événements, conversion état → faits, objectifs | E1 |
-| `emergency_agent/logic/` | Bloc 2 : unification, base de connaissances, chaînage avant, résolution tracée | E2 |
-| `emergency_agent/learning/data/` | Générateur de données synthétiques commun (tabulaire + séries temporelles) | E3 |
-| `emergency_agent/learning/ml/` | Bloc 3 ML : prédiction du risque sur données tabulaires → `ML_Risk` | E3 |
-| `emergency_agent/learning/dl/` | Bloc 3 DL : GRU/LSTM sur les séries de constantes → `DL_Risk` | E3 |
-| `emergency_agent/search/` | Bloc 4 : allocation de ressources par UCS et A* | E4 |
-| `emergency_agent/planning/` | Bloc 5 : planification STRIPS et validation de plan | E2 |
-| `emergency_agent/agent/` | Bloc 6 : orchestrateur, détection de changement, replanification | E1 |
-| `emergency_agent/interface/` | Interface Streamlit / CLI / JSON | E1 |
-| `scenarios/` | Scénarios JSON de démonstration (générés par `scripts/build_scenarios.py`) | E2 |
-| `scripts/` | Scripts utilitaires (scénarios, schémas JSON, données, entraînement) | tous |
-| `experiments/` | Expériences reproductibles (ML, DL, recherche, sensibilité) | E3, E4 |
-| `models/` | Modèles entraînés sauvegardés | E3 |
-| `tests/` | Tests unitaires et d'intégration (pytest) | E2 + chaque auteur |
-| `docs/` | Rapport LaTeX, schémas JSON, architecture, présentation | E4 (rapport, slides) |
-| `docs/report/` | Rapport LaTeX (Overleaf, pdfLaTeX) et `main.pdf` | E4 |
-| `docs/presentation/` | Slides `soutenance.pptx` (`build_slides.js`) et présentation web `soutenance.html` (reveal.js + three.js, hors ligne ; source `web/template.html`, build `web/build_html.py`) | E4 |
-| `docs/soutenance/` | Script de démo minuté et plan B, scripts oraux par membre (`scripts_membres.pdf`), questions-réponses, conformité et revue critique | tous |
+| `emergency_agent/contracts/` | Shared data contracts (pydantic), single source of truth | E1 (approved by all) |
+| `emergency_agent/environment/` | Block 1: world state, events, state → facts conversion, objectives | E1 |
+| `emergency_agent/logic/` | Block 2: unification, knowledge base, forward chaining, traced resolution | E2 |
+| `emergency_agent/learning/data/` | Shared synthetic data generator (tabular + time series) | E3 |
+| `emergency_agent/learning/ml/` | Block 3 ML: risk prediction on tabular data → `ML_Risk` | E3 |
+| `emergency_agent/learning/dl/` | Block 3 DL: GRU/LSTM on vital-sign series → `DL_Risk` | E3 |
+| `emergency_agent/search/` | Block 4: resource allocation with UCS and A* | E4 |
+| `emergency_agent/planning/` | Block 5: STRIPS planning and plan validation | E2 |
+| `emergency_agent/agent/` | Block 6: orchestrator, change detection, replanning | E1 |
+| `emergency_agent/interface/` | Streamlit / CLI / JSON interface | E1 |
+| `scenarios/` | JSON demonstration scenarios (generated by `scripts/build_scenarios.py`) | E2 |
+| `scripts/` | Utility scripts (scenarios, JSON schemas, data, training) | all |
+| `experiments/` | Reproducible experiments (ML, DL, search, sensitivity) | E3, E4 |
+| `models/` | Saved trained models | E3 |
+| `tests/` | Unit and integration tests (pytest) | E2 + each author |
+| `docs/` | LaTeX report, JSON schemas, architecture, presentation | E4 (report, slides) |
+| `docs/report/` | LaTeX report (Overleaf, pdfLaTeX) and `main.pdf` | E4 |
+| `docs/presentation/` | Slides `defense.pptx` (`build_slides.js`) and web presentation `defense.html` (reveal.js + three.js, offline; source `web/template.html`, build `web/build_html.py`) | E4 |
+| `docs/defense/` | Timed demo script and plan B, per-member speaking scripts (`member_scripts.pdf`), Q&A, compliance and critical review | all |
 
-## Scénarios
+## Scenarios
 
-| Fichier | Description |
+| File | Description |
 |---|---|
-| `scenarios/s1_reference.json` | Exemple de bout en bout de l'énoncé : P1, P2, P3 ; 2 médecins, 2 lits d'urgence, 1 lit USI |
-| `scenarios/s2_new_critical_icu_down.json` | Arrivée d'un second patient critique (P4), puis indisponibilité du lit USI |
-| `scenarios/s3_p1_deterioration.json` | P1 d'abord stable, puis les 5 lignes du tableau de l'énoncé arrivent une à une (dégradation) |
+| `scenarios/s1_reference.json` | End-to-end example from the assignment: P1, P2, P3; 2 physicians, 2 emergency beds, 1 ICU bed |
+| `scenarios/s2_new_critical_icu_down.json` | A second critical patient (P4) arrives, then the ICU bed becomes unavailable |
+| `scenarios/s3_p1_deterioration.json` | P1 is stable at first, then the 5 rows of the assignment's table arrive one by one (deterioration) |
 
-## Reproductibilité
+## Reproducibility
 
-- Graine globale : `emergency_agent.config.SEED = 42` (`set_global_seed()`).
-- Versions figées dans `requirements.txt` : ce sont celles qui ont produit les résultats rapportés.
-- Schémas JSON des contrats : `python scripts/export_schemas.py` → `docs/schemas/`.
+- Global seed: `emergency_agent.config.SEED = 42` (`set_global_seed()`).
+- Versions pinned in `requirements.txt`: these are the ones that produced the reported results.
+- JSON schemas of the contracts: `python scripts/export_schemas.py` → `docs/schemas/`.

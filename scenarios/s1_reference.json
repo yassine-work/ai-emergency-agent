@@ -1,6 +1,6 @@
 {
   "name": "s1_reference",
-  "description": "Scénario de référence de l'énoncé : P1 (72 ans, douleur thoracique, dyspnée, TA basse, SpO2 88 %), P2 (45 ans, fièvre modérée, stable), P3 (30 ans, douleur abdominale, stable) ; 2 médecins, 2 lits d'urgence, 1 lit USI.",
+  "description": "Reference scenario from the assignment: P1 (72 y/o, chest pain, shortness of breath, low BP, SpO2 88 %), P2 (45 y/o, moderate fever, stable), P3 (30 y/o, abdominal pain, stable); 2 physicians, 2 emergency beds, 1 ICU bed.",
   "initial_state": {
     "time": 0,
     "patients": [

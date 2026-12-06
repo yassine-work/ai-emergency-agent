@@ -1,0 +1,125 @@
+% Author: E3
+\chapter{Block 3 -- Deep learning (time series)}
+\label{chap:bloc3_dl}
+
+\section{Motivation and model choice}
+
+The previous chapter showed that a snapshot hits a ceiling (oracle macro F1 0.636) because the
+\emph{trend} is invisible. A patient's vital signs form a short sequence (3 to 8 measurements) of
+variable length. The natural choice is a \textbf{recurrent network}. We ruled out:
+\begin{itemize}
+  \item the 1D CNN, suited to local patterns but not to the accumulation of a slow drift;
+  \item the Transformer, oversized for 8 time steps and 4800 sequences, with a high risk of
+  overfitting;
+  \item the MLP on the flattened sequence, which does not handle variable lengths.
+\end{itemize}
+The main model is a \textbf{GRU} \cite{cho}; an \textbf{LSTM} \cite{hochreiter} serves as an
+ablation. Both variants are implemented by the same class, \texttt{RecurrentRiskClassifier}.
+
+\section{Architecture and training}
+
+\begin{itemize}
+  \item \textbf{Input}: sequence of the 5 vital signs, normalised (mean and standard deviation learned
+  on the training set), and the age, concatenated to the final hidden state.
+  \item \textbf{Variable length}: sequences are \emph{packed} (\texttt{pack\_padded\_sequence}), so
+  padding does not influence the hidden state. During training, each sequence is truncated to a
+  random length between 3 and 8 (augmentation). The model thus learns to predict from a partial
+  history, as in the agent when a patient has just arrived.
+  \item \textbf{Layers}: single-layer GRU (32 units) $\rightarrow$ dropout 0.2 $\rightarrow$ linear
+  layer to 4 classes. That is 5028 parameters, versus 6308 for the LSTM.
+  \item \textbf{Optimisation}: Adam (learning rate 0.003), batches of 128, cross-entropy weighted by
+  the inverse class frequency.
+  \item \textbf{Regularisation}: dropout, and early stopping on validation macro F1 (15\,\% of the
+  training set, patience 12, at most 80 epochs). The weights of the best epoch are restored.
+  \item \textbf{Calibration}: \emph{temperature scaling} \cite{guo2017} fitted on the validation set
+  ($T = 0.9$ for the GRU).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{dl_learning_curve.png}
+\caption{GRU learning curves (training loss and validation macro F1). Best epoch: 18; stopped at
+epoch 30.}
+\end{figure}
+
+\section{Results}
+
+All models are evaluated on \emph{the same} test set as the ML model (1200 patients).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Model & Input & Macro F1 & Acc. & Crit. recall & Deter. F1 \\
+\midrule
+Logistic reg. & snapshot & 0.473 & 0.587 & 0.641 & -- \\
+Random forest (ML) & snapshot & 0.560 & 0.691 & 0.308 & 0.344 \\
+Logistic reg. & trend features & 0.633 & 0.673 & 0.821 & 0.590 \\
+\textbf{GRU} (calibrated) & sequence & 0.763 & 0.793 & \textbf{0.872} & \textbf{0.706} \\
+LSTM (calibrated) & sequence & \textbf{0.768} & \textbf{0.796} & 0.846 & 0.688 \\
+\bottomrule
+\end{tabular}
+\caption{DL versus baselines on the shared test set (seed 42). ``Deter.\ F1'': F1 on deteriorating
+patients.}
+\label{tab:dl}
+\end{table}
+
+\paragraph{Reading.} The ``trend features'' baseline (last value, least-squares slope and total
+change of each vital sign, then logistic regression) measures what a \emph{hand-computed} trend
+brings: 0.473 $\rightarrow$ 0.633. The GRU goes further (0.763) because it learns by itself which
+temporal combinations matter. On deteriorating patients, the gain over the ML model is largest
+(0.344 $\rightarrow$ 0.706). This is exactly the situation where an early warning is useful.
+
+\paragraph{Partial history.} With only 4 measurements, the GRU reaches a macro F1 of 0.734 and a
+Critical recall of 0.859, versus 0.724 and 0.756 for the LSTM. Truncation augmentation makes the
+model usable from the first measurements. Below 2 measurements, \texttt{DLRiskPredictor}
+\emph{abstains} and only the ML evidence is used.
+
+\paragraph{Calibration.} Temperature scaling does not change the $\arg\max$ (F1 unchanged, 0.763).
+It reduces the ECE from 0.032 to 0.019 and the log-loss from 0.514 to 0.511.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.46\linewidth]{dl_confusion.png}\hfill
+\includegraphics[width=0.46\linewidth]{dl_reliability.png}
+\caption{Calibrated GRU: confusion matrix (test) and reliability diagram. No Critical patient is
+predicted Low or Medium.}
+\end{figure}
+
+\section{GRU versus LSTM: variance over 5 seeds}
+
+A single seed is not enough to separate two close models. We therefore retrained both architectures
+with 5 seeds (42, 1, 2, 3, 4), on the same data (\texttt{experiments/dl\_seed\_variance.py}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & Macro F1 (mean $\pm$ std) & Critical recall (mean $\pm$ std) \\
+\midrule
+GRU & $0.765 \pm 0.003$ & $0.879 \pm 0.030$ \\
+LSTM & $0.755 \pm 0.012$ & $0.862 \pm 0.031$ \\
+\bottomrule
+\end{tabular}
+\caption{Variance across seeds (sample standard deviation, $n=5$).}
+\end{table}
+
+With seed 42 alone, the LSTM looked better (0.768 versus 0.763). Over 5 seeds, the GRU is slightly
+better on average and above all \emph{four times more stable} (standard deviation 0.003 versus
+0.012), with 20\,\% fewer parameters. The mean gap remains small compared with the LSTM's variance:
+we keep the GRU for its stability and simplicity, not for a clear superiority.
+
+\section{Integration and complementarity with ML}
+
+\texttt{DLRiskPredictor} produces \pred{DL\_Risk(P,class,p)}. Both models feed the \emph{same} KB,
+through separate rules and confidence thresholds (L01--L06): neither decides alone, and each one
+compensates for the other's weaknesses. The ML model works from the first measurement; the DL model
+detects trends. Scenario~3 (section~\ref{sec:sc3}) shows this: the DL model triggers the ICU
+requirement one measurement before the ML model.
+
+\section{Limitations}
+The DL advantage is partly \emph{built in} by the generator: the label depends on the trend. This
+choice is deliberate (it is the principle of continuous monitoring), but the numbers measure the
+ability to recover a known structure, not clinical performance. The time step is regular and the
+sequences are short. On real data, irregular measurements would require an explicit encoding of
+time.

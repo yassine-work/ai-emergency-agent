@@ -204,8 +204,8 @@ def run(out_dir: Path = OUT_DIR) -> dict[str, Any]:
                                     indent=2) + "\n")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "ml_report.json").write_text(json.dumps(report, indent=2) + "\n")
-    plot_confusion(cal_test["confusion_matrix"], f"ML ({best_name}, calibré) – test", out_dir / "ml_confusion.png")
-    plot_reliability({"non calibré": (y_te, best.predict_proba(X_te[selected])), "calibré (isotonique)": (y_te, proba_cal)},
+    plot_confusion(cal_test["confusion_matrix"], f"ML ({best_name}, calibrated) – test", out_dir / "ml_confusion.png")
+    plot_reliability({"uncalibrated": (y_te, best.predict_proba(X_te[selected])), "calibrated (isotonic)": (y_te, proba_cal)},
                      out_dir / "ml_reliability.png")
     return report
 

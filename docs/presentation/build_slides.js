@@ -1,10 +1,10 @@
-// Builds docs/presentation/soutenance.pptx (French slides for the defense).
+// Builds docs/presentation/defense.pptx (English slides for the defense).
 // Usage:  npm install pptxgenjs@3  &&  node docs/presentation/build_slides.js
 // All numbers come from results/ (seed 42); keep them in sync with the report.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 
-const OUT = path.join(__dirname, "soutenance.pptx");
+const OUT = path.join(__dirname, "defense.pptx");
 // Member names: edit docs/team_names.json (or run scripts/set_team_names.py), then rebuild.
 const NAMES = require(path.join(__dirname, "..", "team_names.json"));
 const MEMBERS = ["E1", "E2", "E3", "E4"].map((k) => (NAMES[k] && NAMES[k] !== k ? `${k} ${NAMES[k]}` : k)).join(" · ");
@@ -14,12 +14,12 @@ const P = {
   green: "2E7D4F",
 };
 const HEAD = "Cambria", BODY = "Calibri";
-const DISCLAIMER = "Simulation pédagogique d'aide à la décision : aucun diagnostic ni traitement médical réel. Données simulées.";
+const DISCLAIMER = "Educational decision-support simulation: no real medical diagnosis or treatment. Simulated data.";
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 in
-pres.title = "Agent intelligent intégré pour la gestion des urgences";
-pres.subject = "GL4 IA - soutenance";
+pres.title = "Integrated Intelligent Agent for Emergency Management";
+pres.subject = "GL4 AI - defense";
 pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
 
 // ------------------------------------------------------------------ layouts
@@ -116,60 +116,60 @@ const axis = { catAxisLabelColor: P.grey, valAxisLabelColor: P.grey, catAxisLabe
 // 1 - title
 pres.addSection({ title: "Introduction" });
 let s = pres.addSlide({ masterName: "TITRE", sectionTitle: "Introduction" });
-s.addText("Agent intelligent intégré pour la gestion des urgences", { placeholder: "title" });
-s.addText("GL4 – Intelligence artificielle · Soutenance · Décembre 2026\n" + MEMBERS, { placeholder: "body" });
+s.addText("Integrated Intelligent Agent for Emergency Management", { placeholder: "title" });
+s.addText("GL4 – Artificial Intelligence · Defense · December 2026\n" + MEMBERS, { placeholder: "body" });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y: 5.6, w: 11.7, h: 0.9, rectRadius: 0.1, fill: { color: "22325A" },
   line: { color: P.red, width: 1.5 }, objectName: "disclaimer-box" });
 s.addText("⚠  " + DISCLAIMER, { x: 1.0, y: 5.6, w: 11.3, h: 0.9, fontSize: 16, color: P.white, valign: "middle",
   margin: 0, isTextBox: true, objectName: "disclaimer" });
-s.addNotes("E1 présente l'équipe et le plan. Insister sur l'avertissement : prototype pédagogique, données simulées.");
+s.addNotes("E1 introduces the team and the outline. Stress the disclaimer: educational prototype, simulated data.");
 
 // 2 - problem
-s = content("Une seule question : faire coopérer les techniques d'IA", "Introduction");
-s.addText("« Comment différentes techniques d'IA peuvent-elles coopérer au sein d'un seul agent pour décider dans un environnement d'urgence complexe et dynamique ? »",
+s = content("A single question: making AI techniques cooperate", "Introduction");
+s.addText("“How can different AI techniques cooperate within a single agent to make decisions in a complex and dynamic emergency environment?”",
   { x: 0.6, y: 1.35, w: 12.1, h: 0.9, fontFace: HEAD, fontSize: 20, italic: true, color: P.navy, margin: 0,
     isTextBox: true, objectName: "question" });
-card(s, 0.6, 2.55, 3.85, 3.0, "Contraintes", ["Ressources rares : 1 lit USI, 2 médecins", "Patients qui se dégradent",
-  "Pannes et arrivées imprévues", "Décisions justifiables"], P.red, { size: 18 });
-card(s, 4.75, 2.55, 3.85, 3.0, "Nos règles", ["Aucun LLM, Python uniquement", "Logique, recherche et planification écrites par nous",
-  "Résultats réels uniquement (graine 42)", "111 tests pytest"], P.teal, { size: 18 });
-card(s, 8.9, 2.55, 3.85, 3.0, "Livré", ["Agent de bout en bout", "Interface Streamlit + CLI + JSON",
-  "3 scénarios dont 2 dynamiques", "Rapport LaTeX de 32 pages"], P.navy, { size: 18 });
-s.addNotes("E1 – 1 min. Lire la question de l'énoncé, puis les contraintes. Annoncer : chaque technique a un rôle, aucune ne décide seule.");
+card(s, 0.6, 2.55, 3.85, 3.0, "Constraints", ["Scarce resources: 1 ICU bed, 2 physicians", "Patients who deteriorate",
+  "Unexpected failures and arrivals", "Justifiable decisions"], P.red, { size: 18 });
+card(s, 4.75, 2.55, 3.85, 3.0, "Our rules", ["No LLM, Python only", "Logic, search and planning written by us",
+  "Real results only (seed 42)", "111 pytest tests"], P.teal, { size: 18 });
+card(s, 8.9, 2.55, 3.85, 3.0, "Delivered", ["End-to-end agent", "Streamlit interface + CLI + JSON",
+  "3 scenarios, 2 of them dynamic", "33-page LaTeX report"], P.navy, { size: 18 });
+s.addNotes("E1 – 1 min. Read the question from the assignment, then the constraints. Announce: each technique has a role, none decides alone.");
 
 // 3 - architecture
-s = content("Architecture : chaque technique a un rôle", "Introduction");
-box(s, 0.6, 1.5, 2.6, 1.0, "Bloc 1 Environnement", "état, événements", "F3F4F6");
-box(s, 4.1, 1.5, 2.6, 1.0, "Faits de perception", "state_to_facts", "E8EEFB");
-box(s, 0.6, 3.0, 2.6, 1.0, "Bloc 3 ML", "instantané → ML_Risk", "E6F4EA");
-box(s, 0.6, 4.4, 2.6, 1.0, "Bloc 3 DL (GRU)", "séquence → DL_Risk", "E6F4EA");
-box(s, 4.1, 3.0, 2.6, 2.4, "Bloc 2 KB", "34 règles de Horn\nchaînage avant\nrésolution tracée\n→ besoins", "FDF0E1");
-box(s, 7.6, 3.0, 2.6, 1.0, "Bloc 4 Recherche", "UCS / A* → allocation", "FBE7E8");
-box(s, 7.6, 1.5, 2.6, 1.0, "Bloc 5 Planification", "STRIPS + A* + validateur", "F1E8F5");
-box(s, 7.6, 4.4, 2.6, 1.0, "Bloc 6 Orchestrateur", "surveille, replanifie", "FFF6D6");
+s = content("Architecture: each technique has a role", "Introduction");
+box(s, 0.6, 1.5, 2.6, 1.0, "Block 1 Environment", "state, events", "F3F4F6");
+box(s, 4.1, 1.5, 2.6, 1.0, "Perception facts", "state_to_facts", "E8EEFB");
+box(s, 0.6, 3.0, 2.6, 1.0, "Block 3 ML", "snapshot → ML_Risk", "E6F4EA");
+box(s, 0.6, 4.4, 2.6, 1.0, "Block 3 DL (GRU)", "sequence → DL_Risk", "E6F4EA");
+box(s, 4.1, 3.0, 2.6, 2.4, "Block 2 KB", "34 Horn rules\nforward chaining\ntraced resolution\n→ requirements", "FDF0E1");
+box(s, 7.6, 3.0, 2.6, 1.0, "Block 4 Search", "UCS / A* → allocation", "FBE7E8");
+box(s, 7.6, 1.5, 2.6, 1.0, "Block 5 Planning", "STRIPS + A* + validator", "F1E8F5");
+box(s, 7.6, 4.4, 2.6, 1.0, "Block 6 Orchestrator", "monitors, replans", "FFF6D6");
 arrow(s, 3.2, 2.0, 4.1, 2.0, { label: "conversion" });
 arrow(s, 5.4, 2.5, 5.4, 3.0);
-arrow(s, 3.2, 3.5, 4.1, 3.5, { label: "preuve" });
-arrow(s, 3.2, 4.9, 4.1, 4.9, { label: "preuve" });
-arrow(s, 6.7, 3.5, 7.6, 3.5, { label: "besoins" });
+arrow(s, 3.2, 3.5, 4.1, 3.5, { label: "evidence" });
+arrow(s, 3.2, 4.9, 4.1, 4.9, { label: "evidence" });
+arrow(s, 6.7, 3.5, 7.6, 3.5, { label: "needs" });
 arrow(s, 8.9, 3.0, 8.9, 2.5);
 arrow(s, 8.9, 4.4, 8.9, 4.0, { dash: "dash" });
-card(s, 10.55, 1.5, 2.2, 3.9, "Lecture", [
-  "Le ML et le DL estiment",
-  "La KB interprète",
-  "La recherche choisit",
-  "La planification ordonne",
-  "L'agent surveille"], P.navy, { size: 16, titleSize: 17 });
-s.addText("Les blocs ne s'appellent jamais directement : ils échangent des contrats pydantic (Prediction → Requirement → Allocation → Plan).",
+card(s, 10.55, 1.5, 2.2, 3.9, "Reading", [
+  "ML and DL estimate",
+  "The KB interprets",
+  "Search chooses",
+  "Planning orders",
+  "The agent monitors"], P.navy, { size: 16, titleSize: 17 });
+s.addText("The blocks never call each other directly: they exchange pydantic contracts (Prediction → Requirement → Allocation → Plan).",
   { x: 0.6, y: 5.85, w: 12.1, h: 0.6, fontSize: 15, color: P.slate, margin: 0, isTextBox: true, objectName: "archi-note" });
-s.addNotes("E1 – 1 min 30. Suivre le flux : l'environnement donne des faits ; le ML et le DL produisent des preuves ; la KB déduit des besoins ; la recherche alloue ; la planification ordonne ; l'orchestrateur relance si besoin.");
+s.addNotes("E1 – 1 min 30. Follow the flow: the environment gives facts; ML and DL produce evidence; the KB deduces requirements; search allocates; planning orders; the orchestrator restarts the cycle when needed.");
 
 // 4 - deliberation cycle
-pres.addSection({ title: "Bloc 1 et 6" });
-s = content("Cycle de délibération : ne replanifier que si nécessaire", "Bloc 1 et 6", "E1");
-const steps = [["1", "Percevoir", "apply_event (pur) → ChangeSet"], ["2", "Re-prédire", "seulement les patients touchés"],
-  ["3", "Raisonner", "faits régénérés, clôture recalculée"], ["4", "Décider", "besoins changés ? ressource ? plan invalide ?"],
-  ["5", "Chercher + planifier", "sur l'état courant (continuité)"], ["6", "Exécuter", "préconditions vérifiées avant chaque action"]];
+pres.addSection({ title: "Blocks 1 and 6" });
+s = content("Deliberation cycle: replan only when necessary", "Blocks 1 and 6", "E1");
+const steps = [["1", "Perceive", "apply_event (pure) → ChangeSet"], ["2", "Re-predict", "only the affected patients"],
+  ["3", "Reason", "facts regenerated, closure recomputed"], ["4", "Decide", "needs changed? resource? plan invalid?"],
+  ["5", "Search + plan", "on the current state (continuity)"], ["6", "Execute", "preconditions checked before each action"]];
 steps.forEach(([k, t, d], i) => {
   const x = 0.6 + i * 2.05;
   s.addShape(pres.shapes.OVAL, { x: x + 0.6, y: 1.6, w: 0.7, h: 0.7, fill: { color: i === 3 ? P.red : P.navy },
@@ -181,21 +181,21 @@ steps.forEach(([k, t, d], i) => {
   s.addText(d, { x, y: 2.9, w: 1.9, h: 1.0, fontSize: 13, color: P.ink, align: "center", valign: "top", margin: 0,
     isTextBox: true, objectName: id("step-desc") });
 });
-card(s, 0.6, 4.25, 6.0, 2.45, "Bloc 1 : représentation", ["HospitalState : patients, 6 types de ressources, affectations, soins réalisés",
-  "Disponibilité dérivée (en service ∧ non affectée), jamais stockée", "Faits avec le vocabulaire de l'énoncé : Age(P1,72), Type(ICU1,ICU)…"], P.navy, { size: 16 });
-card(s, 6.85, 4.25, 5.9, 2.45, "Objectifs → coût pondéré", ["Priorité lexicographique : 1 / 10 / 100 / 1000",
-  "Besoin non servi : w × (10 + attente)", "USI dégradée : lit + moniteur w×5, lit seul w×8", "Continuité des soins : réaffecter coûte 4"], P.red, { size: 16 });
-s.addNotes("E1 – 1 min 30. L'étape 4 est le cœur du Bloc 6 : trois motifs de replanification. Sinon, l'agent poursuit son plan (scénario 3 : 3 mesures sur 5 ne changent rien).");
+card(s, 0.6, 4.25, 6.0, 2.45, "Block 1: representation", ["HospitalState: patients, 6 resource types, assignments, care delivered",
+  "Derived availability (in service ∧ not assigned), never stored", "Facts using the assignment's vocabulary: Age(P1,72), Type(ICU1,ICU)…"], P.navy, { size: 16 });
+card(s, 6.85, 4.25, 5.9, 2.45, "Objectives → weighted cost", ["Lexicographic priority: 1 / 10 / 100 / 1000",
+  "Unserved need: w × (10 + waiting)", "Degraded ICU: bed + monitor w×5, bed alone w×8", "Continuity of care: reassigning costs 4"], P.red, { size: 16 });
+s.addNotes("E1 – 1 min 30. Step 4 is the heart of Block 6: three replanning triggers. Otherwise the agent continues its plan (scenario 3: 3 measurements out of 5 change nothing).");
 
 // 5 - logic
-pres.addSection({ title: "Bloc 2 - Logique" });
-s = content("Bloc 2 : une KB qui déduit, et ne stocke pas les conclusions", "Bloc 2 - Logique", "E2");
-card(s, 0.6, 1.4, 5.9, 2.55, "Écrit par nous", ["Unification de Robinson + test d'occurrence", "Chaînage avant semi-naïf avec dérivations",
-  "Résolution : set-of-support, préférence unitaire, extraction de réponse", "Prédicats intégrés : Less, GreaterEq…"], P.navy, { size: 17 });
-card(s, 0.6, 4.15, 5.9, 2.55, "34 règles, 5 familles", ["Abstraction : SpO2 < 92 → Hypoxemia", "Risque : ChestPain ∧ LowBP → HighRisk (énoncé)",
-  "Apprentissage : DL_Risk(x,Critical,p) ∧ p ≥ 0,7 → CriticalRisk", "Besoins : CriticalRisk → RequiresICU (énoncé)"], P.teal, { size: 17 });
+pres.addSection({ title: "Block 2 - Logic" });
+s = content("Block 2: a KB that deduces, and does not store conclusions", "Block 2 - Logic", "E2");
+card(s, 0.6, 1.4, 5.9, 2.55, "Written by us", ["Robinson unification + occurs check", "Semi-naive forward chaining with derivations",
+  "Resolution: set-of-support, unit preference, answer extraction", "Built-in predicates: Less, GreaterEq…"], P.navy, { size: 17 });
+card(s, 0.6, 4.15, 5.9, 2.55, "34 rules, 5 families", ["Abstraction: SpO2 < 92 → Hypoxemia", "Risk: ChestPain ∧ LowBP → HighRisk (assignment)",
+  "Learning: DL_Risk(x,Critical,p) ∧ p ≥ 0.7 → CriticalRisk", "Requirements: CriticalRisk → RequiresICU (assignment)"], P.teal, { size: 17 });
 code(s, 6.8, 1.4, 5.95, 5.3, [
-  "Chaînage avant (scénario 1)",
+  "Forward chaining (scenario 1)",
   "",
   "[R01] SystolicBP(P1,90) ∧ LessEq(90,90)",
   "      ⊢ LowBloodPressure(P1)  θ={v/90,x/P1}",
@@ -212,136 +212,136 @@ code(s, 6.8, 1.4, 5.95, 5.3, [
   "unify(RequiresSpecialist(x,Cardiology),",
   "      RequiresSpecialist(P1,Cardiology))",
   "  = {x/P1}"], 13);
-s.addNotes("E2 – 1 min 30. Insister : les conclusions sont dérivées, un test refuse d'insérer un fait dérivé. Chaque fait dérivé garde sa règle et θ.");
+s.addNotes("E2 – 1 min 30. Stress: conclusions are derived, a test refuses to insert a derived fact. Each derived fact keeps its rule and θ.");
 
 // 6 - resolution
-s = content("Résolution : RequiresICU(P1) ? prouvé en 3 étapes", "Bloc 2 - Logique", "E2");
+s = content("Resolution: RequiresICU(P1)? proven in 3 steps", "Block 2 - Logic", "E2");
 code(s, 0.6, 1.4, 8.2, 5.3, [
-  "C15 ¬RequiresICU(P1)                         [requête niée]",
+  "C15 ¬RequiresICU(P1)                         [negated query]",
   "",
   "1. C15 + C14 [¬CriticalRisk(x) ∨ RequiresICU(x)]",
-  "   θ = {x/P1}   ⇒  C16 : ¬CriticalRisk(P1)",
+  "   θ = {x/P1}   ⇒  C16: ¬CriticalRisk(P1)",
   "",
   "2. C16 + C12 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p)",
   "              ∨ ¬GreaterEq(p,0.7)]",
-  "   θ = {x/P1}   ⇒  C18 : ¬DL_Risk(P1,Critical,p)",
+  "   θ = {x/P1}   ⇒  C18: ¬DL_Risk(P1,Critical,p)",
   "                        ∨ ¬GreaterEq(p,0.7)",
   "",
   "3. C18 + C1 [DL_Risk(P1,Critical,0.99)]",
   "   θ = {p/0.99}",
-  "   GreaterEq(0.99,0.7) = vrai : littéral supprimé",
-  "   ⇒  C21 : □",
+  "   GreaterEq(0.99,0.7) = true: literal deleted",
+  "   ⇒  C21: □",
   "",
-  "La KB implique RequiresICU(P1)",
-  "(4 clauses traitées, 6 résolvantes)"], 14);
-card(s, 9.1, 1.4, 3.65, 5.3, "Pourquoi c'est solide", ["Correcte : chaque résolvante est conséquence de ses parents",
-  "Complète pour des clauses de Horn avec la requête comme support", "Limite de 2000 étapes : « inconnu », jamais « faux »",
-  "Test : la résolution prouve ce que le chaînage avant dérive"], P.teal, { size: 16 });
-s.addNotes("E2 – 1 min 30. Lire la preuve pas à pas. Le prédicat intégré est évalué par attachement procédural. Requête avec variable : RequiresICU(x) renvoie {x/P1} grâce au littéral Answer.");
+  "The KB entails RequiresICU(P1)",
+  "(4 clauses processed, 6 resolvents)"], 14);
+card(s, 9.1, 1.4, 3.65, 5.3, "Why it is solid", ["Sound: each resolvent follows from its parents",
+  "Complete for Horn clauses with the query as support", "Limit of 2000 steps: “unknown”, never “false”",
+  "Test: resolution proves what forward chaining derives"], P.teal, { size: 16 });
+s.addNotes("E2 – 1 min 30. Read the proof step by step. The built-in predicate is evaluated by procedural attachment. Query with a variable: RequiresICU(x) returns {x/P1} thanks to the Answer literal.");
 
 // 7 - data
-pres.addSection({ title: "Bloc 3 - Apprentissage" });
-s = content("Données simulées : rendre la complémentarité ML/DL mesurable", "Bloc 3 - Apprentissage", "E3");
-stat(s, 0.6, 1.45, 2.9, "6 000", "patients simulés (graine 42)\n4 800 entraînement / 1 200 test", P.navy);
-stat(s, 3.7, 1.45, 2.9, "6,5 %", "de patients Critical\n(déséquilibre volontaire)", P.red);
-stat(s, 6.8, 1.45, 2.9, "0,636", "F1 max sans la tendance\n(oracle, variables cachées)", P.amber);
-stat(s, 9.9, 1.45, 2.9, "0,889", "F1 max avec la tendance\n(oracle)", P.teal);
-card(s, 0.6, 3.4, 6.0, 3.3, "Modèle latent", ["Condition cachée : décide quelles constantes dévient",
-  "Sévérité s_t = s0 + drift·t : amélioration / stable / dégradation", "Étiquette = sévérité projetée : s_T + 3·max(drift,0) + 0,08·âgé",
-  "Imperfections : 3 % de valeurs manquantes, 2 variables bruit, 4 % de bruit d'étiquette"], P.navy, { size: 16 });
-card(s, 6.85, 3.4, 5.9, 3.3, "Limites assumées", ["Circularité : les modèles retrouvent les règles du générateur",
-  "Avantage du DL en partie construit (l'étiquette dépend de la tendance)", "Seuils inspirés de NEWS2, non validés cliniquement",
-  "Aucune conclusion médicale possible"], P.red, { size: 16 });
-s.addNotes("E3 – 1 min 30. Pourquoi des données simulées : aucun jeu public n'a instantanés + séries + 4 classes pour les mêmes patients. L'oracle montre qu'un instantané plafonne à 0,64.");
+pres.addSection({ title: "Block 3 - Learning" });
+s = content("Simulated data: making ML/DL complementarity measurable", "Block 3 - Learning", "E3");
+stat(s, 0.6, 1.45, 2.9, "6,000", "simulated patients (seed 42)\n4,800 train / 1,200 test", P.navy);
+stat(s, 3.7, 1.45, 2.9, "6.5 %", "Critical patients\n(deliberate imbalance)", P.red);
+stat(s, 6.8, 1.45, 2.9, "0.636", "max F1 without the trend\n(oracle, hidden variables)", P.amber);
+stat(s, 9.9, 1.45, 2.9, "0.889", "max F1 with the trend\n(oracle)", P.teal);
+card(s, 0.6, 3.4, 6.0, 3.3, "Latent model", ["Hidden condition: decides which vital signs deviate",
+  "Severity s_t = s0 + drift·t: improving / stable / deteriorating", "Label = projected severity: s_T + 3·max(drift,0) + 0.08·elderly",
+  "Imperfections: 3 % missing values, 2 noise variables, 4 % label noise"], P.navy, { size: 16 });
+card(s, 6.85, 3.4, 5.9, 3.3, "Acknowledged limitations", ["Circularity: the models recover the generator's rules",
+  "DL advantage partly built in (the label depends on the trend)", "Thresholds inspired by NEWS2, not clinically validated",
+  "No medical conclusion possible"], P.red, { size: 16 });
+s.addNotes("E3 – 1 min 30. Why simulated data: no public dataset has snapshots + series + 4 classes for the same patients. The oracle shows that a snapshot tops out at 0.64.");
 
 // 8 - ML
-s = content("ML : forêt aléatoire calibrée, proche du plafond", "Bloc 3 - Apprentissage", "E3");
-s.addChart(pres.charts.BAR, [{ name: "F1 macro (test)", labels: ["Rég. log.", "Arbre", "Forêt", "k-NN", "SVM"],
+s = content("ML: calibrated random forest, close to the ceiling", "Block 3 - Learning", "E3");
+s.addChart(pres.charts.BAR, [{ name: "Macro F1 (test)", labels: ["Log. reg.", "Tree", "Forest", "k-NN", "SVM"],
   values: [0.466, 0.476, 0.544, 0.530, 0.510] }], {
   x: 0.6, y: 1.35, w: 6.6, h: 4.0, barDir: "col", chartColors: [P.slate, P.slate, P.red, P.slate, P.slate],
   showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", valAxisMinVal: 0, valAxisMaxVal: 0.7,
-  showTitle: true, title: "F1 macro sur le test (avant calibration), CV 5 plis pour le choix", showLegend: false, ...axis,
+  showTitle: true, title: "Test macro F1 (before calibration), 5-fold CV for selection", showLegend: false, ...axis,
   objectName: "ml-chart" });
-s.addText("Sélection par test de permutation (30 tirages) : arrival_hour et weight_kg écartés, comme attendu.",
+s.addText("Selection by permutation test (30 draws): arrival_hour and weight_kg discarded, as expected.",
   { x: 0.6, y: 5.55, w: 6.6, h: 0.9, fontSize: 14, color: P.slate, margin: 0, isTextBox: true, objectName: "ml-note" });
-stat(s, 7.6, 1.45, 2.4, "0,560", "F1 macro calibré\n(plafond oracle 0,636)", P.navy);
-stat(s, 10.3, 1.45, 2.4, "0,026", "ECE calibrée\n(0,080 avant)", P.teal);
-card(s, 7.6, 3.45, 5.15, 3.25, "Ce que nous montrons honnêtement", ["Calibration : rappel Critical 0,359 → 0,308",
-  "Sur les patients qui se dégradent : F1 0,344 seulement", "Erreurs presque toutes entre classes voisines",
-  "Le ML est une preuve parmi d'autres, jamais le seul garde-fou"], P.red, { size: 16 });
-s.addNotes("E3 – 1 min 30. Choix sur CV, pas sur le test. La calibration est nécessaire car la KB compare p à des seuils (L02 : p ≥ 0,7).");
+stat(s, 7.6, 1.45, 2.4, "0.560", "calibrated macro F1\n(oracle ceiling 0.636)", P.navy);
+stat(s, 10.3, 1.45, 2.4, "0.026", "calibrated ECE\n(0.080 before)", P.teal);
+card(s, 7.6, 3.45, 5.15, 3.25, "What we show honestly", ["Calibration: Critical recall 0.359 → 0.308",
+  "On deteriorating patients: F1 only 0.344", "Errors almost all between neighbouring classes",
+  "ML is one piece of evidence among others, never the only safeguard"], P.red, { size: 16 });
+s.addNotes("E3 – 1 min 30. Selection on CV, not on the test set. Calibration is needed because the KB compares p with thresholds (L02: p ≥ 0.7).");
 
 // 9 - DL
-s = content("DL : un GRU qui voit la tendance", "Bloc 3 - Apprentissage", "E3");
+s = content("DL: a GRU that sees the trend", "Block 3 - Learning", "E3");
 s.addChart(pres.charts.BAR, [
-  { name: "F1 macro", labels: ["ML (forêt)", "Tendance (RL)", "GRU", "LSTM"], values: [0.560, 0.633, 0.763, 0.768] },
-  { name: "F1 patients en dégradation", labels: ["ML (forêt)", "Tendance (RL)", "GRU", "LSTM"], values: [0.344, 0.590, 0.706, 0.688] },
+  { name: "Macro F1", labels: ["ML (forest)", "Trend (LR)", "GRU", "LSTM"], values: [0.560, 0.633, 0.763, 0.768] },
+  { name: "F1 on deteriorating patients", labels: ["ML (forest)", "Trend (LR)", "GRU", "LSTM"], values: [0.344, 0.590, 0.706, 0.688] },
 ], { x: 0.6, y: 1.35, w: 7.3, h: 4.6, barDir: "col", barGrouping: "clustered", chartColors: [P.navy, P.red],
   showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.00", dataLabelFontSize: 10, valAxisMinVal: 0,
   valAxisMaxVal: 0.9, showLegend: true, legendPos: "b", legendFontFace: "+mn-lt", legendFontSize: 12,
-  showTitle: true, title: "Même test de 1 200 patients", ...axis, objectName: "dl-chart" });
-s.addText("RL = régression logistique sur pente et variation de chaque constante. Instantané seul (RL) : F1 0,473.", { x: 0.6, y: 6.05, w: 7.3, h: 0.4,
+  showTitle: true, title: "Same test set of 1,200 patients", ...axis, objectName: "dl-chart" });
+s.addText("LR = logistic regression on the slope and change of each vital sign. Snapshot only (LR): F1 0.473.", { x: 0.6, y: 6.05, w: 7.3, h: 0.4,
   fontSize: 12, color: P.grey, margin: 0, isTextBox: true, objectName: "dl-note" });
-card(s, 8.2, 1.35, 4.55, 5.1, "Choix du modèle", ["GRU 32 unités, 5 028 paramètres, séquences empaquetées",
-  "Troncature aléatoire de 3 à 8 mesures : prédit dès 4 mesures (F1 0,734)", "Entropie croisée pondérée, arrêt anticipé sur F1 de validation",
-  "Temperature scaling : ECE 0,032 → 0,019", "Rappel Critical 0,872 contre 0,308 pour le ML", "Abstention s'il y a moins de 2 mesures"], P.navy, { size: 16 });
-s.addNotes("E3 – 1 min 30. Le gain sur les patients en dégradation (0,344 → 0,706) est exactement la situation où une alerte précoce compte. La référence « tendance » montre ce qu'apporte une tendance calculée à la main.");
+card(s, 8.2, 1.35, 4.55, 5.1, "Model choice", ["GRU with 32 units, 5,028 parameters, packed sequences",
+  "Random truncation from 3 to 8 measurements: predicts from 4 measurements (F1 0.734)", "Weighted cross-entropy, early stopping on validation F1",
+  "Temperature scaling: ECE 0.032 → 0.019", "Critical recall 0.872 versus 0.308 for ML", "Abstains with fewer than 2 measurements"], P.navy, { size: 16 });
+s.addNotes("E3 – 1 min 30. The gain on deteriorating patients (0.344 → 0.706) is exactly the situation where an early warning matters. The “trend” baseline shows what a hand-computed trend brings.");
 
 // 10 - GRU vs LSTM
-s = content("GRU contre LSTM : 5 graines plutôt qu'une", "Bloc 3 - Apprentissage", "E3");
+s = content("GRU versus LSTM: 5 seeds rather than one", "Block 3 - Learning", "E3");
 s.addChart(pres.charts.BAR, [
   { name: "GRU", labels: ["42", "1", "2", "3", "4"], values: [0.763, 0.766, 0.768, 0.765, 0.761] },
   { name: "LSTM", labels: ["42", "1", "2", "3", "4"], values: [0.768, 0.746, 0.742, 0.750, 0.769] },
 ], { x: 0.6, y: 1.35, w: 7.3, h: 5.1, barDir: "col", barGrouping: "clustered", chartColors: [P.navy, P.amber],
   valAxisMinVal: 0.70, valAxisMaxVal: 0.78, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000",
   dataLabelFontSize: 9, showLegend: true, legendPos: "b", legendFontFace: "+mn-lt", legendFontSize: 12,
-  showTitle: true, title: "F1 macro par graine (axe tronqué à 0,70)", ...axis, objectName: "seed-chart" });
-stat(s, 8.3, 1.45, 2.1, "0,765", "GRU\n± 0,003", P.navy);
-stat(s, 10.6, 1.45, 2.1, "0,755", "LSTM\n± 0,012", P.amber);
-card(s, 8.3, 3.5, 4.45, 2.95, "Conclusion prudente", ["Graine 42 seule : le LSTM semblait meilleur",
-  "Sur 5 graines : GRU un peu meilleur et 4× plus stable", "20 % de paramètres en moins", "Écart faible : choix pour la stabilité"], P.navy, { size: 16 });
-s.addNotes("E3 – 1 min. Question type : pourquoi pas un Transformer ? 8 pas de temps et 4 800 séquences : surdimensionné, risque de surapprentissage.");
+  showTitle: true, title: "Macro F1 per seed (axis truncated at 0.70)", ...axis, objectName: "seed-chart" });
+stat(s, 8.3, 1.45, 2.1, "0.765", "GRU\n± 0.003", P.navy);
+stat(s, 10.6, 1.45, 2.1, "0.755", "LSTM\n± 0.012", P.amber);
+card(s, 8.3, 3.5, 4.45, 2.95, "A cautious conclusion", ["Seed 42 alone: the LSTM looked better",
+  "Over 5 seeds: GRU slightly better and 4× more stable", "20 % fewer parameters", "Small gap: chosen for stability"], P.navy, { size: 16 });
+s.addNotes("E3 – 1 min. Typical question: why not a Transformer? 8 time steps and 4,800 sequences: oversized, risk of overfitting.");
 
 // 11 - search
-pres.addSection({ title: "Blocs 4 et 5" });
-s = content("Recherche : allocation optimale avec UCS et A*", "Blocs 4 et 5", "E4");
-card(s, 0.6, 1.35, 5.6, 2.9, "Formulation", ["État (k, U) : k patients décidés, U ressources engagées",
-  "Action : une option par patient (ressource, substitut dégradé ou non servi)", "But : k = n, conflits impossibles par construction",
-  "Brisure de symétrie entre ressources identiques"], P.navy, { size: 16 });
-card(s, 0.6, 4.45, 5.6, 2.25, "Heuristique admissible et cohérente", [
-  "h = Σ coût minimal de chaque patient restant, seul, sur les ressources libres", "Relaxation des conflits : jamais de surestimation"], P.teal, { size: 16 });
+pres.addSection({ title: "Blocks 4 and 5" });
+s = content("Search: optimal allocation with UCS and A*", "Blocks 4 and 5", "E4");
+card(s, 0.6, 1.35, 5.6, 2.9, "Formulation", ["State (k, U): k patients decided, U resources committed",
+  "Action: one option per patient (resource, degraded substitute or unserved)", "Goal: k = n, conflicts impossible by construction",
+  "Symmetry breaking between identical resources"], P.navy, { size: 16 });
+card(s, 0.6, 4.45, 5.6, 2.25, "Admissible and consistent heuristic", [
+  "h = Σ minimum cost of each remaining patient, alone, on the free resources", "Conflicts relaxed: never overestimates"], P.teal, { size: 16 });
 s.addChart(pres.charts.LINE, [
   { name: "UCS", labels: ["3", "4", "5", "6", "7", "8", "9", "10"], values: [8.4, 6.6, 12.2, 27, 25, 47, 38.3, 68.6] },
   { name: "A*", labels: ["3", "4", "5", "6", "7", "8", "9", "10"], values: [3.6, 6, 9.5, 17.8, 17.1, 29.2, 26.6, 51.1] },
 ], { x: 6.5, y: 1.35, w: 6.25, h: 3.6, chartColors: [P.slate, P.red], lineSize: 2.5, lineDataSymbolSize: 7,
   showLegend: true, legendPos: "b", legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true,
-  title: "États développés selon le nombre de patients (moyenne de 10)", ...axis, objectName: "search-chart" });
-s.addText([{ text: "A* : −31 % d'états, mais plus lent en temps réel ", options: { bold: true, breakLine: true } },
-  { text: "(calcul de h coûteux). Même coût optimal sur 80/80 instances. Ratio de poids 3 : le glouton est sous-optimal sur 10 à 40 % des instances et l'optimum sacrifie un critique, d'où les poids lexicographiques." }],
+  title: "Expanded states by number of patients (mean of 10)", ...axis, objectName: "search-chart" });
+s.addText([{ text: "A*: −31 % states, but slower in wall-clock time ", options: { bold: true, breakLine: true } },
+  { text: "(computing h is expensive). Same optimal cost on 80/80 instances. Weight ratio 3: greedy is suboptimal on 10 to 40 % of instances and the optimum sacrifices a critical patient, hence lexicographic weights." }],
   { x: 6.5, y: 5.1, w: 6.25, h: 1.6, fontSize: 14, color: P.ink, margin: 0, valign: "top", isTextBox: true, objectName: "search-note" });
-s.addNotes("E4 – 1 min 30. Preuve de cohérence : les options ne font que diminuer quand U grandit, donc chaque minimum ne fait que croître. Rappeler l'expérience des poids : elle a changé notre conception.");
+s.addNotes("E4 – 1 min 30. Consistency proof: the options can only shrink as U grows, so each minimum can only increase. Recall the weights experiment: it changed our design.");
 
 // 15b - threshold sensitivity
-s = content("Sensibilité : le seuil de confiance est un vrai compromis", "Blocs 4 et 5", "E4");
+s = content("Sensitivity: the confidence threshold is a real trade-off", "Blocks 4 and 5", "E4");
 s.addChart(pres.charts.LINE, [
-  { name: "Rappel Critical (ML + DL + règles)", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.885, 0.859, 0.808, 0.679, 0.487] },
-  { name: "Précision des décisions USI", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.734, 0.848, 0.851, 0.898, 0.927] },
-  { name: "Rappel, preuve ML seule", labels: ["0,5", "0,6", "0,7", "0,8", "0,9"], values: [0.321, 0.231, 0.180, 0.154, 0.038] },
+  { name: "Critical recall (ML + DL + rules)", labels: ["0.5", "0.6", "0.7", "0.8", "0.9"], values: [0.885, 0.859, 0.808, 0.679, 0.487] },
+  { name: "Precision of ICU decisions", labels: ["0.5", "0.6", "0.7", "0.8", "0.9"], values: [0.734, 0.848, 0.851, 0.898, 0.927] },
+  { name: "Recall, ML evidence only", labels: ["0.5", "0.6", "0.7", "0.8", "0.9"], values: [0.321, 0.231, 0.180, 0.154, 0.038] },
 ], { x: 0.6, y: 1.35, w: 7.4, h: 5.2, chartColors: [P.navy, P.teal, P.amber], lineSize: 2.5, lineDataSymbolSize: 7,
   valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b",
   legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true,
-  title: "Décision RequiresICU sur 1 200 patients du test, selon le seuil τ des règles L01/L02", ...axis,
+  title: "RequiresICU decision on 1,200 test patients, by threshold τ of rules L01/L02", ...axis,
   objectName: "sens-chart" });
-card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["τ = 0,7 (fixé a priori) : rappel 0,808, précision 0,851",
-  "Règles seules : 4 patients vers l'USI ; la fusion est indispensable",
-  "Baisser τ : plus de critiques détectés, plus de lits USI occupés",
-  "Choisir τ sur le test serait une fuite : à régler sur validation ou par un expert"], P.navy, { size: 16 });
-s.addNotes("E4 – 1 min. Expérience experiments/threshold_sensitivity.py. Scénario 3 : avec τ = 0,5, l'USI est demandée dès t = 1. Aucune fausse alerte sur un patient Low ou Medium pour τ ≥ 0,6.");
+card(s, 8.3, 1.35, 4.45, 5.2, "Reading", ["τ = 0.7 (fixed a priori): recall 0.808, precision 0.851",
+  "Rules alone: 4 patients sent to ICU; fusion is essential",
+  "Lower τ: more critical patients detected, more ICU beds occupied",
+  "Choosing τ on the test set would be leakage: tune on validation or by an expert"], P.navy, { size: 16 });
+s.addNotes("E4 – 1 min. Experiment experiments/threshold_sensitivity.py. Scenario 3: with τ = 0.5, ICU is requested from t = 1. No false alarm on a Low or Medium patient for τ ≥ 0.6.");
 
 // 12 - planning
-s = content("Planification STRIPS : du quoi au comment", "Blocs 4 et 5", "E2");
+s = content("STRIPS planning: from what to how", "Blocks 4 and 5", "E2");
 code(s, 0.6, 1.35, 5.4, 5.35, [
-  "Plan valide, 13 actions (scénario 1)",
+  "Valid plan, 13 actions (scenario 1)",
   "",
   " 1 ReserveICUBed(P1,ICU1)",
   " 2 AssignDoctor(P1,D1)",
@@ -356,22 +356,22 @@ code(s, 0.6, 1.35, 5.4, 5.35, [
   "11 StandardEvaluation(P2,D2)",
   "12 ReserveExamRoom(P3,EX1)",
   "13 ExamineInRoom(P3,EX1)"], 14);
-card(s, 6.3, 1.35, 6.45, 1.75, "ReserveICUBed(p,b) : l'exemple de l'énoncé", [
-  { text: "Pré : Allocated(p,b), Available(b), ICUBed(b), CriticalRisk(p)", options: { breakLine: true } },
-  { text: "Effets : + ICUReserved(p,b), Holds(p,b) ; − Available(b)" }], P.navy, { size: 16 });
-card(s, 6.3, 3.3, 6.45, 1.6, "A* sur les états STRIPS", ["h = ⌈buts restants / M⌉ : admissible, plan de longueur minimale",
-  "À égalité : libérations, puis patients prioritaires"], P.teal, { size: 16 });
-card(s, 6.3, 5.1, 6.45, 1.6, "Recherche ≠ planification", ["Recherche : quelle configuration (coût)",
-  "Planification : quel ordre d'actions (préconditions)"], P.red, { size: 16 });
-s.addNotes("E2 – 1 min 30. Le validateur est indépendant du planificateur : c'est lui qui détecte qu'un plan restant est devenu obsolète (scénario 2).");
+card(s, 6.3, 1.35, 6.45, 1.75, "ReserveICUBed(p,b): the assignment's example", [
+  { text: "Pre: Allocated(p,b), Available(b), ICUBed(b), CriticalRisk(p)", options: { breakLine: true } },
+  { text: "Effects: + ICUReserved(p,b), Holds(p,b); − Available(b)" }], P.navy, { size: 16 });
+card(s, 6.3, 3.3, 6.45, 1.6, "A* over STRIPS states", ["h = ⌈remaining goals / M⌉: admissible, minimal-length plan",
+  "On ties: releases first, then high-priority patients"], P.teal, { size: 16 });
+card(s, 6.3, 5.1, 6.45, 1.6, "Search ≠ planning", ["Search: which configuration (cost)",
+  "Planning: which order of actions (preconditions)"], P.red, { size: 16 });
+s.addNotes("E2 – 1 min 30. The validator is independent of the planner: it is what detects that a remaining plan has become obsolete (scenario 2).");
 
 // 13 - demo
-pres.addSection({ title: "Démonstration" });
-s = content("Démonstration en direct : 3 scénarios", "Démonstration", "E1");
+pres.addSection({ title: "Demonstration" });
+s = content("Live demonstration: 3 scenarios", "Demonstration", "E1");
 const demos = [
-  ["Scénario 1 : référence de l'énoncé", "P1, P2, P3 · 2 médecins · 2 lits · 1 USI", "Prédictions → faits → preuve → allocation P1 ← ICU1, D1, N1 → plan de 13 actions", "2 min", P.navy],
-  ["Scénario 2 : P4 critique, puis panne de l'USI", "Événements à t=2 et t=4", "Replanification motivée × 2, modes dégradés signalés, P2 non servi (signalé)", "3 min", P.red],
-  ["Scénario 3 : dégradation de P1", "5 mesures de l'énoncé, une par une", "Le DL déclenche l'USI une mesure avant le ML ; 3 mises à jour sans replanification", "2 min", P.teal],
+  ["Scenario 1: reference case from the assignment", "P1, P2, P3 · 2 physicians · 2 beds · 1 ICU", "Predictions → facts → proof → allocation P1 ← ICU1, D1, N1 → 13-action plan", "2 min", P.navy],
+  ["Scenario 2: critical P4, then ICU failure", "Events at t=2 and t=4", "Justified replanning × 2, degraded modes reported, P2 unserved (reported)", "3 min", P.red],
+  ["Scenario 3: deterioration of P1", "5 measurements from the assignment, one by one", "DL triggers ICU one measurement before ML; 3 updates without replanning", "2 min", P.teal],
 ];
 demos.forEach(([t, sub, d, dur, col], i) => {
   const y = 1.4 + i * 1.65;
@@ -388,16 +388,16 @@ demos.forEach(([t, sub, d, dur, col], i) => {
   s.addText(dur, { x: 11.5, y: y + 0.12, w: 1.1, h: 1.2, fontFace: HEAD, fontSize: 22, bold: true, color: col,
     align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: id("demo-dur") });
 });
-s.addText("streamlit run emergency_agent/interface/streamlit_app.py   ·   plan B : results/scenarios/*.log",
+s.addText("streamlit run emergency_agent/interface/streamlit_app.py   ·   plan B: results/scenarios/*.log",
   { x: 0.6, y: 6.4, w: 12.15, h: 0.4, fontFace: "Courier New", fontSize: 13, color: P.slate, margin: 0, isTextBox: true, objectName: "demo-cmd" });
-s.addNotes("E1 pilote la démo et commente l'interface ; E3 commente les prédictions. Si l'interface échoue : ouvrir les journaux enregistrés (plan B), ou la CLI : python -m emergency_agent.interface.cli run scenarios/s2_new_critical_icu_down.json --short");
+s.addNotes("E1 drives the demo and comments on the interface; E3 comments on the predictions. If the interface fails: open the saved logs (plan B), or the CLI: python -m emergency_agent.interface.cli run scenarios/s2_new_critical_icu_down.json --short");
 
 // 14 - scenario 2
-s = content("Scénario 2 : l'agent abandonne un plan obsolète", "Démonstration", "E1");
+s = content("Scenario 2: the agent drops an obsolete plan", "Demonstration", "E1");
 const cyc = [
-  ["t = 0", "Décision initiale", "P1 ← ICU1, D1, N1\nP2 ← ER1, D2 · P3 ← EX1\n13 actions", P.navy],
-  ["t = 2", "P4 arrive : besoins changés", "DL_Risk(P4,Critical,1.0) ⇒ RequiresICU(P4)\nP1 garde ICU1 (continuité)\nP4 ← ER1 + MON1 (dégradé)", P.amber],
-  ["t = 4", "ICU1 en panne + plan invalide", "StartICUMonitoring(P1) : InICU(P1) faux\nP1 ← ER1 + MON1, P4 ← ER2\nP2 non servi : signalé", P.red],
+  ["t = 0", "Initial decision", "P1 ← ICU1, D1, N1\nP2 ← ER1, D2 · P3 ← EX1\n13 actions", P.navy],
+  ["t = 2", "P4 arrives: needs changed", "DL_Risk(P4,Critical,1.0) ⇒ RequiresICU(P4)\nP1 keeps ICU1 (continuity)\nP4 ← ER1 + MON1 (degraded)", P.amber],
+  ["t = 4", "ICU1 fails + plan invalid", "StartICUMonitoring(P1): InICU(P1) false\nP1 ← ER1 + MON1, P4 ← ER2\nP2 unserved: reported", P.red],
 ];
 cyc.forEach(([t, h, d, col], i) => {
   const x = 0.6 + i * 4.1;
@@ -405,44 +405,44 @@ cyc.forEach(([t, h, d, col], i) => {
   card(s, x, 2.0, 3.85, 2.6, h, d, col, { size: 17, titleSize: 18 });
   if (i < 2) arrow(s, x + 3.88, 3.3, x + 4.08, 3.3, { color: P.grey });
 });
-s.addText("Chaque replanification a un motif écrit dans le journal. Les manques ne sont jamais cachés : modes dégradés et besoins non servis apparaissent comme violations.",
+s.addText("Every replanning has a trigger written in the log. Shortfalls are never hidden: degraded modes and unserved needs appear as violations.",
   { x: 0.6, y: 4.95, w: 12.15, h: 0.9, fontSize: 18, color: P.ink, margin: 0, isTextBox: true, objectName: "sc2-note" });
-s.addNotes("E1 – 1 min 30. Limite assumée : avec 2 médecins et 2 critiques, P2 ne peut pas avoir de médecin dans notre modèle (une ressource sert un seul patient).");
+s.addNotes("E1 – 1 min 30. Acknowledged limitation: with 2 physicians and 2 critical patients, P2 cannot get a physician in our model (a resource serves a single patient).");
 
 // 15 - scenario 3
-s = content("Scénario 3 : le DL voit la dégradation une mesure plus tôt", "Démonstration", "E3");
+s = content("Scenario 3: DL sees the deterioration one measurement earlier", "Demonstration", "E3");
 s.addChart(pres.charts.LINE, [
   { name: "DL : P(Critical)", labels: ["t0", "t1", "t2", "t3", "t4", "t5"], values: [0.04, 0.50, 0.96, 0.99, 1.00, 1.00] },
   { name: "ML : P(Critical)", labels: ["t0", "t1", "t2", "t3", "t4", "t5"], values: [0.28, 0.31, 0.63, 0.78, 0.89, 0.88] },
-  { name: "Seuil des règles L01/L02 (0,7)", labels: ["t0", "t1", "t2", "t3", "t4", "t5"], values: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7] },
+  { name: "Threshold of rules L01/L02 (0.7)", labels: ["t0", "t1", "t2", "t3", "t4", "t5"], values: [0.7, 0.7, 0.7, 0.7, 0.7, 0.7] },
 ], { x: 0.6, y: 1.35, w: 7.4, h: 5.2, chartColors: [P.navy, P.amber, P.red], lineSize: 2.5, lineDataSymbolSize: 7,
   valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0.0", showLegend: true, legendPos: "b",
-  legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true, title: "Probabilité Critical de P1 à chaque mesure (journal réel)",
+  legendFontFace: "+mn-lt", legendFontSize: 12, showTitle: true, title: "P1's Critical probability at each measurement (real log)",
   ...axis, objectName: "sc3-chart" });
-card(s, 8.3, 1.35, 4.45, 5.2, "Lecture", ["t1 : ML High 0,52 + douleur thoracique ⇒ urgence, cardiologue (règle L07)",
-  "t2 : DL 0,96 ≥ 0,7 ⇒ CriticalRisk ⇒ USI : VacateBed(ER1), puis ReserveICUBed",
-  "t3 : le ML atteindrait le seuil (0,78) seulement maintenant", "t3 à t5 : nouveaux faits, besoins inchangés : plan poursuivi"], P.navy, { size: 16 });
-s.addNotes("E3 – 1 min 30. Le ML reste utile : c'est lui qui déclenche l'évaluation urgente à t1, quand le DL est sous le seuil. Aucun des deux ne suffit seul.");
+card(s, 8.3, 1.35, 4.45, 5.2, "Reading", ["t1: ML High 0.52 + chest pain ⇒ urgent, cardiologist (rule L07)",
+  "t2: DL 0.96 ≥ 0.7 ⇒ CriticalRisk ⇒ ICU: VacateBed(ER1), then ReserveICUBed",
+  "t3: only now would ML reach the threshold (0.78)", "t3 to t5: new facts, needs unchanged: plan continues"], P.navy, { size: 16 });
+s.addNotes("E3 – 1 min 30. ML remains useful: it triggers the urgent evaluation at t1, when DL is below the threshold. Neither is enough on its own.");
 
 // 16 - limits
 pres.addSection({ title: "Conclusion" });
-s = content("Limites et perspectives", "Conclusion");
-card(s, 0.6, 1.35, 6.0, 5.35, "Limites", ["Données simulées : performances non cliniques",
-  "Temps discret, une ressource pour un seul patient", "Allocation myope dans le temps (compensée par la replanification)",
-  "Logique de Horn : incertitude gérée par des seuils", "A* exponentiel : testé jusqu'à 10 patients"], P.red, { size: 20 });
-card(s, 6.85, 1.35, 5.9, 5.35, "Perspectives", ["Données réelles anonymisées (MIMIC-IV)", "Logique probabiliste ou réseaux bayésiens",
-  "Planification temporelle (PDDL 2.1), ressources partagées", "Optimisation sur horizon glissant (MDP)", "PLNE pour passer à l'échelle"], P.teal, { size: 20 });
-s.addNotes("Tous – 1 min. Montrer que nous connaissons les limites, avec des chiffres.");
+s = content("Limitations and future work", "Conclusion");
+card(s, 0.6, 1.35, 6.0, 5.35, "Limitations", ["Simulated data: non-clinical performance",
+  "Discrete time, one resource per patient", "Allocation myopic in time (offset by replanning)",
+  "Horn logic: uncertainty handled by thresholds", "Exponential A*: tested up to 10 patients"], P.red, { size: 20 });
+card(s, 6.85, 1.35, 5.9, 5.35, "Future work", ["Real anonymised data (MIMIC-IV)", "Probabilistic logic or Bayesian networks",
+  "Temporal planning (PDDL 2.1), shared resources", "Receding-horizon optimisation (MDP)", "ILP to scale up"], P.teal, { size: 20 });
+s.addNotes("All – 1 min. Show that we know the limitations, with numbers.");
 
 // 17 - conclusion
 s = pres.addSlide({ masterName: "TITRE", sectionTitle: "Conclusion" });
-s.addText("La décision émerge de la coopération", { placeholder: "title" });
-s.addText("Le ML et le DL estiment · la logique justifie · la recherche arbitre · la planification ordonne · l'agent s'adapte",
+s.addText("The decision emerges from cooperation", { placeholder: "title" });
+s.addText("ML and DL estimate · logic justifies · search arbitrates · planning orders · the agent adapts",
   { placeholder: "body" });
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.8, y: 5.6, w: 11.7, h: 0.9, rectRadius: 0.1, fill: { color: "22325A" },
   line: { color: P.red, width: 1.5 }, objectName: "disclaimer-box-end" });
-s.addText("⚠  " + DISCLAIMER + "  Merci, questions ?", { x: 1.0, y: 5.6, w: 11.3, h: 0.9, fontSize: 16, color: P.white,
+s.addText("⚠  " + DISCLAIMER + "  Thank you, questions?", { x: 1.0, y: 5.6, w: 11.3, h: 0.9, fontSize: 16, color: P.white,
   valign: "middle", margin: 0, isTextBox: true, objectName: "disclaimer-end" });
-s.addNotes("E1 conclut en 30 s, puis place aux questions.");
+s.addNotes("E1 concludes in 30 s, then over to questions.");
 
 pres.writeFile({ fileName: OUT }).then((f) => console.log("written", f));

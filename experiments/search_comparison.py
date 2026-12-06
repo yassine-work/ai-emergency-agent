@@ -46,7 +46,7 @@ def unmet_critical_needs(alloc, reqs) -> int:
     total = 0
     for v in alloc.violations:
         pid = v.split(" ")[0]
-        if pid in crit and "non satisfait" in v:
+        if pid in crit and "unmet" in v:
             total += len(v.split(" : ")[-1].split(", "))
     return total
 
@@ -105,16 +105,16 @@ def _plot(summary: dict) -> None:
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
-    for alg, label, style in (("ucs", "UCS", "o-"), ("astar", "A* (h dynamique)", "s-"),
-                              ("astar_static", "A* (h statique)", "^--")):
+    for alg, label, style in (("ucs", "UCS", "o-"), ("astar", "A* (dynamic h)", "s-"),
+                              ("astar_static", "A* (static h)", "^--")):
         axes[0].plot(SIZES, [summary[n][alg]["expanded"] for n in SIZES], style, label=label)
         axes[1].plot(SIZES, [summary[n][alg]["time_ms"] for n in SIZES], style, label=label)
     axes[0].set_yscale("log")
     axes[1].set_yscale("log")
-    axes[0].set_ylabel("États développés (moyenne)")
-    axes[1].set_ylabel("Temps (ms, moyenne)")
+    axes[0].set_ylabel("Expanded states (mean)")
+    axes[1].set_ylabel("Time (ms, mean)")
     for ax in axes:
-        ax.set_xlabel("Nombre de patients")
+        ax.set_xlabel("Number of patients")
         ax.legend()
     fig.tight_layout()
     fig.savefig(OUT / "search_scaling.png", dpi=160)

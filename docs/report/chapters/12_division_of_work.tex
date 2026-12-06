@@ -1,0 +1,51 @@
+% Author: E4 (compilation)
+\chapter{Division of work}
+\label{chap:repartition}
+
+The team has four members: \EUn{} (E1), \EDeux{} (E2), \ETrois{} (E3) and \EQuatre{} (E4). The work
+was split into balanced shares of about 25 points each. Each member is responsible for a technical
+scope, the corresponding chapter of the report, their part of the presentation and their defense
+questions. The data contracts were designed together at the start: they are what made it possible
+to develop the blocks in parallel.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{L{2.4cm}YYc}
+\toprule
+Member & Technical scope & Cross-cutting role & Chapters \\
+\midrule
+\textbf{E1}\newline \EUn & Block 1 (state, events, state $\rightarrow$ facts, objectives), orchestrator (Block 6),
+Streamlit interface and CLI & architecture, contracts, integration; runs the demonstration and plan~B
+& \ref{chap:architecture}, \ref{chap:bloc1_environnement}, \ref{chap:bloc6_integration} \\
+\textbf{E2}\newline \EDeux & Block 2 (terms, unification, KB, forward chaining, resolution, 34 rules,
+requirement extraction), Block 5 (STRIPS, planner, validator, execution), scenario files &
+test lead (111 tests) & \ref{chap:bloc2_logique}, \ref{chap:bloc5_planification},
+\ref{chap:experiences_scenarios} \\
+\textbf{E3}\newline \ETrois & All of Block 3: data generator, ML (selection, comparison, calibration),
+DL (GRU, LSTM, baselines, variance across seeds) & data documentation &
+\ref{chap:bloc3_ml}, \ref{chap:bloc3_dl} \\
+\textbf{E4}\newline \EQuatre & Block 4 (formulation, UCS, A*, heuristic), comparison and sensitivity
+experiments & presentation, report compilation & \ref{chap:bloc4_recherche},
+\ref{sec:sensibilite}, appendices \\
+\bottomrule
+\end{tabularx}
+\caption{Division of responsibilities (team of four).}
+\end{table}
+
+\paragraph{Why this split.} Block 3 of the assignment (ML and DL) has a single owner, because both
+models share the same data generator and the same test set. Planning (Block 5) goes to the logic
+owner: a STRIPS state is a set of facts, and the preconditions use facts derived by the KB
+(\pred{CriticalRisk}). Search (Block 4) and the quantitative experiments form the last scope.
+
+\paragraph{Interfaces between members.} All dependencies go through the contracts:
+\begin{itemize}
+  \item E3 produces \texttt{Prediction} objects (ML and DL);
+  \item E2 consumes them as facts and produces \texttt{Requirement} objects;
+  \item E4 consumes these \texttt{Requirement} objects and produces an \texttt{Allocation};
+  \item E2 turns the \texttt{Allocation} into a \texttt{Plan};
+  \item E1 orchestrates the whole.
+\end{itemize}
+The integration tests (\texttt{tests/test\_agent.py}) check these junctions end to end.
+
+\paragraph{Method.} One branch per block, with cross-review before merging. Each member must be able
+to re-explain every line of their module: the defense questions are individual.

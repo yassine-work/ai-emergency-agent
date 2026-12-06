@@ -1,72 +1,73 @@
-# Fiche descriptive des données (datasheet) — responsable : E3
+# Data sheet — owner: E3
 
-> **Les données sont entièrement simulées.** Aucune donnée de patient réel n'est utilisée.
-> Simulation pédagogique d'aide à la décision : aucun diagnostic ni traitement médical réel.
+> **The data are entirely simulated.** No real patient data is used.
+> Educational decision-support simulation: no real medical diagnosis or treatment.
 
-## Pourquoi des données synthétiques
+## Why synthetic data
 
-Aucun jeu de données public ne fournit à la fois :
-1. des instantanés tabulaires (âge, constantes, symptômes) ;
-2. des séries temporelles des mêmes patients ;
-3. une étiquette de risque en 4 classes (Low / Medium / High / Critical).
+No public dataset provides all of the following at once:
+1. tabular snapshots (age, vital signs, symptoms);
+2. time series of the same patients;
+3. a 4-class risk label (Low / Medium / High / Critical).
 
-C'est pourtant ce qu'exige la comparaison ML/DL de l'énoncé. Les jeux cliniques réels (MIMIC, eICU)
-demandent en plus une habilitation et une formation, ce qui est incompatible avec le calendrier.
-Nous avons donc écrit un générateur reproductible : `emergency_agent/learning/data/generator.py`.
+Yet that is what the ML/DL comparison in the assignment requires. Real clinical datasets (MIMIC,
+eICU) also require credentialing and training, which does not fit the schedule. We therefore wrote a
+reproducible generator: `emergency_agent/learning/data/generator.py`.
 
-## Génération
+## Generation
 
 ```bash
-python scripts/generate_data.py      # 6 000 patients, graine 42 -> data/generated/
+python scripts/generate_data.py      # 6,000 patients, seed 42 -> data/generated/
 ```
 
-| Élément | Valeur |
+| Item | Value |
 |---|---|
-| Patients | 6 000 (graine 42, générateur PCG64 de NumPy) |
-| Découpage | 80 % entraînement / 20 % test, stratifié, **identique pour ML et DL** (4 800 / 1 200) |
-| Classes | Low 52,5 % · Medium 29,2 % · High 11,8 % · Critical 6,5 % (déséquilibre volontaire) |
-| Séquences | 8 mesures × 5 constantes (FC, TA systolique, SpO2, température, FR) |
-| Tabulaire | âge, 5 constantes (dernière mesure), 10 symptômes binaires, 2 variables non informatives |
+| Patients | 6,000 (seed 42, NumPy PCG64 generator) |
+| Split | 80 % train / 20 % test, stratified, **identical for ML and DL** (4,800 / 1,200) |
+| Classes | Low 52.5 % · Medium 29.2 % · High 11.8 % · Critical 6.5 % (deliberate imbalance) |
+| Sequences | 8 measurements × 5 vital signs (HR, systolic BP, SpO2, temperature, RR) |
+| Tabular | age, 5 vital signs (latest measurement), 10 binary symptoms, 2 uninformative variables |
 
-## Modèle latent (variables cachées, jamais données aux modèles)
+## Latent model (hidden variables, never given to the models)
 
-- `condition` ∈ {cardiaque, respiratoire, infectieuse, abdominale, mineure} : décide **quelles**
-  constantes s'écartent de la normale et **quels** symptômes sont probables.
-- Sévérité `s_t = s0 + drift · t` (avec un petit bruit), bornée à [0, 1]. Chaque patient est
-  *en amélioration* (20 %), *stable* (55 %) ou *en dégradation* (25 %).
-- Constantes = valeur de base + écart propre à la condition × `s_t` + effet de l'âge + profil
-  individuel + bruit de mesure.
+- `condition` ∈ {cardiac, respiratory, infectious, abdominal, minor}: decides **which** vital signs
+  deviate from normal and **which** symptoms are likely.
+- Severity `s_t = s0 + drift · t` (with a little noise), clipped to [0, 1]. Each patient is
+  *improving* (20 %), *stable* (55 %) or *deteriorating* (25 %).
+- Vital signs = baseline value + condition-specific deviation × `s_t` + age effect + individual
+  profile + measurement noise.
 
-**Étiquette** : `score = s_T + 3 · max(drift, 0) + 0,08 · [âge ≥ 65]`, découpé aux seuils 0,32 / 0,55 / 0,74.
-C'est la sévérité **projetée à court terme** : un patient qui se dégrade est plus à risque qu'un patient
-stable avec les mêmes constantes. 4 % des étiquettes sont ensuite déplacées vers une classe voisine
-(bruit d'annotation).
+**Label**: `score = s_T + 3 · max(drift, 0) + 0.08 · [age ≥ 65]`, cut at the thresholds 0.32 / 0.55 / 0.74.
+This is the **short-term projected** severity: a deteriorating patient is at higher risk than a
+stable patient with the same vital signs. 4 % of the labels are then moved to a neighbouring class
+(annotation noise).
 
-## Imperfections introduites volontairement
+## Deliberately introduced imperfections
 
-| Imperfection | Rôle dans le projet |
+| Imperfection | Role in the project |
 |---|---|
-| 3 % de valeurs manquantes (constantes tabulaires) | justifie l'imputation par la médiane (prétraitement) |
-| `arrival_hour`, `weight_kg` sans lien avec l'étiquette | vérifie que la sélection de variables les écarte (c'est le cas) |
-| Bruit de mesure, profil individuel, symptômes parasites (3 %) | évite un problème trivial |
-| Bruit d'étiquette (4 %) | plafond réaliste : aucun modèle ne peut atteindre 100 % |
-| Déséquilibre des classes | justifie `class_weight`, le F1 macro et le rappel de la classe Critical |
+| 3 % missing values (tabular vital signs) | justifies median imputation (preprocessing) |
+| `arrival_hour`, `weight_kg` unrelated to the label | checks that feature selection discards them (it does) |
+| Measurement noise, individual profile, spurious symptoms (3 %) | avoids a trivial problem |
+| Label noise (4 %) | realistic ceiling: no model can reach 100 % |
+| Class imbalance | justifies `class_weight`, macro F1 and Critical-class recall |
 
-## Ce que les données permettent de mesurer (résultats réels)
+## What the data make it possible to measure (real results)
 
-L'analyse « oracle » de `results/ml/ml_report.json` est un diagnostic qui utilise les variables cachées
-et n'est jamais déployé. Avec la sévérité finale, la tendance et l'âge, le F1 macro maximal est de
-**0,889**. Sans la tendance, il tombe à **0,636**. Une part importante du risque est donc invisible dans
-un seul instantané : c'est la justification mesurée de la complémentarité ML/DL (instantané contre séquence).
+The "oracle" analysis in `results/ml/ml_report.json` is a diagnosis that uses the hidden variables
+and is never deployed. With the final severity, the trend and the age, the maximum macro F1 is
+**0.889**. Without the trend, it drops to **0.636**. A large part of the risk is therefore invisible
+in a single snapshot: this is the measured justification for ML/DL complementarity (snapshot versus
+sequence).
 
-## Limites (à reprendre dans le rapport)
+## Limitations (to be covered in the report)
 
-1. **Circularité** : les modèles apprennent les règles du générateur. Les performances mesurent la capacité
-   à retrouver une structure connue, **pas** une performance clinique.
-2. **Seuils et poids inventés** : ils sont plausibles, inspirés des scores d'alerte précoce (NEWS2, qSOFA),
-   mais non validés cliniquement.
-3. **Avantage du DL par construction** : l'étiquette dépend de la tendance. C'est un choix assumé
-   (principe de la surveillance continue), et il doit être présenté comme tel.
-4. **Pas de dérive de population** : train et test proviennent de la même distribution, donc les
-   performances seraient plus faibles sur des données réelles.
-5. **Indépendance des patients** et absence de traitements qui modifieraient la trajectoire.
+1. **Circularity**: the models learn the generator's rules. Performance measures the ability to
+   recover a known structure, **not** clinical performance.
+2. **Invented thresholds and weights**: they are plausible, inspired by early-warning scores (NEWS2,
+   qSOFA), but not clinically validated.
+3. **DL advantage by construction**: the label depends on the trend. This is a deliberate choice
+   (the principle of continuous monitoring), and it must be presented as such.
+4. **No population drift**: train and test come from the same distribution, so performance would be
+   lower on real data.
+5. **Independent patients** and no treatments that would change the trajectory.

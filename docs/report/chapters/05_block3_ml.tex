@@ -1,0 +1,157 @@
+% Author: E3
+\chapter{Block 3 -- Machine learning (tabular data)}
+\label{chap:bloc3_ml}
+
+\section{Simulated data}
+\label{sec:donnees}
+
+\disclaimer
+
+No public dataset provides tabular snapshots, the time series \emph{of the same patients} and a
+four-class risk label all at once. Real clinical databases (MIMIC, eICU) also require credentialed
+access. We therefore wrote a reproducible generator (\texttt{learning/data/generator.py}, seed 42),
+documented in \texttt{docs/data.md}.
+
+\paragraph{Latent model.} Each patient has a hidden \emph{condition} (cardiac, respiratory,
+infectious, abdominal, minor), which determines which vital signs deviate from normal, and a
+severity $s_t = \mathrm{clip}(s_0 + \mathit{drift}\cdot t + \varepsilon_t, 0, 1)$. 20\,\% of patients
+improve, 55\,\% are stable and 25\,\% deteriorate. The vital signs are the sum of a baseline
+physiological value, a condition-specific deviation proportional to $s_t$, an age effect, an
+individual profile and measurement noise.
+
+\paragraph{Label.} $\mathit{score} = s_T + 3\cdot\max(\mathit{drift},0) + 0.08\cdot[\text{age}
+\geq 65]$, cut at the thresholds 0.32 / 0.55 / 0.74. This is the \emph{projected} severity: with
+equal vital signs, a deteriorating patient is at higher risk. 4\,\% of the labels are then moved to
+a neighbouring class (annotation noise).
+
+\paragraph{Deliberate imperfections.} 3\,\% missing values, two variables unrelated to the label
+(\texttt{arrival\_hour}, \texttt{weight\_kg}), spurious symptoms and a strong class imbalance.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Item & Value \\
+\midrule
+Patients & 6000 (4800 train / 1200 test, stratified split shared by ML and DL) \\
+Classes & Low 52.5\,\% \;·\; Medium 29.2\,\% \;·\; High 11.8\,\% \;·\; Critical 6.5\,\% \\
+Sequences & 8 measurements $\times$ 5 vital signs \\
+Tabular & age, 5 vital signs (latest measurement), 10 symptoms, 2 noise variables \\
+\bottomrule
+\end{tabular}
+\caption{Simulated dataset.}
+\end{table}
+
+\section{Pipeline}
+
+\begin{enumerate}
+  \item \textbf{Preprocessing}: median imputation (learned on the training set only),
+  standardisation for scale-sensitive models, all inside a scikit-learn \texttt{Pipeline} to avoid
+  any information leakage.
+  \item \textbf{Feature selection}: mutual information of each feature with the label, compared with
+  its distribution under the null hypothesis (30 permutations of the label). A feature is kept if its
+  MI exceeds the maximum observed under permutation. This \emph{per-feature} test fixes a bias in our
+  first version, which compared all features to a continuous random probe and penalised the binary
+  symptoms.
+  \item \textbf{Model comparison}: stratified 5-fold cross-validation, grid search, macro F1
+  criterion, with class weighting.
+  \item \textbf{Isotonic calibration} of the selected model, then evaluation on the (never seen) test
+  set.
+\end{enumerate}
+
+\paragraph{Selection result.} 13 features are kept. The 5 discarded ones are the two noise variables
+(\texttt{arrival\_hour}: MI 0.0044 < null threshold 0.0191; \texttt{weight\_kg}: 0.0) and three
+uninformative symptoms (headache, confusion, syncope). The most informative features are heart rate
+(MI 0.275), respiratory rate (0.204) and SpO2 (0.189). The selection therefore recovers the features
+we know to be useless.
+
+\section{Model comparison}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Model (best hyperparameters) & CV macro F1 & Test macro F1 & Accuracy & Critical recall \\
+\midrule
+Logistic regression ($C=10$) & 0.477 $\pm$ 0.011 & 0.466 & 0.587 & \textbf{0.615} \\
+Decision tree (depth 4) & 0.469 $\pm$ 0.022 & 0.476 & 0.621 & 0.474 \\
+\textbf{Random forest} (depth 12) & \textbf{0.524 $\pm$ 0.014} & \textbf{0.544} & 0.675 & 0.359 \\
+$k$-NN ($k=15$, weighted) & 0.497 $\pm$ 0.020 & 0.530 & \textbf{0.684} & 0.231 \\
+RBF SVM ($C=1$) & 0.497 $\pm$ 0.011 & 0.510 & 0.656 & 0.487 \\
+\bottomrule
+\end{tabular}
+\caption{Comparison on cross-validation (selection) and test (reporting). Uncalibrated models.}
+\label{tab:ml-compare}
+\end{table}
+
+The random forest is chosen on cross-validated macro F1, which is the criterion fixed \emph{before}
+looking at the test set. The better Critical recall of logistic regression is a real trade-off: it
+classifies many more patients as Critical, at the cost of a much lower accuracy. In our
+architecture, recall on critical cases is \emph{also} ensured by the DL model and by the symbolic
+rules (R13: SpO2 < 85 $\Rightarrow$ critical). The ML model is therefore not the only safeguard.
+
+\section{Selected model, calibration}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+Variant (random forest, test) & Macro F1 & Accuracy & Crit. recall & Log-loss & Brier & ECE \\
+\midrule
+uncalibrated & 0.544 & 0.675 & \textbf{0.359} & 0.805 & 0.455 & 0.080 \\
+\textbf{calibrated (isotonic)} & \textbf{0.560} & \textbf{0.691} & 0.308 & \textbf{0.766} & \textbf{0.435} & \textbf{0.026} \\
+no class weighting & 0.555 & 0.703 & 0.244 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{Effect of calibration and class weighting.}
+\end{table}
+
+Calibration divides the expected calibration error (ECE) by three (0.080 $\rightarrow$ 0.026). This
+is essential, because the KB compares probabilities with thresholds (L02: $p \geq 0.7$): an
+uncalibrated probability would make those thresholds arbitrary. In return, the Critical recall by
+$\arg\max$ drops (0.359 $\rightarrow$ 0.308). We report this rather than hide it. Class weighting
+remains useful: without it, Critical recall falls to 0.244.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.46\linewidth]{ml_confusion.png}\hfill
+\includegraphics[width=0.46\linewidth]{ml_reliability.png}
+\caption{Calibrated random forest: confusion matrix (test) and reliability diagram.}
+\end{figure}
+
+Almost all errors are \emph{between neighbouring classes}. Out of 78 Critical patients, only 2 are
+predicted Low.
+
+\section{Diagnosis: the information ceiling of a snapshot}
+\label{sec:ml-plafond}
+
+A macro F1 of 0.560 is modest. To find out whether the problem lies in the model or in the data, we
+ran an ``oracle'' diagnosis (never deployed): a classifier trained on the generator's \emph{hidden}
+variables. With the final severity, the trend and the age, it reaches a macro F1 of 0.889. Without
+the trend, it drops to \textbf{0.636}. A model that only sees the latest snapshot therefore cannot
+exceed about 0.64. Our forest (0.560) is close to that ceiling. The rest of the risk is
+\emph{invisible in a snapshot}, which the ML model's F1 per trend confirms: 0.759 on improving
+patients, 0.622 on stable ones, but only \textbf{0.344} on deteriorating ones. This measurement
+justifies the sequential model of the next chapter.
+
+\section{Overfitting, imbalance, uncertainty}
+\begin{itemize}
+  \item \textbf{Overfitting.} Hyperparameters are chosen by cross-validation, and the test set is used
+  only once. The gap between CV and test is small for all models (forest: 0.524 versus 0.544), which
+  does not indicate overfitting of the model choice. The forest depth is bounded (restricted grid),
+  which also limits the size of the saved model.
+  \item \textbf{Imbalance.} Class weighting, \emph{macro} F1 as the criterion, and Critical recall
+  tracked separately: accuracy alone would reward a model that mostly predicts Low.
+  \item \textbf{Uncertainty.} The model provides a calibrated distribution, not just a class. The KB
+  only uses a piece of evidence above a confidence threshold. An uncertain prediction, such as
+  \pred{ML\_Risk(P2,Low,0.42)} in scenario~1, therefore activates no learning rule.
+  \item \textbf{Data quality.} Missing values are imputed, useless features are removed by the
+  selection, and the 4\,\% label noise sets a performance ceiling.
+\end{itemize}
+
+\section{Integration into the agent}
+\texttt{MLRiskPredictor} loads \texttt{models/ml\_risk.joblib} and produces a \texttt{Prediction},
+converted into the fact \pred{ML\_Risk(P,class,p)}, where $p$ is the calibrated probability of the
+predicted class. On patient P1 from the assignment, it predicts \pred{ML\_Risk(P1,Critical,0.89)}.
+The illustrative example in the assignment gave \pred{ML\_Risk(P1,High,0.87)}: we report our real
+value, and the assignment's rule with \pred{High} (L07) does fire in scenario~3.

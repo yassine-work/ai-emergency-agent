@@ -1,0 +1,79 @@
+% Authors: whole team
+\chapter{Limitations and future work}
+\label{chap:limites_perspectives}
+
+\section{Limitations}
+
+\subsection{Data and validity}
+\begin{enumerate}
+  \item \textbf{Circularity.} The models learn the rules of our generator. The scores measure their
+  ability to recover a known structure, \emph{not} clinical performance. No medical conclusion can be
+  drawn from them.
+  \item \textbf{The DL advantage is partly built in.} The label depends on the trend, so a sequential
+  model is favoured by design. This choice is deliberate and documented, and its consequence is
+  measured (oracle 0.636 versus 0.889).
+  \item \textbf{Invented thresholds and weights.} The rule thresholds and cost weights are plausible,
+  inspired by early-warning scores such as NEWS2, but they are not validated. The sensitivity to the
+  L01/L02 confidence threshold is measured (section~\ref{sec:sensibilite}), not optimised.
+  \item \textbf{No drift.} Training and test follow the same distribution. Performance would drop on
+  real data.
+\end{enumerate}
+
+\subsection{Modelling}
+\begin{enumerate}
+  \item \textbf{Discrete time, unit actions.} No care durations, no parallelism, and a professional
+  follows only one patient at a time. Scenario~2 shows the consequence: P2 gets no physician.
+  \item \textbf{Allocation is myopic in time.} Search optimises the present moment and does not
+  anticipate future arrivals. Replanning partly compensates.
+  \item \textbf{Horn logic.} No disjunction in the head and no negation as failure. Uncertainty goes
+  through confidence thresholds on the predictions, not through probabilistic reasoning.
+  \item \textbf{Scalability.} UCS and A* are exponential in the worst case. Our experiments stop at
+  10 patients (a few tens of milliseconds at most), which is enough for a simulated department, but
+  not for a whole hospital.
+\end{enumerate}
+
+\subsection{Results}
+\begin{enumerate}
+  \item \textbf{Low Critical recall of the ML model} (0.308 after calibration). The system does not
+  rely on it alone: DL (0.872), symbolic rules (R13) and KB thresholds.
+  \item \textbf{GRU versus LSTM}: the mean gap (0.765 versus 0.755) is small. Choosing the GRU rests
+  on stability and model size, not on a clear superiority.
+  \item \textbf{A* is slower than UCS in wall-clock time} on our instance sizes, despite expanding
+  fewer nodes.
+\end{enumerate}
+
+\section{Future work}
+
+\begin{itemize}
+  \item \textbf{Real anonymised data} (MIMIC-IV, after credentialing) to validate the ML/DL pipeline
+  outside the circularity.
+  \item \textbf{Explicit uncertainty}: propagate probabilities in the KB (probabilistic logic,
+  Bayesian networks) instead of fixed thresholds.
+  \item \textbf{Temporal planning} (PDDL 2.1, durations, parallel actions) and shared resources
+  (one physician for several stable patients).
+  \item \textbf{Anticipatory allocation}: Markov decision process or receding-horizon optimisation,
+  with an arrival model.
+  \item \textbf{Scalability}: integer linear programming for allocation, or weighted A* with a
+  suboptimality bound.
+  \item \textbf{ML explainability}: feature importance or Shapley values displayed next to the
+  logical proofs.
+\end{itemize}
+
+\section{Conclusion}
+
+We built a single agent in which each AI technique plays a precise and verifiable role:
+\begin{itemize}
+  \item learning estimates the risk; it is calibrated so that its probabilities are meaningful;
+  \item logic turns these estimates and the observations into \emph{justified} requirements, with
+  traceable proofs;
+  \item search arbitrates between patients optimally, with explicit degraded modes;
+  \item planning produces actions whose preconditions are guaranteed;
+  \item the orchestrator detects when these decisions become obsolete.
+\end{itemize}
+The three scenarios show that this cooperation works end to end. Scenario~3 illustrates that
+combining two learning models with a rule base reacts earlier, and with better justification, than
+any single component. We also made a point of reporting what does not work as well as expected (the
+ML ceiling, the cost of the heuristic, the effect of calibration, the unserved requirement in
+scenario~2): this is a precondition for a decision-support system to be trustworthy.
+
+\disclaimer

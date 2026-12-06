@@ -1,0 +1,535 @@
+% Defense speaking scripts, one per member (team of 4). Build: latexmk -pdf member_scripts.tex
+% The numbers are those of results/ (seed 42), identical to the report and the slides.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\sloppy
+
+\definecolor{navy}{HTML}{14213D}
+\definecolor{teal}{HTML}{0F7C80}
+\definecolor{redd}{HTML}{C1272D}
+\definecolor{amber}{HTML}{C98304}
+\definecolor{mist}{HTML}{EEF2F6}
+\definecolor{muted}{HTML}{5F6B7A}
+
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{21D2}{\ensuremath{\Rightarrow}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{25A1}{\ensuremath{\square}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+
+\newcommand{\EUn}{Oussama LEJMI}
+\newcommand{\EDeux}{Wissem MEKKI}
+\newcommand{\ETrois}{Raef FAHEM}
+\newcommand{\EQuatre}{Yassine TRABELSI}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}GL4 AI defense -- scripts per member}
+\fancyhead[R]{\small\color{muted}\leftmark}
+\fancyfoot[L]{\scriptsize\color{muted}Educational simulation: no real medical diagnosis or treatment. Simulated data.}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% --- building blocks -------------------------------------------------------
+% \slide{number}{title}{duration}
+\newcommand{\slide}[3]{\subsection{Slide #1 · #2 \hfill{\normalsize\color{muted}#3}}}
+% text to say (out loud, in your own words if needed)
+\newtcolorbox{dire}{enhanced,breakable,colback=white,colframe=teal,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,right=6pt,top=4pt,bottom=4pt,fontupper=\normalsize,before upper={\setlength{\parskip}{5pt}}}
+% on-screen gestures and actions
+\newcommand{\action}[1]{{\small\color{amber}\textbf{Action:} #1}\par}
+% handover
+\newcommand{\passage}[1]{{\small\color{redd}\textbf{Handover:} #1}\par}
+\newcommand{\clic}{{\color{amber}\small\textbf{[click]}}~}
+% cheat sheet
+\newtcolorbox{memo}[1]{enhanced,breakable,colback=mist,colframe=mist,arc=2pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  title={#1},coltitle=navy,fonttitle=\bfseries,attach title to upper={\par},fontupper=\raggedright}
+
+\begin{document}
+
+% ======================================================================== title
+\thispagestyle{empty}
+\begin{center}
+{\color{teal}\scshape GL4 · Artificial Intelligence · December 2026}\\[10pt]
+{\LARGE\bfseries\color{navy} Integrated Intelligent Agent for Emergency Management}\\[6pt]
+{\Large Defense speaking scripts per member}\\[14pt]
+E1 \EUn{} \quad·\quad E2 \EDeux\\[2pt] E3 \ETrois{} \quad·\quad E4 \EQuatre
+\end{center}
+
+\begin{tcolorbox}[colback=white,colframe=redd,boxrule=0.8pt,arc=3pt]
+\textbf{Disclaimer.} Educational decision-support simulation. The system provides no real medical diagnosis and no
+real treatment recommendation. All patient data are simulated. \emph{Every member must be able to repeat this if the
+jury asks.}
+\end{tcolorbox}
+
+\subsection*{How to use this document}
+\begin{itemize}
+  \item Each member has their own section, which starts on a new page: print only your pages.
+  \item The green boxes are the text to say. Do not read them word for word: remember the ideas and the numbers in
+        bold, then speak in your own words.
+  \item {\color{amber}\textbf{Action}}: what to do on screen. {\color{redd}\textbf{Handover}}: the sentence that passes
+        the floor to the next speaker.
+  \item All numbers come from \texttt{results/} (seed 42). Never quote a number that is not in this document, the
+        report or the slides. When in doubt: ``let me check in the code'', then open the file.
+  \item The full answers to the jury's questions are in \texttt{docs/defense/questions\_answers.md}.
+\end{itemize}
+
+\subsection*{The HTML presentation (\texttt{docs/presentation/defense.html})}
+\begin{itemize}
+  \item Open the file in Chrome or Firefox. It works \textbf{without Internet} (reveal.js and three.js are included).
+  \item \textbf{Right arrow} or \textbf{space}: advance. \textbf{F}: full screen. \textbf{Esc}: slide overview.
+  \item \textbf{S}: speaker view (notes, timer, next slide) in a second window.
+  \item Slides \textbf{6} (resolution) and \textbf{15} (scenario 2) reveal step by step: one press per step.
+  \item Charts and numbers animate when the slide appears: wait 1 to 2 seconds before commenting.
+\end{itemize}
+
+\subsection*{Running order (\(\approx\) 24 minutes, then questions)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l l X@{}}
+\toprule
+Time & Who & Slides & Content \\
+\midrule
+0:00 -- 3:30 & E1 \EUn & 1--4 & team, problem, architecture, deliberation cycle \\
+3:30 -- 6:30 & E2 \EDeux & 5--6 & knowledge base, resolution proof \\
+6:30 -- 11:30 & E3 \ETrois & 7--10 & simulated data, ML, DL, GRU versus LSTM \\
+11:30 -- 14:00 & E4 \EQuatre & 11--12 & UCS / A* search, threshold sensitivity \\
+14:00 -- 15:30 & E2 \EDeux & 13 & STRIPS planning \\
+15:30 -- 22:30 & E1 + E3 & 14--16 & live demonstration (E1 drives, E3 comments) \\
+22:30 -- 23:30 & E1 \EUn & 17--18 & limitations, future work, conclusion \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Speaking order: E1 \(\rightarrow\) E2 \(\rightarrow\) E3 \(\rightarrow\) E4 \(\rightarrow\) E2 \(\rightarrow\) E1 + E3
+\(\rightarrow\) E1. If time is short: shorten the demonstration (scenario 3 in 1 minute), never the technical
+explanations.
+
+% ======================================================================== E1
+\clearpage
+\section{E1 · \EUn{}: introduction, demonstration, conclusion}
+\textbf{Role:} open the defense, drive the demonstration, conclude. \textbf{Speaking time:} \(\approx\) 3 min 30
++ demonstration + 1 min. \textbf{Slides:} 1--4, 14--15, 17--18.
+
+\slide{1}{Title and disclaimer}{30 s}
+\begin{dire}
+Good morning. We are \EUn, \EDeux, \ETrois{} and \EQuatre. We are going to present our integrated intelligent agent
+for emergency management.
+
+One point before we start: this is an \textbf{educational simulation} for decision support. The system makes no
+diagnosis and recommends no real treatment; all patient data are \textbf{simulated}.
+\end{dire}
+
+\slide{2}{A single question}{1 min}
+\begin{dire}
+The assignment asks a single question: how can different AI techniques \textbf{cooperate within a single agent} to
+make decisions in a complex and dynamic emergency environment?
+
+The setting is hard. Resources are scarce: in the reference scenario, \textbf{a single ICU bed and two physicians}.
+Patients can deteriorate, unexpected failures and arrivals happen, and every decision must be justifiable.
+
+We set ourselves some rules: \textbf{no LLM}, Python only; unification, resolution, search and planning are
+\textbf{written by us}; and every number you will see comes from real runs, with seed 42. The result: a complete
+agent, a Streamlit interface, a command-line tool, three scenarios of which two are dynamic, \textbf{111 tests} and a
+33-page report.
+\end{dire}
+
+\slide{3}{Architecture}{1 min 30}
+\action{let the diagram build up (2 s), then follow the arrows with the pointer.}
+\begin{dire}
+Each technique has a precise role, and \textbf{none of them decides alone}.
+
+\textbf{Block 1} describes the state of the hospital; this state is converted into logical facts. In parallel,
+\textbf{Block 3} produces two risk estimates: the machine learning model from a snapshot of the vital signs, and the
+GRU network from the sequence of measurements. These estimates do not enter as decisions, but as \textbf{evidence} in
+the knowledge base of \textbf{Block 2}. The KB applies 34 rules and deduces requirements from them, for example ``this
+patient needs the ICU''.
+
+Then \textbf{search} (Block 4) chooses the best resource allocation, \textbf{planning} (Block 5) turns it into ordered
+actions, and the \textbf{orchestrator} (Block 6) monitors events and restarts the cycle when needed.
+
+One architectural point: the blocks never call each other directly. They exchange \textbf{typed contracts}:
+Prediction, Requirement, Allocation, Plan. That is what allowed us to work in parallel.
+\end{dire}
+
+\slide{4}{Deliberation cycle}{1 min 30}
+\begin{dire}
+The dynamic core of the agent is this six-step cycle. The agent \textbf{perceives} an event; it redoes the predictions
+\textbf{only for the affected patients}; it regenerates the facts and recomputes the deductions.
+
+Then comes step 4, the most important one: \textbf{should it replan?} There are three possible triggers: the deduced
+requirements have changed, a resource has changed state, or the remaining plan is no longer valid. With no trigger,
+the agent continues its plan. Otherwise, it redoes search and planning from the current state, preserving continuity
+of care.
+
+Bottom left, the representation: six resource types, and availability that is always \textbf{derived}, never stored,
+to avoid inconsistencies. On the right, the objectives, translated into a weighted cost: priorities are
+\textbf{lexicographic}, 1, 10, 100, 1000, so that no number of mild patients can outweigh a critical one.
+\end{dire}
+\passage{``Wissem will now present the logic part.''}
+
+\slide{14}{Live demonstration}{7 min with E3}
+\action{announce the 3 scenarios (15 s), then switch to the Streamlit tab already open (zoom 125 \%, A* algorithm).}
+\begin{dire}
+We will now show you the agent live, on three scenarios: the reference case from the assignment, a new critical
+patient followed by an ICU failure, and the progressive deterioration of a patient.
+\end{dire}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+Time & On-screen action (E1) & What to say \\
+\midrule
+0:00 & \textbf{Scenario 1}: choose \texttt{s1\_reference.json}, \emph{Load / reset};
+\emph{State \& input} tab & E1: ``P1, 72 years old, chest pain, shortness of breath, blood pressure
+90, SpO2 88 \%; 2 physicians, 2 beds, 1 ICU bed.'' \\
+0:20 & \emph{ML/DL predictions} tab & \textbf{E3}: see their section (``these are evidence, not decisions''). \\
+0:45 & \emph{Knowledge base} tab, query \texttt{RequiresICU(P1)} & E1: ``Wissem's proof,
+computed live: 3 steps, then the empty clause.'' \\
+1:10 & \emph{Search} tab, then \emph{Compare UCS / A* / greedy} & E1: ``P1 gets ICU1, the
+cardiologist D1 and nurse N1. Same cost for all three, A* expands fewer states.'' \\
+1:40 & \emph{Plan} tab & E1: ``13 actions, P1's first; here are the preconditions of ReserveICUBed.'' \\
+\midrule
+2:00 & \textbf{Scenario 2}: \texttt{s2\_new\_critical\_icu\_down.json}, \emph{Load / reset}; 2 × \emph{Next action} & E1: ``The agent executes its plan: it reserves the ICU bed, then assigns the physician.'' \\
+2:30 & \emph{Trigger next event} (P4 arrives) & E1: ``The blue banner gives the
+trigger: the requirements deduced by the KB have changed. P1 keeps ICU1 for continuity of care; P4 gets an emergency
+bed and a monitor, in \textbf{degraded mode}, and this is reported. P2 no longer has a physician: it is displayed,
+not hidden.'' \\
+3:30 & 2 × \emph{Next action}, then \emph{Trigger next event} (ICU1 fails) & E1: ``Two triggers this
+time: the resource has changed, and the remaining plan is invalid, because StartICUMonitoring requires P1 to be in
+the ICU.'' \\
+4:30 & \emph{Plan} then \emph{Log} tabs & E1: ``\textbf{The agent does not carry on with an obsolete
+plan}: the validator detects it, and every shortfall is reported.'' \\
+\midrule
+5:00 & \textbf{Scenario 3}: \texttt{s3\_p1\_deterioration.json}, \emph{Load / reset}; alternate \emph{Next action}
+and \emph{Trigger next event} & \textbf{E3} comments on t1, t2, t3 (see their section). E1 only drives. \\
+6:30 & (optional, if 30 s remain) \emph{Resource availability} form: D2 out of
+service & E1: ``Immediate replanning, with its trigger.'' \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\slide{15}{Scenario 2 recap (if time allows)}{30 s}
+\action{go back to the slides; three presses to reveal t = 2, t = 4 and the final sentence.}
+\begin{dire}
+To sum up: at t = 0, the initial decision; at t = 2, P4 arrives and the requirements change; at t = 4, the ICU fails
+and the plan becomes invalid. \textbf{Every replanning has a trigger written in the log}, and shortfalls appear as
+violations.
+\end{dire}
+
+\begin{memo}{Plan B if the interface does not start}
+\begin{enumerate}[leftmargin=*]
+  \item Terminal: \texttt{python -m emergency\_agent.interface.cli run scenarios/s1\_reference.json --short}
+        (then \texttt{s2\_new\_critical\_icu\_down.json}) and
+        \texttt{python -m emergency\_agent.interface.cli prove scenarios/s1\_reference.json "RequiresICU(x)"}.
+  \item If Python fails: open \texttt{results/scenarios/*.log} (lines ``trigger:'', ``[DECISION]'').
+  \item If no machine works: comment on slides 14 to 16, which contain the real numbers.
+\end{enumerate}
+What to say: ``We are switching to plan B; these are the logs of the same run.'' Stay calm: plan B is expected.
+\end{memo}
+
+\slide{17}{Limitations and future work}{30 s}
+\begin{dire}
+We know our limitations. The data are simulated: our performance figures \textbf{are not clinical}. Time is discrete,
+and a resource serves only one patient at a time. The allocation does not look ahead, which replanning partly
+compensates for. Uncertainty goes through thresholds, and A* is exponential: we tested it up to 10 patients.
+
+The future work addresses these limitations: real anonymised data such as MIMIC-IV, a probabilistic logic, temporal
+planning, receding-horizon optimisation, and integer linear programming to scale up.
+\end{dire}
+
+\slide{18}{Conclusion}{30 s}
+\begin{dire}
+In short: ML and DL \textbf{estimate}, logic \textbf{justifies}, search \textbf{arbitrates}, planning
+\textbf{orders}, and the agent \textbf{adapts}. The decision emerges from cooperation.
+
+Thank you for your attention. We are ready for your questions.
+\end{dire}
+
+\begin{memo}{Likely questions for E1 (short answers)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{When does the agent replan?} In three cases: changed requirements, changed resource, invalid remaining
+        plan. In scenario 3, over 5 measurements, it replans twice and continues three times.
+  \item \textbf{Why is availability not stored?} Two sources of truth could diverge, for example a failed resource
+        still marked available.
+  \item \textbf{Why weights of 1 / 10 / 100 / 1000?} With a ratio of 3, the optimum left on average 0.4 critical
+        requirements unserved for 8 patients.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== E2
+\clearpage
+\section{E2 · \EDeux{}: logic and planning}
+\textbf{Role:} explain the knowledge base, the resolution proof and STRIPS planning.
+\textbf{Speaking time:} \(\approx\) 4 min 30, in two parts. \textbf{Slides:} 5--6, then 13.
+
+\slide{5}{A KB that deduces}{1 min 30}
+\begin{dire}
+Thank you. Block 2 is a first-order logic knowledge base, \textbf{written entirely by us}. We implemented
+\textbf{Robinson unification} with the occurs check, \textbf{semi-naive forward chaining} that keeps a trace of every
+derivation, and a \textbf{resolution} engine with the set-of-support strategy.
+
+The base contains \textbf{34 Horn rules}, in five families: abstraction of vital signs (for example, an SpO2 below
+92 gives hypoxemia), risk, learning, requirements and resources. The rules from the assignment are there, such as
+``chest pain and low blood pressure imply high risk''.
+
+On the right, a real trace from scenario 1. P1's blood pressure is 90: rule R01 derives LowBloodPressure, with the
+substitution displayed. The GRU's prediction, \textbf{0.99}, exceeds the threshold of \textbf{0.7}: rule L01 derives
+CriticalRisk, then R20 derives RequiresICU.
+
+Important point: a conclusion is \textbf{never stored} as a fact; it is always derived, and a test checks that one
+cannot be inserted by hand.
+\end{dire}
+
+\slide{6}{Resolution proof}{1 min 30}
+\action{the slide appears with only the negated query; one press per step (3 in total).}
+\begin{dire}
+Forward chaining computes everything that can be deduced. To justify a specific conclusion, we use
+\textbf{refutation resolution}. Question: RequiresICU(P1)? We add its negation, clause C15.
+
+\clic Step 1: C15 resolves with rule C14, ``CriticalRisk implies RequiresICU'', with x replaced by P1. What remains:
+not CriticalRisk(P1).
+
+\clic Step 2: with the learning rule C12, what remains is: not DL\_Risk(P1, Critical, p), or not GreaterEq(p, 0.7).
+
+\clic Step 3: with fact C1, the GRU prediction at 0.99, p takes the value 0.99. The GreaterEq predicate is evaluated
+directly; it is true, so the literal disappears. We get the \textbf{empty clause}: the query is proven.
+
+The method is \textbf{sound}, and \textbf{complete} for Horn clauses with the query as support. If the limit of 2,000
+steps is reached, the answer is ``unknown'', never ``false''.
+\end{dire}
+\passage{``Raef will now explain where the predictions come from.''}
+
+\slide{13}{STRIPS planning}{1 min 30}
+\begin{dire}
+The allocation says \textbf{what} to do; planning says \textbf{how}, and in what order. Block 5 uses the
+\textbf{STRIPS} formalism: each action has preconditions, an add list and a delete list.
+
+Here is the example from the assignment, ReserveICUBed. To reserve ICU bed b for patient p, b must be allocated to p,
+available, an ICU bed, and p must be at critical risk. Effect: the bed is reserved and is no longer available.
+
+The planner is an \textbf{A* over STRIPS states}. The heuristic is the number of remaining goals divided by M, the
+largest number of goals a single action can add, rounded up: it never overestimates, so the plan has \textbf{minimal
+length}. For scenario 1: \textbf{13 actions}, starting with P1, the most urgent.
+
+Finally, an \textbf{independent validator} checks every plan. It is the validator that will detect, in the
+demonstration, that a plan has become obsolete.
+\end{dire}
+\passage{``Oussama will start the demonstration.''}
+
+\begin{memo}{Likely questions for E2 (short answers)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Why the occurs check?} Without it, x and f(x) would be unified into an infinite term.
+        Example from the assignment: RequiresSpecialist(x, Cardiology) and RequiresSpecialist(P1, Cardiology) give
+        \{x/P1\}.
+  \item \textbf{Why both forward chaining and resolution?} The first computes the whole closure once per cycle; the
+        second justifies a specific conclusion with a proof. A test checks that they agree.
+  \item \textbf{Difference between search and planning?} Search chooses a configuration according to a cost; planning
+        chooses an order of actions that respects the preconditions.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== E3
+\clearpage
+\section{E3 · \ETrois{}: data, ML and DL}
+\textbf{Role:} explain all of Block 3 and comment on the predictions during the demonstration.
+\textbf{Speaking time:} \(\approx\) 5 min + demonstration comments. \textbf{Slides:} 7--10, 16.
+
+\slide{7}{Simulated data}{1 min 30}
+\begin{dire}
+Thank you. There is no public dataset that gives, for the same patients, a snapshot, a series of measurements and
+four risk classes. So we wrote a \textbf{reproducible generator}: \textbf{6,000 patients} simulated with seed 42, of
+which 4,800 for training and 1,200 for testing. Only \textbf{6.5 \%} are critical: the imbalance is deliberate, as in
+reality.
+
+In the model, a hidden condition determines which vital signs deviate, and severity evolves over time: improvement,
+stability or deterioration. The label depends on the projected severity, and therefore on the \textbf{trend}. We
+added imperfections: missing values, noise variables and label noise.
+
+The two numbers on the right are essential: even an oracle that knows the hidden variables tops out at an F1 of
+\textbf{0.636} without the trend, and reaches \textbf{0.889} with it. That is what makes the complementarity between
+ML and DL measurable. We acknowledge the limitations: the models recover the generator's rules, and no medical
+conclusion is possible.
+\end{dire}
+
+\slide{8}{ML: calibrated random forest}{1 min 30}
+\begin{dire}
+We compared five models with \textbf{five-fold cross-validation}; the test set was only used at the end. The
+\textbf{random forest} is the best: macro F1 of 0.544 on the test set before calibration. A permutation test discarded
+two useless variables, arrival time and weight, as expected.
+
+We then calibrate the probabilities with isotonic regression: the expected calibration error goes from 0.080 to
+\textbf{0.026}, and the macro F1 reaches \textbf{0.560}, close to the ceiling of 0.636. Calibration is essential,
+because the KB compares these probabilities with thresholds.
+
+We also show what does not work: calibration lowers Critical recall from 0.359 to 0.308, and on deteriorating patients
+the F1 is only \textbf{0.344}. The ML model is therefore one piece of evidence among others, never the only safeguard.
+\end{dire}
+
+\slide{9}{DL: a GRU that sees the trend}{1 min 15}
+\begin{dire}
+This is where deep learning comes in. The \textbf{GRU} reads the sequence of measurements: it sees the trend. On the
+same test set of 1,200 patients, its macro F1 is \textbf{0.763}, versus 0.560 for ML. On deteriorating patients, the
+ones for whom an early warning matters, it goes from \textbf{0.344 to 0.706}.
+
+The ``Trend'' bar is an honest baseline: a logistic regression on hand-computed slopes reaches 0.633. The GRU does
+better, but part of the gain simply comes from the trend.
+
+The network is small: 32 units, about 5,000 parameters. During training, we randomly truncate the sequences, which
+lets it predict from four measurements. It is calibrated with temperature scaling, and its recall on critical patients
+is \textbf{0.872}, versus 0.308 for ML.
+\end{dire}
+
+\slide{10}{GRU versus LSTM}{45 s}
+\begin{dire}
+With seed 42 alone, the LSTM looked slightly better. So we reran both models with \textbf{five seeds}. The GRU gets
+\textbf{0.765} on average, with a standard deviation of 0.003; the LSTM 0.755, with 0.012. The GRU is slightly better,
+\textbf{four times more stable}, and has 20 \% fewer parameters. The gap remains small: we chose it for its
+stability.
+\end{dire}
+\passage{``Yassine will now present the search.''}
+
+\subsection{During the demonstration (E1 drives, E3 comments)}
+\textbf{Scenario 1, ML/DL predictions tab} (20 s):
+\begin{dire}
+The DL model sees the sequence: DL\_Risk(P1, Critical, \textbf{0.99}). The ML model sees the snapshot: ML\_Risk(P1,
+Critical, \textbf{0.89}). These are \textbf{evidence}, not decisions: the KB decides.
+\end{dire}
+
+\textbf{Scenario 3, deterioration of P1} (1 min 30, following E1's clicks):
+\begin{dire}
+At first, P1 is stable: medium risk, emergency bed and physician.
+
+\textbf{t1}: the ML model gives High at 0.52, with chest pain. Rule L07 from the assignment triggers urgent evaluation
+and the cardiologist: the agent replans.
+
+\textbf{t2}: the DL model goes to \textbf{0.96}, above 0.7: CriticalRisk, then RequiresICU. The plan starts by
+releasing the emergency bed, VacateBed, then reserves the ICU.
+
+\textbf{t3}: the ML model reaches 0.78. The requirements are unchanged, so the agent continues its plan.
+
+Remember: the DL model triggered the ICU one measurement before the ML model, but it was the ML model that had
+triggered the urgent evaluation. \textbf{Neither is enough on its own.}
+\end{dire}
+
+\slide{16}{Scenario 3 recap (if time allows)}{30 s}
+\begin{dire}
+On this chart taken from the real log: the blue DL curve crosses the 0.7 threshold at t2; the orange ML curve only
+crosses it at t3. Then, from t3 to t5, new facts arrive but the requirements do not change: the plan continues
+without replanning.
+\end{dire}
+\passage{``Oussama will conclude.''}
+
+\begin{memo}{Likely questions for E3 (short answers)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Why simulated data?} No public dataset has snapshots, series and 4 classes for the same patients;
+        MIMIC and eICU require credentialing. Main limitation: circularity, which we state.
+  \item \textbf{Why the forest and not logistic regression (Critical recall 0.615)?} Best cross-validated macro F1
+        (0.524 ± 0.014), a criterion fixed before the test; critical recall is also ensured by the DL model (0.872).
+  \item \textbf{Why not a Transformer?} 8 time steps and 4,800 sequences: oversized, risk of overfitting.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== E4
+\clearpage
+\section{E4 · \EQuatre{}: search and experiments}
+\textbf{Role:} explain allocation by search and the sensitivity experiment.
+\textbf{Speaking time:} \(\approx\) 2 min 30. \textbf{Slides:} 11--12.
+
+\slide{11}{Optimal allocation with UCS and A*}{1 min 30}
+\begin{dire}
+Thank you. Once the KB has deduced each patient's requirements, we must decide \textbf{who gets which resource}.
+That is Block 4, formulated as a state-space search.
+
+A state is a pair \textbf{(k, U)}: the first k patients are decided, and U is the set of resources already committed.
+An action chooses an option for the next patient: the ideal resource, a degraded substitute, or ``unserved'', which
+is penalised. The goal is reached when all patients are decided; conflicts are impossible by construction.
+
+We compare UCS and A*. The A* heuristic is the sum, over each remaining patient, of their minimum cost if they were
+\textbf{alone} with the free resources. We relax the conflicts between patients, so it never overestimates: it is
+\textbf{admissible}. It is also \textbf{consistent}, because as U grows, the options can only shrink.
+
+On the chart, A* expands \textbf{31 \% fewer states}, with the same optimal cost on \textbf{80 instances out of 80}.
+To be honest, it is slower in wall-clock time, because computing h is expensive. Another experiment changed our
+design: with weights that were too close, the optimum sacrificed a critical patient; that is why the weights are
+lexicographic.
+\end{dire}
+
+\slide{12}{Sensitivity to the confidence threshold}{1 min}
+\begin{dire}
+Last experiment: the sensitivity to the threshold τ of rules L01 and L02, the ones that turn a prediction into
+CriticalRisk. We varied τ from 0.5 to 0.9 on the 1,200 test patients.
+
+It is a \textbf{real trade-off}. When τ goes down, we detect more critical patients, with a recall of \textbf{0.885}
+at τ = 0.5, but we occupy more ICU beds: precision drops to 0.734. At τ = 0.9, precision rises to 0.927, but recall
+drops to 0.487. Our value, \textbf{0.7}, was fixed a priori: recall \textbf{0.808}, precision \textbf{0.851}.
+
+The orange curve shows that ML evidence alone is not enough, and the rules alone send only \textbf{4 patients} to the
+ICU: fusion is essential. We did not choose τ on the test set, because that would be information leakage; it should
+be tuned on a validation set or set by an expert.
+\end{dire}
+\passage{``Wissem will present the planning.''}
+
+\begin{memo}{Numbers to know by heart}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+A* versus UCS & −31 \% expanded states; same optimal cost on 80/80 instances (3 to 10 patients, 10 seeds per size) \\
+Greedy & suboptimal on 10 to 40 \% of instances with a weight ratio of 3; optimal with lexicographic weights \\
+τ = 0.7 & recall 0.808, precision 0.851; τ = 0.5: 0.885 and 0.734; τ = 0.9: 0.487 and 0.927 \\
+Rules alone & 4 patients detected (recall 0.038) \\
+\end{tabularx}
+\end{memo}
+
+\begin{memo}{Likely questions for E4 (short answers)}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Prove admissibility.} Any real completion pays at least the minimum cost of each patient, because it
+        must also respect conflicts; h relaxes these conflicts, so it never overestimates. Consistency: U grows along a
+        path, the options shrink and the minima increase, hence h(n) ≤ c(n, n') + h(n').
+  \item \textbf{A* is slower: what is it for?} Fewer states, but h is expensive to compute. On larger instances, the
+        reduction in nodes eventually wins. Static A*, in O(1), shows the other extreme: poorly informed, it expands
+        almost no fewer states.
+  \item \textbf{Why is critical coverage not a hard constraint?} With two critical patients and one ICU bed, the problem
+        would become unsolvable. It goes through the cost, and shortfalls are reported as violations.
+  \item \textbf{And for a whole hospital?} Integer linear programming, or weighted A* with a suboptimality bound w. Our
+        experiments deliberately stop at 10 patients.
+\end{itemize}
+\end{memo}
+
+% ======================================================================== shared
+\clearpage
+\section{For everyone: the day before and the day itself}
+\begin{itemize}
+  \item \textbf{The day before}: \texttt{source .venv/bin/activate \&\& pytest -q} must show \textbf{111 passed}. Open
+        \texttt{docs/presentation/defense.html} on the defense computer, check full screen (F) and speaker view (S).
+  \item \textbf{10 minutes before}: run \texttt{streamlit run emergency\_agent/interface/streamlit\_app.py}, open the
+        tab (first load \(\approx\) 10 s), turn off notifications, open a second terminal for plan B.
+  \item \textbf{Rehearsal}: at least one complete timed rehearsal, with the handovers.
+  \item \textbf{During the questions}: the owner of the part answers; the others only add something if asked. If you
+        do not know: ``I don't want to give a number at random; I can check it in the code.''
+  \item \textbf{Phrases to avoid}: ``the system diagnoses'', ``the model treats'', or any approximate number. Say
+        instead ``the system estimates a simulated risk'' and ``decision support''.
+\end{itemize}
+
+\end{document}

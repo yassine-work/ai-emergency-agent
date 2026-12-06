@@ -107,9 +107,9 @@ def _to_allocation(problem: AllocationProblem, goal: State, parent: dict[State, 
         assignments[pid] = list(opt.resources)
         if opt.unmet:
             deferred.append(pid)
-            violations.append(f"{pid} ({req.priority.value}) : besoin(s) non satisfait(s) : {', '.join(opt.unmet)}")
+            violations.append(f"{pid} ({req.priority.value}): unmet need(s): {', '.join(opt.unmet)}")
         if opt.degraded:
             degraded.append(pid)
-        violations.extend(f"{pid} : {n}" for n in opt.notes)
+        violations.extend(f"{pid}: {n}" for n in opt.notes)
     return Allocation(algorithm=algorithm, assignments=assignments, deferred=deferred, degraded=degraded,
                       cost=round(cost, 4), violations=violations, stats=stats)

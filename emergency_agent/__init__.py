@@ -7,12 +7,7 @@ inside one agent loop. It is an educational decision-support prototype.
 
 __version__ = "0.1.0"
 
-DISCLAIMER_FR: str = (
-    "Simulation pédagogique d'aide à la décision. Ce système ne fournit aucun "
-    "diagnostic médical ni aucune recommandation de traitement réels. Les données "
-    "patients sont simulées."
-)
-DISCLAIMER_EN: str = (
-    "Educational decision-support simulation. This system does not provide real "
-    "medical diagnosis or treatment recommendations. Patient data are simulated."
+DISCLAIMER: str = (
+    "Educational decision-support simulation. This system provides no real medical "
+    "diagnosis and no real treatment recommendation. All patient data are simulated."
 )

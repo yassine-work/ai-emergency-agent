@@ -245,9 +245,9 @@ def run(out_dir: Path = OUT_DIR, cfg: TrainConfig | None = None) -> dict[str, An
                                     indent=2) + "\n")
     report["model_version"] = version
     (out_dir / "dl_report.json").write_text(json.dumps(report, indent=2) + "\n")
-    plot_confusion(gru["confusion_matrix"], "DL (GRU, calibré) – test", out_dir / "dl_confusion.png")
+    plot_confusion(gru["confusion_matrix"], "DL (GRU, calibrated) – test", out_dir / "dl_confusion.png")
     logits = predict_logits(model, X[test_idx], full)
-    plot_reliability({"GRU non calibré": (y[test_idx], softmax(logits, 1.0)), "GRU calibré (T)": (y[test_idx], proba)},
+    plot_reliability({"GRU uncalibrated": (y[test_idx], softmax(logits, 1.0)), "GRU calibrated (T)": (y[test_idx], proba)},
                      out_dir / "dl_reliability.png")
     _plot_learning_curve(out_dir)
     return report
@@ -262,9 +262,9 @@ def _plot_learning_curve(out_dir: Path) -> None:
     fig, ax1 = plt.subplots(figsize=(5, 3.4))
     for cell, style in (("gru", "-"), ("lstm", "--")):
         h = json.loads((out_dir / f"{cell}_history.json").read_text())
-        ax1.plot([e["epoch"] for e in h], [e["val_macro_f1"] for e in h], style, label=f"{cell.upper()} F1 macro (val)")
-    ax1.set_xlabel("Époque")
-    ax1.set_ylabel("F1 macro (validation)")
+        ax1.plot([e["epoch"] for e in h], [e["val_macro_f1"] for e in h], style, label=f"{cell.upper()} macro F1 (val)")
+    ax1.set_xlabel("Epoch")
+    ax1.set_ylabel("Macro F1 (validation)")
     ax1.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(out_dir / "dl_learning_curve.png", dpi=160)

@@ -1,6 +1,6 @@
 {
   "name": "s3_p1_deterioration",
-  "description": "Scénario dynamique : P1 (72 ans, douleur thoracique) arrive avec trois mesures stables. Les cinq mesures du tableau de l'énoncé arrivent ensuite une à une (dégradation progressive, puis dyspnée). À chaque mesure, les modèles ML/DL sont réévalués, la KB est mise à jour et l'agent replanifie si les besoins en ressources changent.",
+  "description": "Dynamic scenario: P1 (72 y/o, chest pain) arrives with three stable measurements. The five measurements from the assignment's table then arrive one by one (progressive deterioration, then shortness of breath). At each measurement, the ML/DL models are re-evaluated, the KB is updated and the agent replans if the resource requirements change.",
   "initial_state": {
     "time": 0,
     "patients": [
@@ -173,7 +173,7 @@
   "events": [
     {
       "time": 1,
-      "description": "Nouvelle mesure de P1 (ligne t1 du tableau de l'énoncé)",
+      "description": "New measurement for P1 (row t1 of the assignment's table)",
       "type": "vitals_update",
       "patient_id": "P1",
       "record": {
@@ -188,7 +188,7 @@
     },
     {
       "time": 2,
-      "description": "Nouvelle mesure de P1 (ligne t2 du tableau de l'énoncé)",
+      "description": "New measurement for P1 (row t2 of the assignment's table)",
       "type": "vitals_update",
       "patient_id": "P1",
       "record": {
@@ -203,7 +203,7 @@
     },
     {
       "time": 3,
-      "description": "Nouvelle mesure de P1 (ligne t3 du tableau de l'énoncé)",
+      "description": "New measurement for P1 (row t3 of the assignment's table)",
       "type": "vitals_update",
       "patient_id": "P1",
       "record": {
@@ -218,7 +218,7 @@
     },
     {
       "time": 4,
-      "description": "Nouvelle mesure de P1 (ligne t4 du tableau de l'énoncé) et apparition d'une dyspnée",
+      "description": "New measurement for P1 (row t4 of the assignment's table) and onset of shortness of breath",
       "type": "vitals_update",
       "patient_id": "P1",
       "record": {
@@ -235,7 +235,7 @@
     },
     {
       "time": 5,
-      "description": "Nouvelle mesure de P1 (ligne t5 du tableau de l'énoncé)",
+      "description": "New measurement for P1 (row t5 of the assignment's table)",
       "type": "vitals_update",
       "patient_id": "P1",
       "record": {

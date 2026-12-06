@@ -15,7 +15,7 @@ needs_models = pytest.mark.skipif(not (ML_PATH.exists() and DL_PATH.exists()), r
 def test_cli_facts(capsys) -> None:
     main(["facts", str(SCENARIOS_DIR / "s1_reference.json")])
     out = capsys.readouterr().out
-    assert "Simulation pédagogique" in out and "OxygenSaturation(P1,88)" in out
+    assert "Educational decision-support simulation" in out and "OxygenSaturation(P1,88)" in out
 
 
 def test_cli_rejects_invalid_json(tmp_path) -> None:
@@ -30,8 +30,8 @@ def test_cli_rejects_invalid_json(tmp_path) -> None:
 def test_cli_prove(capsys) -> None:
     main(["prove", str(SCENARIOS_DIR / "s1_reference.json"), "RequiresICU(P1)"])
     out = capsys.readouterr().out
-    assert "□" in out and "Conclusion : la KB implique RequiresICU(P1)" in out
-    assert "Explication par chaînage avant" in out and "[règle R20" in out
+    assert "□" in out and "Conclusion: the KB entails RequiresICU(P1)" in out
+    assert "Explanation by forward chaining" in out and "[rule R20" in out
 
 
 @needs_models
@@ -41,12 +41,12 @@ def test_streamlit_app_loads_and_reacts_to_icu_failure() -> None:
     at = AppTest.from_file(str(ROOT_DIR / "emergency_agent/interface/streamlit_app.py"), default_timeout=120)
     at.run()
     assert not at.exception
-    assert any("Simulation pédagogique" in w.value for w in at.warning)
+    assert any("Educational decision-support simulation" in w.value for w in at.warning)
     # Mark ICU1 out of service through the form
-    form_select = [s for s in at.selectbox if s.label == "Ressource"][0]
+    form_select = [s for s in at.selectbox if s.label == "Resource"][0]
     form_select.set_value("ICU1")
-    [r for r in at.radio if r.label == "État"][0].set_value("hors service")
-    [b for b in at.button if b.label == "Appliquer"][0].click()
+    [r for r in at.radio if r.label == "Status"][0].set_value("out of service")
+    [b for b in at.button if b.label == "Apply"][0].click()
     at.run()
     assert not at.exception
-    assert any("Replanification" in i.value and "ICU1" in i.value for i in at.info)
+    assert any("Replanning" in i.value and "ICU1" in i.value for i in at.info)

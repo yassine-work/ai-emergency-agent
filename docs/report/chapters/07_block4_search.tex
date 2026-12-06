@@ -1,0 +1,160 @@
+% Author: E4
+\chapter{Block 4 -- Search for resource allocation}
+\label{chap:bloc4_recherche}
+
+\section{Formulation}
+
+The requirements deduced by the KB (\texttt{Requirement}) must be served by limited resources. We
+formulate this problem as a state-space search (\texttt{search/problem.py}):
+
+\begin{itemize}
+  \item \textbf{Decision order}: patients are decided one at a time, in a fixed order (decreasing
+  priority, then decreasing waiting time, then identifier). The order only fixes \emph{which} patient
+  is decided next. It forbids no allocation: the cost, not the order, determines who gets a scarce
+  resource.
+  \item \textbf{State} $(k, U)$: the first $k$ patients are decided and $U$ is the set of resources
+  already committed. The future cost depends only on $(k,U)$, so two paths leading there represent
+  the same state (graph search).
+  \item \textbf{Initial state} $(0, \emptyset)$; \textbf{goal test}: $k = n$.
+  \item \textbf{Actions}: give an \emph{option} to patient $k$. For each need, an option chooses a
+  free compatible resource, a \emph{degraded substitute} (ICU need only: emergency bed + monitor, or
+  emergency bed alone) or nothing (``unmet'').
+  \item \textbf{Transition}: $(k, U) \rightarrow (k+1, U \cup \mathit{resources(option)})$. Conflicts
+  are impossible by construction, since a committed resource is no longer offered.
+  \item \textbf{Step cost}: the terms from the objectives table
+  (chapter~\ref{chap:bloc1_environnement}), weighted by the patient's priority.
+\end{itemize}
+
+\paragraph{Why critical coverage is not a hard constraint.} With two critical patients and a single
+ICU bed (scenario~2), a constraint ``every critical requirement must be served'' would make the
+problem unsolvable. Coverage is therefore handled through the cost, and shortfalls are
+\emph{reported} as violations in the \texttt{Allocation}. The agent never hides an unmet requirement.
+
+\paragraph{Symmetry breaking.} Interchangeable resources (same type, same specialty) are offered only
+through their first free member. All distinct allocations remain reachable, but permutations of
+identical beds disappear. Optimality is preserved because interchangeable resources have the same
+cost, \emph{except} when one of them is held by a patient: held resources then form their own class,
+so that continuity of care can be preferred.
+
+\section{Algorithms}
+
+UCS and A* share the same \emph{best-first} graph search engine (\texttt{search/algorithms.py}),
+with a priority queue on $f$ and a closed set.
+\begin{itemize}
+  \item \textbf{UCS}: $f = g$. Optimal because costs are non-negative.
+  \item \textbf{A*} \cite{hart}: $f = g + h$, with the heuristic below.
+  \item \textbf{Static A*}: a less informed variant of $h$, but $O(1)$.
+  \item \textbf{Myopic greedy} (baseline): for each patient in order, take the cheapest option
+  without backtracking. A first ``best-first with $f = h$'' version degenerated (it followed the same
+  choices as A*); we replaced it with this more telling baseline.
+\end{itemize}
+
+\subsection{Heuristic and admissibility proof}
+
+\[
+h(k, U) \;=\; \sum_{i \geq k} \; \min_{o \,\in\, \mathit{Options}_i(U)} \mathit{cost}_i(o)
+\]
+Each remaining patient picks its cheapest option \emph{independently} of the others, among the
+currently free resources.
+
+\begin{proposition}
+$h$ is admissible and consistent.
+\end{proposition}
+\begin{proof}
+\emph{Admissible}: any real completion gives each patient $i \geq k$ an option compatible with $U$
+(and with the other patients' choices). Its cost is therefore at least
+$\min_{o \in \mathit{Options}_i(U)} \mathit{cost}_i(o)$. Summing up, the real remaining cost is at
+least $h(k,U)$: the relaxation only ignores conflicts between the remaining patients.
+
+\emph{Consistent}: consider a transition $(k,U) \rightarrow (k+1,U')$ with option $o^*$, and $U
+\subseteq U'$. On the one hand $\mathit{cost}_k(o^*) \geq \min_o \mathit{cost}_k(o)$. On the other
+hand $\mathit{Options}_i(U') \subseteq \mathit{Options}_i(U)$, so each remaining minimum can only
+increase. Hence $h(k,U) \leq c\big((k,U),(k+1,U')\big) + h(k+1,U')$.
+\end{proof}
+
+The static variant uses $\mathit{Options}_i(\emptyset)$, which contains all the others. It is
+therefore also admissible and consistent, but less informed. A* with a consistent heuristic in graph
+search returns an optimal cost: the tests check that UCS and A* find \emph{the same cost}, that A*
+matches an exhaustive enumeration (brute force) on small instances, and that $h$ numerically
+satisfies admissibility and consistency on random instances.
+
+\section{Experiments}
+
+\texttt{experiments/search\_comparison.py} generates random instances (\texttt{random\_instance},
+scarcity 0.7) of 3 to 10 patients, 10 seeds per size, and compares the four algorithms.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rcccccc}
+\toprule
+ & \multicolumn{2}{c}{UCS} & \multicolumn{2}{c}{A* (dynamic)} & Static A* & Greedy \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$n$ & exp. & ms & exp. & ms & exp. & suboptimal \\
+\midrule
+3 & 8.4 & 0.37 & 3.6 & 0.66 & 8.4 & 0\,\% \\
+5 & 12.2 & 0.26 & 9.5 & 0.99 & 12.2 & 0\,\% \\
+6 & 27.0 & 1.53 & 17.8 & 6.00 & 27.0 & 0\,\% \\
+8 & 47.0 & 2.38 & 29.2 & 17.16 & 47.0 & 0\,\% \\
+10 & 68.6 & 1.80 & 51.1 & 15.11 & 68.6 & 0\,\% \\
+\bottomrule
+\end{tabular}
+\caption{Lexicographic priority weights (1/10/100/1000). Means over 10 instances; ``exp.'' = expanded
+states. UCS and A* reach the same optimal cost on 80/80 instances.}
+\label{tab:search}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{search_scaling.png}
+\caption{Expanded states and time as a function of the number of patients.}
+\end{figure}
+
+\paragraph{An honest reading.} A* expands on average 31\,\% fewer states than UCS (from 9\,\% for
+$n=4$ to 57\,\% for $n=3$), but it is \emph{slower} in wall-clock time: computing $h$ requires
+enumerating the options of every remaining patient at each node. This is the classic trade-off
+between the cost and the quality of a heuristic. Static A*, in $O(1)$, expands practically no fewer
+states than UCS (minima computed on an empty set are too optimistic): a cheap but poorly informed
+heuristic brings almost nothing. At the sizes the agent meets (3 to 4 patients), all three
+algorithms answer within a few milliseconds.
+
+\subsection{Sensitivity to priority weights}
+\label{sec:search-poids}
+
+With lexicographic weights, the greedy algorithm is optimal on all our instances. The reason is
+simple: serving the highest-priority patients first, which is what greedy does, is then always
+optimal. We replayed the experiment with ratio-3 weights (1/3/9/27):
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rcccc}
+\toprule
+$n$ & Greedy suboptimal & Mean gap & Critical needs unserved (A*) & (Greedy) \\
+\midrule
+6 & 20\,\% & 1.68\,\% & 0 & 0 \\
+7 & 20\,\% & 1.26\,\% & 0 & 0 \\
+8 & 40\,\% & 2.25\,\% & 0.4 & 0.1 \\
+10 & 10\,\% & 0.90\,\% & 0.1 & 0.1 \\
+\bottomrule
+\end{tabular}
+\caption{Ablation with ratio-3 weights.}
+\end{table}
+
+Two lessons:
+\begin{enumerate}
+  \item with these weights, greedy is suboptimal on 10 to 40\,\% of the instances. A* guarantees the
+  optimum \emph{whatever the weights}, which is why we prefer it as the general method;
+  \item but the ``ratio 3'' optimum leaves on average 0.4 critical needs unserved for $n=8$: it
+  sacrifices a critical patient to serve several less severe ones. This goes against the objective
+  in the assignment (``prioritise critical patients''). We therefore kept lexicographic weights, so
+  that the search optimum matches the department's priorities. This experiment changed our design.
+\end{enumerate}
+
+\section{Integration}
+The returned allocation contains the assignments, cost, statistics (expanded and generated states,
+time), degraded modes and violations. It is passed to planning and displayed in the interface
+(Search tab, with a button comparing UCS / A* / greedy on the current state).
+
+\section{Limitations}
+The space grows exponentially with the number of patients and resources. Beyond a few dozen
+patients, an integer linear programming formulation or weighted A* would be needed. The allocation
+is also \emph{static}: it does not anticipate future arrivals, which are handled by replanning.

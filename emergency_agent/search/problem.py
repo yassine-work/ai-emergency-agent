@@ -125,7 +125,7 @@ class AllocationProblem:
                 c, note = self._usage(r.id) + self._reassign_penalty(r.id, pid), None
                 if need.specialty is not None and r.specialty != need.specialty:
                     c += w * o.specialty_mismatch_cost
-                    note = f"{r.id} ({r.specialty.value}) au lieu d'un spécialiste {need.specialty.value}"
+                    note = f"{r.id} ({r.specialty.value}) instead of a {need.specialty.value} specialist"
                 elif need.specialty is None and r.specialty is not None and r.specialty.value != "general":
                     c += o.overqualification_cost
                 out.append(_Choice((r.id,), c, note=note))
@@ -140,9 +140,9 @@ class AllocationProblem:
                 for m in monitors:
                     out.append(_Choice((b.id, m.id), base + self._usage(m.id) + self._reassign_penalty(m.id, pid)
                                        + w * o.icu_substitute_with_monitor_cost, degraded=True,
-                                       note=f"lit USI remplacé par {b.id} + {m.id} (mode dégradé)"))
+                                       note=f"ICU bed replaced by {b.id} + {m.id} (degraded mode)"))
                 out.append(_Choice((b.id,), base + w * o.icu_substitute_bed_only_cost, degraded=True,
-                                   note=f"lit USI remplacé par {b.id} sans moniteur (mode dégradé)"))
+                                   note=f"ICU bed replaced by {b.id} without monitor (degraded mode)"))
         return out
 
     def options(self, k: int, used: frozenset[str]) -> list[Option]:

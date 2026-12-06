@@ -1,36 +1,36 @@
-# Répartition du travail : équipe de 4
+# Division of work: team of 4
 
-> **À confirmer avec l'enseignant** : l'énoncé indique « Teams of 5 or 6 students ». L'équipe est passée
-> de 5 à 4 membres ; la répartition ci-dessous remplace celle de la Phase 0.
+> **To be confirmed with the teacher**: the assignment says "Teams of 5 or 6 students". The team went
+> from 5 to 4 members; the split below replaces the one from Phase 0.
 
-Charge estimée en points (≈ 100 au total, ≈ 25 par membre). Chaque membre écrit le chapitre du
-rapport de son périmètre, présente sa partie et prépare ses questions de soutenance
-(`docs/soutenance/questions_reponses.md`).
+Estimated workload in points (≈ 100 in total, ≈ 25 per member). Each member writes the report
+chapter for their scope, presents their part and prepares their defense questions
+(`docs/defense/questions_answers.md`).
 
-| Membre | Périmètre technique | Rôle transverse | ≈ pts |
+| Member | Technical scope | Cross-cutting role | ≈ pts |
 |---|---|---|---|
-| **E1** — Oussama LEJMI | Bloc 1 (état, événements, état → faits, objectifs) + Bloc 6 (orchestrateur) + interface Streamlit/CLI | architecture, contrats, intégration ; **pilote de la démonstration et plan B** | 25 |
-| **E2** — Wissem MEKKI | Bloc 2 (unification, KB, chaînage avant, résolution, règles) + **Bloc 5** (STRIPS, planificateur, validateur, exécution) + fichiers de scénarios | responsable des tests | 27 |
-| **E3** — Raef FAHEM | **Bloc 3 complet** : générateur de données, ML (sélection, comparaison, calibration) et DL (GRU, LSTM, références) | documentation des données | 25 |
-| **E4** — Yassine TRABELSI | Bloc 4 (formulation, UCS, A*, heuristique) + expériences (`search_comparison`, `threshold_sensitivity`) | **slides**, **compilation du rapport** | 23 |
+| **E1** — Oussama LEJMI | Block 1 (state, events, state → facts, objectives) + Block 6 (orchestrator) + Streamlit/CLI interface | architecture, contracts, integration; **runs the demonstration and plan B** | 25 |
+| **E2** — Wissem MEKKI | Block 2 (unification, KB, forward chaining, resolution, rules) + **Block 5** (STRIPS, planner, validator, execution) + scenario files | test lead | 27 |
+| **E3** — Raef FAHEM | **All of Block 3**: data generator, ML (selection, comparison, calibration) and DL (GRU, LSTM, baselines) | data documentation | 25 |
+| **E4** — Yassine TRABELSI | Block 4 (formulation, UCS, A*, heuristic) + experiments (`search_comparison`, `threshold_sensitivity`) | **slides**, **report compilation** | 23 |
 
-## Ce qui a changé par rapport à l'équipe de 5
+## What changed compared with the team of 5
 
-| Ancien périmètre | Avant | Maintenant | Pourquoi |
+| Former scope | Before | Now | Why |
 |---|---|---|---|
-| Bloc 3 DL | E4 | **E3** | le Bloc 3 de l'énoncé (ML + DL) a un seul responsable ; ML et DL partagent les mêmes données |
-| Bloc 4 recherche | E5 | **E4** | – |
-| Bloc 5 planification | E5 | **E2** | STRIPS = faits logiques (préconditions/effets) : continuité naturelle avec le Bloc 2 |
-| Démo minutée, plan B | E4 | **E1** | E1 connaît l'interface et l'orchestrateur |
-| Slides | E4 | **E4** (nouveau E4 = ancien E5) | – |
-| Compilation du rapport | E3 | **E4** | E3 porte maintenant tout le Bloc 3 |
+| Block 3 DL | E4 | **E3** | Block 3 of the assignment (ML + DL) has a single owner; ML and DL share the same data |
+| Block 4 search | E5 | **E4** | – |
+| Block 5 planning | E5 | **E2** | STRIPS = logical facts (preconditions/effects): a natural continuation of Block 2 |
+| Timed demo, plan B | E4 | **E1** | E1 knows the interface and the orchestrator |
+| Slides | E4 | **E4** (new E4 = former E5) | – |
+| Report compilation | E3 | **E4** | E3 now owns all of Block 3 |
 
-## Ordre de passage à la soutenance
+## Speaking order at the defense
 
-E1 (problème, architecture, Bloc 1/6) → E2 (logique) → E3 (données, ML, DL) → E4 (recherche, sensibilité)
-→ E2 (planification) → E1 + E3 (démonstration) → E1 (conclusion). Détail minuté : `docs/soutenance/script_demo.md`.
+E1 (problem, architecture, Blocks 1/6) → E2 (logic) → E3 (data, ML, DL) → E4 (search, sensitivity)
+→ E2 (planning) → E1 + E3 (demonstration) → E1 (conclusion). Timed details: `docs/defense/demo_script.md`.
 
-## Règle de travail Git recommandée
+## Recommended working rule
 
-Chaque membre doit pouvoir réexpliquer chaque ligne de son module : les questions de soutenance sont
-individuelles.
+Each member must be able to re-explain every line of their module: the defense questions are
+individual.

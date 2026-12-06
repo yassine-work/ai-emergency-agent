@@ -75,8 +75,8 @@ def plot_confusion(cm: list[list[int]], title: str, path: Path) -> None:
     ax.imshow(arr, cmap="Blues")
     ax.set_xticks(range(4), CLASS_NAMES)
     ax.set_yticks(range(4), CLASS_NAMES)
-    ax.set_xlabel("Prédit")
-    ax.set_ylabel("Réel")
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Actual")
     ax.set_title(title, fontsize=10)
     for i in range(4):
         for j in range(4):
@@ -96,7 +96,7 @@ def plot_reliability(curves: dict[str, tuple[np.ndarray, np.ndarray]], path: Pat
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(4.2, 3.8))
-    ax.plot([0, 1], [0, 1], "--", color="grey", lw=1, label="calibration parfaite")
+    ax.plot([0, 1], [0, 1], "--", color="grey", lw=1, label="perfect calibration")
     bins = np.linspace(0, 1, n_bins + 1)
     for name, (y, proba) in curves.items():
         conf, pred = proba.max(axis=1), proba.argmax(axis=1)
@@ -107,8 +107,8 @@ def plot_reliability(curves: dict[str, tuple[np.ndarray, np.ndarray]], path: Pat
                 xs.append(conf[m].mean())
                 ys.append((pred[m] == y[m]).mean())
         ax.plot(xs, ys, marker="o", lw=1.5, label=name)
-    ax.set_xlabel("Confiance prédite")
-    ax.set_ylabel("Exactitude observée")
+    ax.set_xlabel("Predicted confidence")
+    ax.set_ylabel("Observed accuracy")
     ax.legend(fontsize=8)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)

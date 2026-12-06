@@ -1,24 +1,24 @@
 ====================================================================================================
-SCÉNARIO s2_new_critical_icu_down
-Scénario dynamique : pendant l'exécution du plan, un second patient critique (P4) arrive, puis le lit USI ICU1 devient indisponible. L'agent doit détecter que son plan est obsolète, raisonner à nouveau, rechercher une nouvelle allocation et replanifier.
-⚠ Simulation pédagogique d'aide à la décision. Ce système ne fournit aucun diagnostic médical ni aucune recommandation de traitement réels. Les données patients sont simulées.
+SCENARIO s2_new_critical_icu_down
+Dynamic scenario: while the plan is being executed, a second critical patient (P4) arrives, then ICU bed ICU1 becomes unavailable. The agent must detect that its plan is obsolete, reason again, search for a new allocation and replan.
+⚠ Educational decision-support simulation. This system provides no real medical diagnosis and no real treatment recommendation. All patient data are simulated.
 ====================================================================================================
-[ÉTAT INITIAL t=0]
-  P1 : 72 ans, FC 125, TAS 90, SpO2 88 %, T 39.0 °C, FR 26, symptômes ['chest_pain', 'shortness_of_breath'], 4 mesure(s)
-  P2 : 45 ans, FC 93, TAS 125, SpO2 97 %, T 38.4 °C, FR 17, symptômes ['fever', 'cough'], 3 mesure(s)
-  P3 : 30 ans, FC 85, TAS 119, SpO2 99 %, T 37.0 °C, FR 15, symptômes ['abdominal_pain'], 3 mesure(s)
-  Ressources : D1(doctor/cardiology), D2(doctor/general), N1(nurse), N2(nurse), ER1(er_bed), ER2(er_bed), ICU1(icu_bed), EX1(exam_room), MON1(monitor)
+[INITIAL STATE t=0]
+  P1: 72 y/o, HR 125, SBP 90, SpO2 88 %, T 39.0 °C, RR 26, symptoms ['chest_pain', 'shortness_of_breath'], 4 measurement(s)
+  P2: 45 y/o, HR 93, SBP 125, SpO2 97 %, T 38.4 °C, RR 17, symptoms ['fever', 'cough'], 3 measurement(s)
+  P3: 30 y/o, HR 85, SBP 119, SpO2 99 %, T 37.0 °C, RR 15, symptoms ['abdominal_pain'], 3 measurement(s)
+  Resources: D1(doctor/cardiology), D2(doctor/general), N1(nurse), N2(nurse), ER1(er_bed), ER2(er_bed), ICU1(icu_bed), EX1(exam_room), MON1(monitor)
 ----------------------------------------------------------------------------------------------------
-[CYCLE DE DÉLIBÉRATION 1 | t=0]  décision initiale
-[APPRENTISSAGE] preuves produites par les modèles et insérées dans la KB :
-  [DL] prédiction : DL_Risk(P1,Critical,0.99)   (distribution L=0.00 M=0.00 H=0.01 C=0.99)
-  [ML] prédiction : ML_Risk(P1,Critical,0.89)   (distribution L=0.00 M=0.00 H=0.11 C=0.89)
-  [DL] prédiction : DL_Risk(P2,Low,0.71)   (distribution L=0.71 M=0.27 H=0.01 C=0.00)
-  [ML] prédiction : ML_Risk(P2,Low,0.42)   (distribution L=0.42 M=0.38 H=0.15 C=0.04)
-  [DL] prédiction : DL_Risk(P3,Low,0.93)   (distribution L=0.93 M=0.07 H=0.00 C=0.00)
-  [ML] prédiction : ML_Risk(P3,Low,0.85)   (distribution L=0.85 M=0.14 H=0.01 C=0.00)
-[KB] faits de base : {'ml': 3, 'dl': 3, 'perception': 56} ; faits dérivés : 23 ; règles : 34
-[DÉDUCTION] chaînage avant (extraits : conclusions clés, règle, prémisses, substitution) :
+[DELIBERATION CYCLE 1 | t=0]  initial decision
+[LEARNING] evidence produced by the models and inserted into the KB:
+  [DL] prediction: DL_Risk(P1,Critical,0.99)   (distribution L=0.00 M=0.00 H=0.01 C=0.99)
+  [ML] prediction: ML_Risk(P1,Critical,0.89)   (distribution L=0.00 M=0.00 H=0.11 C=0.89)
+  [DL] prediction: DL_Risk(P2,Low,0.71)   (distribution L=0.71 M=0.27 H=0.01 C=0.00)
+  [ML] prediction: ML_Risk(P2,Low,0.42)   (distribution L=0.42 M=0.38 H=0.15 C=0.04)
+  [DL] prediction: DL_Risk(P3,Low,0.93)   (distribution L=0.93 M=0.07 H=0.00 C=0.00)
+  [ML] prediction: ML_Risk(P3,Low,0.85)   (distribution L=0.85 M=0.14 H=0.01 C=0.00)
+[KB] base facts: {'ml': 3, 'dl': 3, 'perception': 56}; derived facts: 23; rules: 34
+[DEDUCTION] forward chaining (excerpts: key conclusions, rule, premises, substitution):
   [R01] SystolicBP(P1,90) ∧ LessEq(90,90) ⊢ LowBloodPressure(P1)   θ={v/90, x/P1}
   [R02] OxygenSaturation(P1,88) ∧ Less(88,92) ⊢ Hypoxemia(P1)   θ={v/88, x/P1}
   [L01] DL_Risk(P1,Critical,0.99) ∧ GreaterEq(0.99,0.7) ⊢ CriticalRisk(P1)   θ={p/0.99, x/P1}
@@ -31,45 +31,45 @@ Scénario dynamique : pendant l'exécution du plan, un second patient critique (
   [R23] MediumRisk(P1) ⊢ RequiresERBed(P1)   θ={x/P1}
   [R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}
   [R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}
-[RÉSOLUTION] preuve par réfutation de RequiresICU(P1) :
-  Requête : RequiresICU(P1)
-  Clauses de la KB (pertinentes) :
-   * C1   DL_Risk(P1,Critical,0.99)                                    [fait]
-     C2   DL_Risk(P2,Low,0.71)                                         [fait]
-     C3   DL_Risk(P3,Low,0.93)                                         [fait]
-     C4   ML_Risk(P1,Critical,0.89)                                    [fait]
-     C5   ML_Risk(P2,Low,0.42)                                         [fait]
-     C6   ML_Risk(P3,Low,0.85)                                         [fait]
-     C7   OxygenSaturation(P1,88)                                      [fait]
-     C8   OxygenSaturation(P2,97)                                      [fait]
-     C9   OxygenSaturation(P3,99)                                      [fait]
-     C10  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [règle R03]
-     C11  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [règle R13]
-   * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [règle L01]
-     C13  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [règle L02]
-   * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [règle R20]
-   * C15  ¬RequiresICU(P1)                                             [négation de la requête]
-  Preuve par réfutation (set-of-support, préférence unitaire) :
+[RESOLUTION] refutation proof of RequiresICU(P1):
+  Query: RequiresICU(P1)
+  KB clauses (relevant):
+   * C1   DL_Risk(P1,Critical,0.99)                                    [fact]
+     C2   DL_Risk(P2,Low,0.71)                                         [fact]
+     C3   DL_Risk(P3,Low,0.93)                                         [fact]
+     C4   ML_Risk(P1,Critical,0.89)                                    [fact]
+     C5   ML_Risk(P2,Low,0.42)                                         [fact]
+     C6   ML_Risk(P3,Low,0.85)                                         [fact]
+     C7   OxygenSaturation(P1,88)                                      [fact]
+     C8   OxygenSaturation(P2,97)                                      [fact]
+     C9   OxygenSaturation(P3,99)                                      [fact]
+     C10  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [rule R03]
+     C11  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [rule R13]
+   * C12  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [rule L01]
+     C13  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [rule L02]
+   * C14  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [rule R20]
+   * C15  ¬RequiresICU(P1)                                             [negated query]
+  Refutation proof (set-of-support, unit preference):
      1. C15 [¬RequiresICU(P1)]  +  C14 [¬CriticalRisk(x) ∨ RequiresICU(x)]
-        sur ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}
-        ⇒ C16 : ¬CriticalRisk(P1)
+        on ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}
+        ⇒ C16: ¬CriticalRisk(P1)
      2. C16 [¬CriticalRisk(P1)]  +  C12 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]
-        sur ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}
-        ⇒ C18 : ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)
+        on ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}
+        ⇒ C18: ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)
      3. C18 [¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)]  +  C1 [DL_Risk(P1,Critical,0.99)]
-        sur ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.99), θ = {p/0.99}
-        prédicat intégré GreaterEq(0.99,0.7) = vrai : littéral ¬GreaterEq(0.99,0.7) supprimé
-        ⇒ C21 : □
-  Conclusion : la KB implique RequiresICU(P1) (4 clauses traitées, 6 résolvantes générées).
-[BESOINS] exigences transmises à la recherche :
-  P1 priorité Critical besoins [icu_bed, doctor:cardiology, nurse]
-  P2 priorité Medium   besoins [er_bed, doctor]
-  P3 priorité Low      besoins [exam_room]
-[RECHERCHE] ASTAR : coût 0.50, 3 états développés, 31 générés, 0.7 ms
+        on ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.99), θ = {p/0.99}
+        built-in predicate GreaterEq(0.99,0.7) = true: literal ¬GreaterEq(0.99,0.7) deleted
+        ⇒ C21: □
+  Conclusion: the KB entails RequiresICU(P1) (4 clauses processed, 6 resolvents generated).
+[REQUIREMENTS] passed on to search:
+  P1 priority Critical needs [icu_bed, doctor:cardiology, nurse]
+  P2 priority Medium   needs [er_bed, doctor]
+  P3 priority Low      needs [exam_room]
+[SEARCH] ASTAR: cost 0.50, 3 states expanded, 31 generated, 0.7 ms
   P1 ← ICU1, D1, N1
   P2 ← ER1, D2
   P3 ← EX1
-[PLANIFICATION] plan VALIDE de 13 actions (13 nœuds développés) :
+[PLANNING] VALID plan of 13 actions (13 nodes expanded):
    1. ReserveICUBed(P1,ICU1)
    2. AssignDoctor(P1,D1)
    3. UrgentEvaluation(P1,D1)
@@ -83,16 +83,16 @@ Scénario dynamique : pendant l'exécution du plan, un second patient critique (
   11. StandardEvaluation(P2,D2)
   12. ReserveExamRoom(P3,EX1)
   13. ExamineInRoom(P3,EX1)
-[EXÉCUTION t=1] ReserveICUBed(P1,ICU1)   (reste 12)
-[EXÉCUTION t=2] AssignDoctor(P1,D1)   (reste 11)
+[EXECUTION t=1] ReserveICUBed(P1,ICU1)   (12 left)
+[EXECUTION t=2] AssignDoctor(P1,D1)   (11 left)
 ----------------------------------------------------------------------------------------------------
-[CHANGEMENT t=2] arrivée du patient P4. Arrivée d'un second patient critique P4
-  [DL] réévaluation ML/DL : DL_Risk(P4,Critical,1.0)   (distribution L=0.00 M=0.00 H=0.00 C=1.00)
-  [ML] réévaluation ML/DL : ML_Risk(P4,Critical,0.89)   (distribution L=0.00 M=0.00 H=0.11 C=0.89)
+[CHANGE t=2] arrival of patient P4. A second critical patient, P4, arrives
+  [DL] ML/DL re-evaluation: DL_Risk(P4,Critical,1.0)   (distribution L=0.00 M=0.00 H=0.00 C=1.00)
+  [ML] ML/DL re-evaluation: ML_Risk(P4,Critical,0.89)   (distribution L=0.00 M=0.00 H=0.11 C=0.89)
 ----------------------------------------------------------------------------------------------------
-[CYCLE DE DÉLIBÉRATION 2 | t=2]  motif : les besoins dérivés par la KB ont changé
-[KB] faits de base : {'ml': 4, 'dl': 4, 'perception': 67} ; faits dérivés : 40 ; règles : 34
-[DÉDUCTION] chaînage avant (extraits : conclusions clés, règle, prémisses, substitution) :
+[DELIBERATION CYCLE 2 | t=2]  trigger: the requirements derived by the KB have changed
+[KB] base facts: {'ml': 4, 'dl': 4, 'perception': 67}; derived facts: 40; rules: 34
+[DEDUCTION] forward chaining (excerpts: key conclusions, rule, premises, substitution):
   [R01] SystolicBP(P1,90) ∧ LessEq(90,90) ⊢ LowBloodPressure(P1)   θ={v/90, x/P1}
   [R01] SystolicBP(P4,82) ∧ LessEq(82,90) ⊢ LowBloodPressure(P4)   θ={v/82, x/P4}
   [R02] OxygenSaturation(P1,88) ∧ Less(88,92) ⊢ Hypoxemia(P1)   θ={v/88, x/P1}
@@ -113,85 +113,85 @@ Scénario dynamique : pendant l'exécution du plan, un second patient critique (
   [R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}
   [R23] MediumRisk(P4) ⊢ RequiresERBed(P4)   θ={x/P4}
   [R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}
-[RÉSOLUTION] preuve par réfutation de RequiresICU(P1) :
-  Requête : RequiresICU(P1)
-  Clauses de la KB (pertinentes) :
-   * C1   DL_Risk(P1,Critical,0.99)                                    [fait]
-     C2   DL_Risk(P2,Low,0.71)                                         [fait]
-     C3   DL_Risk(P3,Low,0.93)                                         [fait]
-     C4   DL_Risk(P4,Critical,1)                                       [fait]
-     C5   ML_Risk(P1,Critical,0.89)                                    [fait]
-     C6   ML_Risk(P2,Low,0.42)                                         [fait]
-     C7   ML_Risk(P3,Low,0.85)                                         [fait]
-     C8   ML_Risk(P4,Critical,0.89)                                    [fait]
-     C9   OxygenSaturation(P1,88)                                      [fait]
-     C10  OxygenSaturation(P2,97)                                      [fait]
-     C11  OxygenSaturation(P3,99)                                      [fait]
-     C12  OxygenSaturation(P4,84)                                      [fait]
-     C13  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [règle R03]
-     C14  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [règle R13]
-   * C15  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [règle L01]
-     C16  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [règle L02]
-   * C17  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [règle R20]
-   * C18  ¬RequiresICU(P1)                                             [négation de la requête]
-  Preuve par réfutation (set-of-support, préférence unitaire) :
+[RESOLUTION] refutation proof of RequiresICU(P1):
+  Query: RequiresICU(P1)
+  KB clauses (relevant):
+   * C1   DL_Risk(P1,Critical,0.99)                                    [fact]
+     C2   DL_Risk(P2,Low,0.71)                                         [fact]
+     C3   DL_Risk(P3,Low,0.93)                                         [fact]
+     C4   DL_Risk(P4,Critical,1)                                       [fact]
+     C5   ML_Risk(P1,Critical,0.89)                                    [fact]
+     C6   ML_Risk(P2,Low,0.42)                                         [fact]
+     C7   ML_Risk(P3,Low,0.85)                                         [fact]
+     C8   ML_Risk(P4,Critical,0.89)                                    [fact]
+     C9   OxygenSaturation(P1,88)                                      [fact]
+     C10  OxygenSaturation(P2,97)                                      [fact]
+     C11  OxygenSaturation(P3,99)                                      [fact]
+     C12  OxygenSaturation(P4,84)                                      [fact]
+     C13  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [rule R03]
+     C14  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [rule R13]
+   * C15  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [rule L01]
+     C16  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [rule L02]
+   * C17  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [rule R20]
+   * C18  ¬RequiresICU(P1)                                             [negated query]
+  Refutation proof (set-of-support, unit preference):
      1. C18 [¬RequiresICU(P1)]  +  C17 [¬CriticalRisk(x) ∨ RequiresICU(x)]
-        sur ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}
-        ⇒ C19 : ¬CriticalRisk(P1)
+        on ¬RequiresICU(P1) / RequiresICU(x), θ = {x/P1}
+        ⇒ C19: ¬CriticalRisk(P1)
      2. C19 [¬CriticalRisk(P1)]  +  C15 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]
-        sur ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}
-        ⇒ C21 : ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)
+        on ¬CriticalRisk(P1) / CriticalRisk(x), θ = {x/P1}
+        ⇒ C21: ¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)
      3. C21 [¬DL_Risk(P1,Critical,p) ∨ ¬GreaterEq(p,0.7)]  +  C1 [DL_Risk(P1,Critical,0.99)]
-        sur ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.99), θ = {p/0.99}
-        prédicat intégré GreaterEq(0.99,0.7) = vrai : littéral ¬GreaterEq(0.99,0.7) supprimé
-        ⇒ C24 : □
-  Conclusion : la KB implique RequiresICU(P1) (4 clauses traitées, 6 résolvantes générées).
-[RÉSOLUTION] preuve par réfutation de RequiresICU(P4) :
-  Requête : RequiresICU(P4)
-  Clauses de la KB (pertinentes) :
-     C1   DL_Risk(P1,Critical,0.99)                                    [fait]
-     C2   DL_Risk(P2,Low,0.71)                                         [fait]
-     C3   DL_Risk(P3,Low,0.93)                                         [fait]
-   * C4   DL_Risk(P4,Critical,1)                                       [fait]
-     C5   ML_Risk(P1,Critical,0.89)                                    [fait]
-     C6   ML_Risk(P2,Low,0.42)                                         [fait]
-     C7   ML_Risk(P3,Low,0.85)                                         [fait]
-     C8   ML_Risk(P4,Critical,0.89)                                    [fait]
-     C9   OxygenSaturation(P1,88)                                      [fait]
-     C10  OxygenSaturation(P2,97)                                      [fait]
-     C11  OxygenSaturation(P3,99)                                      [fait]
-     C12  OxygenSaturation(P4,84)                                      [fait]
-     C13  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [règle R03]
-     C14  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [règle R13]
-   * C15  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [règle L01]
-     C16  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [règle L02]
-   * C17  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [règle R20]
-   * C18  ¬RequiresICU(P4)                                             [négation de la requête]
-  Preuve par réfutation (set-of-support, préférence unitaire) :
+        on ¬DL_Risk(P1,Critical,p) / DL_Risk(P1,Critical,0.99), θ = {p/0.99}
+        built-in predicate GreaterEq(0.99,0.7) = true: literal ¬GreaterEq(0.99,0.7) deleted
+        ⇒ C24: □
+  Conclusion: the KB entails RequiresICU(P1) (4 clauses processed, 6 resolvents generated).
+[RESOLUTION] refutation proof of RequiresICU(P4):
+  Query: RequiresICU(P4)
+  KB clauses (relevant):
+     C1   DL_Risk(P1,Critical,0.99)                                    [fact]
+     C2   DL_Risk(P2,Low,0.71)                                         [fact]
+     C3   DL_Risk(P3,Low,0.93)                                         [fact]
+   * C4   DL_Risk(P4,Critical,1)                                       [fact]
+     C5   ML_Risk(P1,Critical,0.89)                                    [fact]
+     C6   ML_Risk(P2,Low,0.42)                                         [fact]
+     C7   ML_Risk(P3,Low,0.85)                                         [fact]
+     C8   ML_Risk(P4,Critical,0.89)                                    [fact]
+     C9   OxygenSaturation(P1,88)                                      [fact]
+     C10  OxygenSaturation(P2,97)                                      [fact]
+     C11  OxygenSaturation(P3,99)                                      [fact]
+     C12  OxygenSaturation(P4,84)                                      [fact]
+     C13  ¬Less(v,85) ∨ ¬OxygenSaturation(x,v) ∨ SevereHypoxemia(x)    [rule R03]
+     C14  CriticalRisk(x) ∨ ¬SevereHypoxemia(x)                        [rule R13]
+   * C15  CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7) [rule L01]
+     C16  CriticalRisk(x) ∨ ¬GreaterEq(p,0.7) ∨ ¬ML_Risk(x,Critical,p) [rule L02]
+   * C17  ¬CriticalRisk(x) ∨ RequiresICU(x)                            [rule R20]
+   * C18  ¬RequiresICU(P4)                                             [negated query]
+  Refutation proof (set-of-support, unit preference):
      1. C18 [¬RequiresICU(P4)]  +  C17 [¬CriticalRisk(x) ∨ RequiresICU(x)]
-        sur ¬RequiresICU(P4) / RequiresICU(x), θ = {x/P4}
-        ⇒ C19 : ¬CriticalRisk(P4)
+        on ¬RequiresICU(P4) / RequiresICU(x), θ = {x/P4}
+        ⇒ C19: ¬CriticalRisk(P4)
      2. C19 [¬CriticalRisk(P4)]  +  C15 [CriticalRisk(x) ∨ ¬DL_Risk(x,Critical,p) ∨ ¬GreaterEq(p,0.7)]
-        sur ¬CriticalRisk(P4) / CriticalRisk(x), θ = {x/P4}
-        ⇒ C21 : ¬DL_Risk(P4,Critical,p) ∨ ¬GreaterEq(p,0.7)
+        on ¬CriticalRisk(P4) / CriticalRisk(x), θ = {x/P4}
+        ⇒ C21: ¬DL_Risk(P4,Critical,p) ∨ ¬GreaterEq(p,0.7)
      3. C21 [¬DL_Risk(P4,Critical,p) ∨ ¬GreaterEq(p,0.7)]  +  C4 [DL_Risk(P4,Critical,1)]
-        sur ¬DL_Risk(P4,Critical,p) / DL_Risk(P4,Critical,1), θ = {p/1}
-        prédicat intégré GreaterEq(1,0.7) = vrai : littéral ¬GreaterEq(1,0.7) supprimé
-        ⇒ C24 : □
-  Conclusion : la KB implique RequiresICU(P4) (4 clauses traitées, 6 résolvantes générées).
-[BESOINS] exigences transmises à la recherche :
-  P1 priorité Critical besoins [icu_bed, doctor:cardiology, nurse]
-  P2 priorité Medium   besoins [er_bed, doctor]
-  P3 priorité Low      besoins [exam_room]
-  P4 priorité Critical besoins [icu_bed, doctor, nurse]
-[RECHERCHE] ASTAR : coût 5120.68, 4 états développés, 41 générés, 2.0 ms
+        on ¬DL_Risk(P4,Critical,p) / DL_Risk(P4,Critical,1), θ = {p/1}
+        built-in predicate GreaterEq(1,0.7) = true: literal ¬GreaterEq(1,0.7) deleted
+        ⇒ C24: □
+  Conclusion: the KB entails RequiresICU(P4) (4 clauses processed, 6 resolvents generated).
+[REQUIREMENTS] passed on to search:
+  P1 priority Critical needs [icu_bed, doctor:cardiology, nurse]
+  P2 priority Medium   needs [er_bed, doctor]
+  P3 priority Low      needs [exam_room]
+  P4 priority Critical needs [icu_bed, doctor, nurse]
+[SEARCH] ASTAR: cost 5120.68, 4 states expanded, 41 generated, 2.0 ms
   P1 ← ICU1, D1, N1
   P4 ← ER1, MON1, D2, N2
   P2 ← ER2
   P3 ← EX1
-  ⚠ P4 : lit USI remplacé par ER1 + MON1 (mode dégradé)
-  ⚠ P2 (Medium) : besoin(s) non satisfait(s) : doctor
-[PLANIFICATION] plan VALIDE de 17 actions (17 nœuds développés) :
+  ⚠ P4: ICU bed replaced by ER1 + MON1 (degraded mode)
+  ⚠ P2 (Medium): unmet need(s): doctor
+[PLANNING] VALID plan of 17 actions (17 nodes expanded):
    1. UrgentEvaluation(P1,D1)
    2. TransferToICU(P1,ICU1)
    3. AssignNurse(P1,N1)
@@ -209,15 +209,15 @@ Scénario dynamique : pendant l'exécution du plan, un second patient critique (
   15. TransferToERBed(P2,ER2)
   16. ReserveExamRoom(P3,EX1)
   17. ExamineInRoom(P3,EX1)
-[EXÉCUTION t=3] UrgentEvaluation(P1,D1)   (reste 16)
-[EXÉCUTION t=4] TransferToICU(P1,ICU1)   (reste 15)
+[EXECUTION t=3] UrgentEvaluation(P1,D1)   (16 left)
+[EXECUTION t=4] TransferToICU(P1,ICU1)   (15 left)
 ----------------------------------------------------------------------------------------------------
-[CHANGEMENT t=4] ICU1 HORS SERVICE. Le lit USI ICU1 devient indisponible (panne / nettoyage)
-  affectations libérées : ICU1 (de P1)
+[CHANGE t=4] ICU1 OUT OF SERVICE. ICU bed ICU1 becomes unavailable (failure / cleaning)
+  released assignments: ICU1 (from P1)
 ----------------------------------------------------------------------------------------------------
-[CYCLE DE DÉLIBÉRATION 3 | t=4]  motif : ressource(s) modifiée(s) : ICU1 ; plan restant invalide (étape 2 StartICUMonitoring(P1) : précondition(s) non satisfaite(s) : InICU(P1))
-[KB] faits de base : {'ml': 4, 'dl': 4, 'perception': 67} ; faits dérivés : 40 ; règles : 34
-[DÉDUCTION] chaînage avant (extraits : conclusions clés, règle, prémisses, substitution) :
+[DELIBERATION CYCLE 3 | t=4]  trigger: resource(s) changed: ICU1; remaining plan invalid (step 2 StartICUMonitoring(P1): unsatisfied precondition(s): InICU(P1))
+[KB] base facts: {'ml': 4, 'dl': 4, 'perception': 67}; derived facts: 40; rules: 34
+[DEDUCTION] forward chaining (excerpts: key conclusions, rule, premises, substitution):
   [R01] SystolicBP(P1,90) ∧ LessEq(90,90) ⊢ LowBloodPressure(P1)   θ={v/90, x/P1}
   [R01] SystolicBP(P4,82) ∧ LessEq(82,90) ⊢ LowBloodPressure(P4)   θ={v/82, x/P4}
   [R02] OxygenSaturation(P1,88) ∧ Less(88,92) ⊢ Hypoxemia(P1)   θ={v/88, x/P1}
@@ -238,22 +238,22 @@ Scénario dynamique : pendant l'exécution du plan, un second patient critique (
   [R23] MediumRisk(P2) ⊢ RequiresERBed(P2)   θ={x/P2}
   [R23] MediumRisk(P4) ⊢ RequiresERBed(P4)   θ={x/P4}
   [R26] ChestPain(P1) ∧ RequiresUrgentEvaluation(P1) ⊢ RequiresSpecialist(P1,Cardiology)   θ={x/P1}
-[RÉSOLUTION] RequiresICU(P1) : prouvé (même réfutation qu'au cycle précédent, 3 étapes)
-[RÉSOLUTION] RequiresICU(P4) : prouvé (même réfutation qu'au cycle précédent, 3 étapes)
-[BESOINS] exigences transmises à la recherche :
-  P1 priorité Critical besoins [icu_bed, doctor:cardiology, nurse]
-  P2 priorité Medium   besoins [er_bed, doctor]
-  P3 priorité Low      besoins [exam_room]
-  P4 priorité Critical besoins [icu_bed, doctor, nurse]
-[RECHERCHE] ASTAR : coût 13280.42, 5 états développés, 42 générés, 1.9 ms
+[RESOLUTION] RequiresICU(P1): proven (same refutation as in the previous cycle, 3 steps)
+[RESOLUTION] RequiresICU(P4): proven (same refutation as in the previous cycle, 3 steps)
+[REQUIREMENTS] passed on to search:
+  P1 priority Critical needs [icu_bed, doctor:cardiology, nurse]
+  P2 priority Medium   needs [er_bed, doctor]
+  P3 priority Low      needs [exam_room]
+  P4 priority Critical needs [icu_bed, doctor, nurse]
+[SEARCH] ASTAR: cost 13280.42, 5 states expanded, 42 generated, 1.4 ms
   P1 ← ER1, MON1, D1, N1
   P4 ← ER2, D2, N2
-  P2 ← (aucune ressource)
+  P2 ← (no resource)
   P3 ← EX1
-  ⚠ P1 : lit USI remplacé par ER1 + MON1 (mode dégradé)
-  ⚠ P4 : lit USI remplacé par ER2 sans moniteur (mode dégradé)
-  ⚠ P2 (Medium) : besoin(s) non satisfait(s) : er_bed, doctor
-[PLANIFICATION] plan VALIDE de 13 actions (13 nœuds développés) :
+  ⚠ P1: ICU bed replaced by ER1 + MON1 (degraded mode)
+  ⚠ P4: ICU bed replaced by ER2 without monitor (degraded mode)
+  ⚠ P2 (Medium): unmet need(s): er_bed, doctor
+[PLANNING] VALID plan of 13 actions (13 nodes expanded):
    1. ReserveERBed(P1,ER1)
    2. TransferToERBed(P1,ER1)
    3. ReserveMonitor(P1,MON1)
@@ -267,23 +267,23 @@ Scénario dynamique : pendant l'exécution du plan, un second patient critique (
   11. AssignNurse(P4,N2)
   12. ReserveExamRoom(P3,EX1)
   13. ExamineInRoom(P3,EX1)
-[EXÉCUTION t=5] ReserveERBed(P1,ER1)   (reste 12)
-[EXÉCUTION t=6] TransferToERBed(P1,ER1)   (reste 11)
-[EXÉCUTION t=7] ReserveMonitor(P1,MON1)   (reste 10)
-[EXÉCUTION t=8] StartMonitoring(P1,MON1)   (reste 9)
-[EXÉCUTION t=9] Reevaluate(P1,D1)   (reste 8)
-[EXÉCUTION t=10] AssignNurse(P1,N1)   (reste 7)
-[EXÉCUTION t=11] ReserveERBed(P4,ER2)   (reste 6)
-[EXÉCUTION t=12] TransferToERBed(P4,ER2)   (reste 5)
-[EXÉCUTION t=13] AssignDoctor(P4,D2)   (reste 4)
-[EXÉCUTION t=14] UrgentEvaluation(P4,D2)   (reste 3)
-[EXÉCUTION t=15] AssignNurse(P4,N2)   (reste 2)
-[EXÉCUTION t=16] ReserveExamRoom(P3,EX1)   (reste 1)
-[EXÉCUTION t=17] ExamineInRoom(P3,EX1)   (reste 0)
+[EXECUTION t=5] ReserveERBed(P1,ER1)   (12 left)
+[EXECUTION t=6] TransferToERBed(P1,ER1)   (11 left)
+[EXECUTION t=7] ReserveMonitor(P1,MON1)   (10 left)
+[EXECUTION t=8] StartMonitoring(P1,MON1)   (9 left)
+[EXECUTION t=9] Reevaluate(P1,D1)   (8 left)
+[EXECUTION t=10] AssignNurse(P1,N1)   (7 left)
+[EXECUTION t=11] ReserveERBed(P4,ER2)   (6 left)
+[EXECUTION t=12] TransferToERBed(P4,ER2)   (5 left)
+[EXECUTION t=13] AssignDoctor(P4,D2)   (4 left)
+[EXECUTION t=14] UrgentEvaluation(P4,D2)   (3 left)
+[EXECUTION t=15] AssignNurse(P4,N2)   (2 left)
+[EXECUTION t=16] ReserveExamRoom(P3,EX1)   (1 left)
+[EXECUTION t=17] ExamineInRoom(P3,EX1)   (0 left)
 ====================================================================================================
-[BILAN t=17] 3 cycle(s) de délibération, 17 actions exécutées
-  P1 : statut under_treatment, ressources ['D1', 'ER1', 'MON1', 'N1'], soins réalisés ['Evaluated', 'Monitored', 'Reevaluated']
-  P2 : statut waiting, ressources [], soins réalisés []
-  P3 : statut waiting, ressources ['EX1'], soins réalisés ['Examined']
-  P4 : statut under_treatment, ressources ['ER2', 'D2', 'N2'], soins réalisés ['Evaluated']
+[SUMMARY t=17] 3 deliberation cycle(s), 17 actions executed
+  P1: status under_treatment, resources ['D1', 'ER1', 'MON1', 'N1'], care delivered ['Evaluated', 'Monitored', 'Reevaluated']
+  P2: status waiting, resources [], care delivered []
+  P3: status waiting, resources ['EX1'], care delivered ['Examined']
+  P4: status under_treatment, resources ['ER2', 'D2', 'N2'], care delivered ['Evaluated']
 ====================================================================================================

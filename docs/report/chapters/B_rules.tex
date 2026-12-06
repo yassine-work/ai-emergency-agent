@@ -1,0 +1,49 @@
+% Generated from emergency_agent/logic/rules.py (do not edit by hand)
+\chapter{Complete rule base}
+\label{chap:regles}
+
+The 34 rules of \texttt{logic/rules.py}, in declaration order. Variables are in lowercase.
+
+{\footnotesize
+\begin{longtable}{lL{9.4cm}L{4.8cm}}
+\toprule
+Id & Rule & Description \\
+\midrule
+\endhead
+R01 & \texttt{SystolicBP(x,v) $\wedge$ LessEq(v,90) $\rightarrow$ LowBloodPressure(x)} & systolic BP ≤ 90 mmHg \\
+R02 & \texttt{OxygenSaturation(x,v) $\wedge$ Less(v,92) $\rightarrow$ Hypoxemia(x)} & SpO2 < 92 \% \\
+R03 & \texttt{OxygenSaturation(x,v) $\wedge$ Less(v,85) $\rightarrow$ SevereHypoxemia(x)} & SpO2 < 85 \% \\
+R04 & \texttt{HeartRate(x,v) $\wedge$ Greater(v,110) $\rightarrow$ Tachycardia(x)} & HR > 110 /min \\
+R05 & \texttt{Temperature(x,v) $\wedge$ GreaterEq(v,38) $\rightarrow$ FebrileState(x)} & temperature ≥ 38 °C \\
+R06 & \texttt{RespiratoryRate(x,v) $\wedge$ GreaterEq(v,25) $\rightarrow$ Tachypnea(x)} & RR ≥ 25 /min \\
+R07 & \texttt{Age(x,a) $\wedge$ GreaterEq(a,65) $\rightarrow$ Elderly(x)} & age ≥ 65 years \\
+R08 & \texttt{HasSymptom(x,ChestPain) $\rightarrow$ ChestPain(x)} & chest pain symptom \\
+R09 & \texttt{HasSymptom(x,ShortnessOfBreath) $\rightarrow$ Dyspnea(x)} & shortness of breath symptom \\
+R10 & \texttt{ChestPain(x) $\wedge$ LowBloodPressure(x) $\rightarrow$ HighRisk(x)} & assignment: chest pain ∧ low BP \\
+R11 & \texttt{Hypoxemia(x) $\wedge$ Dyspnea(x) $\rightarrow$ HighRisk(x)} & hypoxemia with shortness of breath \\
+R13 & \texttt{SevereHypoxemia(x) $\rightarrow$ CriticalRisk(x)} & severe hypoxemia \\
+R14 & \texttt{Tachycardia(x) $\wedge$ Tachypnea(x) $\wedge$ Elderly(x) $\rightarrow$ HighRisk(x)} & elderly patient with high HR and RR \\
+R15 & \texttt{FebrileState(x) $\rightarrow$ MediumRisk(x)} & fever \\
+R16 & \texttt{Tachycardia(x) $\rightarrow$ MediumRisk(x)} & isolated tachycardia \\
+R17 & \texttt{Hypoxemia(x) $\rightarrow$ MediumRisk(x)} & isolated hypoxemia \\
+L01 & \texttt{DL\_Risk(x,Critical,p) $\wedge$ GreaterEq(p,0.7) $\rightarrow$ CriticalRisk(x)} & DL: critical with confidence ≥ 0.7 \\
+L02 & \texttt{ML\_Risk(x,Critical,p) $\wedge$ GreaterEq(p,0.7) $\rightarrow$ CriticalRisk(x)} & ML: critical with confidence ≥ 0.7 \\
+L03 & \texttt{DL\_Risk(x,High,p) $\wedge$ GreaterEq(p,0.6) $\rightarrow$ HighRisk(x)} & DL: high risk with confidence ≥ 0.6 \\
+L04 & \texttt{ML\_Risk(x,High,p) $\wedge$ GreaterEq(p,0.6) $\rightarrow$ HighRisk(x)} & ML: high risk with confidence ≥ 0.6 \\
+L05 & \texttt{ML\_Risk(x,Medium,p) $\wedge$ GreaterEq(p,0.6) $\rightarrow$ MediumRisk(x)} & ML: medium risk with confidence ≥ 0.6 \\
+L06 & \texttt{DL\_Risk(x,Medium,p) $\wedge$ GreaterEq(p,0.6) $\rightarrow$ MediumRisk(x)} & DL: medium risk with confidence ≥ 0.6 \\
+L07 & \texttt{ML\_Risk(x,High,p) $\wedge$ GreaterEq(p,0.5) $\wedge$ ChestPain(x) $\rightarrow$ RequiresUrgentEvaluation(x)} & assignment: high ML prediction combined with chest pain \\
+H01 & \texttt{CriticalRisk(x) $\rightarrow$ HighRisk(x)} & critical implies high \\
+H02 & \texttt{HighRisk(x) $\rightarrow$ MediumRisk(x)} & high implies medium \\
+R12 & \texttt{HighRisk(x) $\rightarrow$ RequiresUrgentEvaluation(x)} & assignment: high risk → urgent evaluation \\
+R20 & \texttt{CriticalRisk(x) $\rightarrow$ RequiresICU(x)} & assignment: critical risk → ICU bed \\
+R21 & \texttt{RequiresUrgentEvaluation(x) $\rightarrow$ RequiresDoctor(x)} & urgent evaluation → physician \\
+R22 & \texttt{MediumRisk(x) $\rightarrow$ RequiresDoctor(x)} & medium risk → physician \\
+R23 & \texttt{MediumRisk(x) $\rightarrow$ RequiresERBed(x)} & medium risk → emergency bed \\
+R24 & \texttt{HighRisk(x) $\rightarrow$ RequiresNurse(x)} & high risk → dedicated nurse \\
+R25 & \texttt{HighRisk(x) $\rightarrow$ RequiresMonitoring(x)} & high risk → monitoring \\
+R26 & \texttt{ChestPain(x) $\wedge$ RequiresUrgentEvaluation(x) $\rightarrow$ RequiresSpecialist(x,Cardiology)} & urgent chest pain → cardiologist \\
+R27 & \texttt{HasSymptom(x,AbdominalPain) $\rightarrow$ RequiresExamination(x)} & abdominal pain → examination room \\
+\bottomrule
+\end{longtable}
+}

@@ -1,0 +1,88 @@
+% Author: E1
+\chapter{Block 6 -- Integration and adaptation}
+\label{chap:bloc6_integration}
+
+\section{The orchestrator}
+
+\texttt{EmergencyAgent} (\texttt{agent/orchestrator.py}) is the only component that knows all the
+others. It holds the state, the KB, both predictors, the current allocation and plan, and the log.
+Its public interface is deliberately minimal:
+
+\begin{itemize}
+  \item \texttt{start()}: first complete cycle (predict, reason, search, plan);
+  \item \texttt{perceive(event)}: apply an event and decide whether to replan;
+  \item \texttt{step()}: execute the next action after checking its preconditions;
+  \item \texttt{run(events)}: replay a scenario (execution and time-stamped events).
+\end{itemize}
+
+\section{Replanning only when necessary}
+
+Replanning at every event would be simple, but costly. Above all, it would be \emph{unstable}:
+assignments would change for no reason, at the expense of continuity of care. After each perception,
+the agent:
+\begin{enumerate}
+  \item re-predicts \emph{only} the patients affected by the event;
+  \item recomputes the KB closure and extracts the requirements;
+  \item computes the replanning triggers (\texttt{\_replan\_reasons}):
+  \begin{itemize}
+    \item the derived requirements have changed;
+    \item a resource has changed state;
+    \item the validator rejects the remaining plan on the current state;
+  \end{itemize}
+  \item if there is no trigger, it writes ``requirements unchanged and remaining plan still valid:
+  continuing the current plan'' in the log, together with any new facts. Otherwise, it reruns search
+  and then planning.
+\end{enumerate}
+
+Scenario~3 illustrates both branches. P1's measurements 4 and 5 change their requirements, which
+leads to replanning. Measurements 6 to 8 add facts (\pred{Hypoxemia(P1)},
+\pred{LowBloodPressure(P1)}) without changing the requirements: the agent continues its plan.
+
+\section{Execution monitoring}
+
+Before each action, \texttt{step()} checks its preconditions against the \emph{real} state. If one is
+missing (for example because a resource was withdrawn between two cycles), the action is \emph{not}
+executed: the agent records this in the log and starts a new deliberation. A test triggers this case
+on purpose. This mechanism is a safety net: in the scenarios, validating the remaining plan at
+perception time already detects the problem.
+
+\section{Continuity of care and reallocation}
+
+When replanning, search starts from the current state: held resources stay with their patient,
+unless reallocation is better despite the reassignment penalty (cost 4). If a resource changes
+patient, the plan starts with \texttt{ReleaseResource} or \texttt{VacateBed}. Care already delivered
+(\pred{Evaluated}\dots) stays in the state and is not repeated.
+
+\section{Traceability}
+
+Each cycle produces a \texttt{DecisionTrace}: time, trigger, predictions, base facts by origin,
+derived facts with their derivations, resolution proofs of the ICU requirements, requirements,
+allocation (with statistics and violations) and plan. The log (\texttt{agent/log.py}) renders them
+as readable text. It shows a proof in full the first
+time, and afterwards only ``same refutation as in the previous cycle'' if it has not changed. The log
+can be viewed in the interface, in the CLI, and in \texttt{results/scenarios/*.log}.
+
+\section{Interfaces}
+
+\begin{itemize}
+  \item \textbf{Streamlit} (\texttt{interface/streamlit\_app.py}). The simulation disclaimer is shown
+  at all times. Six tabs:
+  \begin{itemize}
+    \item state and input;
+    \item ML/DL predictions;
+    \item knowledge base (base and derived facts, resolution query with trace, proof tree);
+    \item search (requirements, allocation, UCS / A* / greedy comparison);
+    \item plan (with preconditions and effects);
+    \item log.
+  \end{itemize}
+  The forms (add a patient, take a resource out of or back into service, new vital signs) build
+  contract objects. Invalid input is rejected with the validation message.
+  \item \textbf{CLI} (\texttt{interface/cli.py}): \texttt{run} (replay a scenario), \texttt{facts}
+  (show the facts), \texttt{prove} (resolution query).
+  \item \textbf{JSON}: the scenarios and all contracts are serialisable. The schemas are in
+  \texttt{docs/schemas/}.
+\end{itemize}
+
+An interface test (Streamlit's \texttt{AppTest}) loads the application and checks that the disclaimer
+is present. It then takes ICU1 out of service \emph{through the form}, and checks that the agent
+displays a replanning triggered by ICU1.

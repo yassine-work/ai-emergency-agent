@@ -1,0 +1,65 @@
+% Author: E4 (compilation), checked by the whole team
+\chapter{Compliance matrix with the assignment}
+\label{chap:conformite}
+
+Each requirement of the assignment is linked to the code that implements it, the test that checks
+it and the section of the report that describes it. Paths are relative to
+\texttt{emergency\_agent/} unless stated otherwise.
+
+{\footnotesize
+\begin{longtable}{L{4.4cm}L{4.8cm}L{4.3cm}L{1.1cm}}
+\toprule
+Requirement of the assignment & Implementation (code) & Test & Section \\
+\midrule
+\endhead
+\multicolumn{4}{l}{\textbf{General}} \\
+Simulation, no real diagnosis & \texttt{DISCLAIMER} shown by the interface, the CLI, the logs; report; slides & \texttt{test\_interface} & title page \\
+No LLM, Python & no language-model dependency (\texttt{requirements.txt}) & -- & \ref{chap:architecture} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Block 1}} \\
+Entities: patients, symptoms, measurements, physicians, nurses, beds, ICU, equipment, assignments, waiting, treatment & \texttt{contracts/domain.py}, \texttt{contracts/enums.py} & \texttt{test\_contracts} & \ref{chap:bloc1_environnement} \\
+Predicates from the assignment (\pred{Patient}, \pred{Age}, \pred{Doctor}, \pred{Type(ICU1,ICU)}\dots) & \texttt{environment/facts.py} & \texttt{test\_environment} & \ref{chap:bloc1_environnement} \\
+State and update (arrival, unavailability, evolution) & \texttt{environment/world.py}, \texttt{contracts/events.py} & \texttt{test\_environment} & \ref{chap:bloc1_environnement} \\
+Agent objectives & \texttt{environment/objectives.py} & \texttt{test\_search} & \ref{chap:bloc1_environnement} \\
+Structured interface converted into facts & \texttt{interface/streamlit\_app.py}, \texttt{interface/cli.py}, JSON scenarios & \texttt{test\_interface} & \ref{chap:bloc6_integration} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Block 2}} \\
+KB of facts and rules & \texttt{logic/kb.py}, \texttt{logic/rules.py} (34 rules) & \texttt{test\_logic} & \ref{chap:bloc2_logique}, \ref{chap:regles} \\
+Rules from the assignment (\pred{HighRisk}, \pred{RequiresUrgentEvaluation}, \pred{RequiresICU}) & R10, R12, R20 & \texttt{test\_logic} & \ref{chap:bloc2_logique} \\
+Derived, not inserted, conclusions & derived facts rejected by \texttt{tell} & \texttt{test\_derived\_facts\_cannot\_be\_told} & \ref{chap:bloc2_logique} \\
+Unification (example \pred{RequiresSpecialist}) & \texttt{logic/unify.py} & \texttt{test\_unification\_*} & \ref{chap:bloc2_logique} \\
+Deduction with traces & \texttt{KnowledgeBase.infer}, \texttt{explain} & \texttt{test\_explain\_*} & \ref{chap:bloc2_logique} \\
+Resolution of \pred{RequiresICU(P1)?} with trace & \texttt{logic/resolution.py} & \texttt{test\_resolution\_*} & \ref{chap:bloc2_logique} \\
+Integration of \pred{DL\_Risk}/\pred{ML\_Risk} & rules L01--L07 & \texttt{test\_dl\_evidence\_leads\_to\_icu} & \ref{chap:bloc2_logique} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Block 3}} \\
+Dataset (age, HR, BP, SpO2, temp., RR, symptoms; 4 classes) & \texttt{learning/data/generator.py}, \texttt{docs/data.md} & \texttt{test\_learning\_ml} & \ref{sec:donnees} \\
+Preprocessing, selection, split, training, evaluation & \texttt{learning/ml/train.py} & \texttt{test\_learning\_ml} & \ref{chap:bloc3_ml} \\
+Several justified algorithms (DT, RF, LR, SVM, $k$-NN) & \texttt{candidate\_models} & -- & \ref{tab:ml-compare} \\
+Integrated prediction (\pred{ML\_Risk}) & \texttt{learning/ml/predictor.py} & \texttt{test\_agent} & \ref{chap:bloc3_ml} \\
+Temporal DL (LSTM or GRU) & \texttt{learning/dl/} (GRU + LSTM ablation) & \texttt{test\_learning\_dl} & \ref{chap:bloc3_dl} \\
+Different ML/DL roles & snapshot versus sequence; oracle ceiling & -- & \ref{sec:ml-plafond}, \ref{chap:bloc3_dl} \\
+Metrics (accuracy, precision, recall, F1, confusion) & \texttt{learning/evaluation.py}, \texttt{results/ml}, \texttt{results/dl} & -- & \ref{chap:bloc3_ml}, \ref{chap:bloc3_dl} \\
+Limitations: data, complexity, overfitting, quality, imbalance, uncertainty & \texttt{experiments/threshold\_sensitivity.py} (uncertainty: confidence threshold) & -- & \ref{chap:bloc3_ml}, \ref{sec:sensibilite}, \ref{chap:limites_perspectives} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Block 4}} \\
+Formulation (initial state, states, actions, transitions, goal, cost) & \texttt{search/problem.py} & \texttt{test\_search} & \ref{chap:bloc4_recherche} \\
+UCS and A*; justified heuristic & \texttt{search/algorithms.py}; admissibility proof & \texttt{test\_heuristic\_is\_admissible\_and\_consistent} & \ref{chap:bloc4_recherche} \\
+Comparison (time, states, cost, quality) & \texttt{experiments/search\_comparison.py} & -- & \ref{tab:search} \\
+Requirements coming from the KB & \texttt{Requirement} $\rightarrow$ \texttt{AllocationProblem} & \texttt{test\_reference\_allocation\_matches\_statement} & \ref{chap:bloc4_recherche} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Block 5}} \\
+Actions with preconditions and effects & \texttt{planning/strips.py} & \texttt{test\_statement\_preconditions\_of\_reserve\_icu} & \ref{chap:bloc5_planification} \\
+Valid ordered sequence & \texttt{planning/planner.py} & \texttt{test\_reference\_plan\_is\_valid\_and\_ordered} & \ref{chap:bloc5_planification} \\
+No action with a false precondition & \texttt{validate}, execution monitoring & \texttt{test\_validator\_*}, \texttt{test\_execution\_monitoring\_*} & \ref{chap:bloc5_planification} \\
+Search / planning distinction & -- & -- & \ref{chap:bloc5_planification} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Block 6}} \\
+Agent working end to end & \texttt{agent/orchestrator.py} & \texttt{test\_scenario\_1\_end\_to\_end} & \ref{chap:bloc6_integration} \\
+No isolated decision & ML/DL $\rightarrow$ KB $\rightarrow$ search $\rightarrow$ plan & \texttt{test\_without\_learning\_evidence\_no\_icu} & \ref{chap:architecture} \\
+Dynamic scenario: new patient, ICU unavailable & \texttt{scenarios/s2\_new\_critical\_icu\_down.json} & \texttt{test\_scenario\_2\_*} & \ref{chap:experiences_scenarios} \\
+Dynamic scenario: deterioration & \texttt{scenarios/s3\_p1\_deterioration.json} & \texttt{test\_scenario\_3\_*} & \ref{sec:sc3} \\
+Observable demonstration (predictions, facts, conclusions, allocation, plan, change) & Streamlit interface, \texttt{results/scenarios/*.log} & \texttt{test\_interface} & \ref{chap:bloc6_integration} \\
+\bottomrule
+\end{longtable}
+}

@@ -162,7 +162,7 @@ class EmergencyAgent:
         self.log.event(event, changes)
         preds = self._predict(set(changes.patients_to_repredict)) if changes.patients_to_repredict else []
         if preds:
-            self.log.predictions(preds, "réévaluation ML/DL")
+            self.log.predictions(preds, "ML/DL re-evaluation")
         derivations, new_facts = self._reason()
         new_reqs = {(r.patient_id, r.priority, tuple(sorted((n.kind.value, str(n.specialty)) for n in r.needs)))
                     for r in self.requirements}
@@ -170,19 +170,19 @@ class EmergencyAgent:
         if not reasons:
             self.log.keep_plan(new_facts)
             return None
-        return self._deliberate(event, preds, derivations, new_facts, " ; ".join(reasons))
+        return self._deliberate(event, preds, derivations, new_facts, "; ".join(reasons))
 
     def _replan_reasons(self, changes: ChangeSet, requirements_changed: bool) -> list[str]:
         reasons = []
         if requirements_changed:
-            reasons.append("les besoins dérivés par la KB ont changé")
+            reasons.append("the requirements derived by the KB have changed")
         if changes.changed_resources:
-            reasons.append(f"ressource(s) modifiée(s) : {', '.join(sorted(changes.changed_resources))}")
+            reasons.append(f"resource(s) changed: {', '.join(sorted(changes.changed_resources))}")
         if self.plan is not None and self.allocation is not None:
             facts = state_facts(self.state, self.allocation, self.kb_fact_strings())
             ok, errors = validate(facts, self.remaining_steps(), frozenset(self.plan.goal))
             if not ok:
-                reasons.append("plan restant invalide (" + errors[0] + ")")
+                reasons.append("remaining plan invalid (" + errors[0] + ")")
         return reasons
 
     def step(self) -> PlanStep | None:
@@ -197,7 +197,7 @@ class EmergencyAgent:
         if missing:  # execution monitoring: never execute an action whose preconditions fail
             self.log.blocked(action, missing)
             self._reason()
-            self._deliberate(None, [], [], set(), f"précondition non satisfaite à l'exécution : {', '.join(missing)}")
+            self._deliberate(None, [], [], set(), f"precondition not satisfied at execution: {', '.join(missing)}")
             return None
         self.state = advance_time(execute_step(self.state, action))
         self.cursor += 1

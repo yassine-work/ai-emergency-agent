@@ -85,15 +85,15 @@ class ResolutionResult:
 
     def trace(self) -> list[str]:
         """Human-readable resolution trace."""
-        lines = [f"Requête : {self.query}", "Clauses de la KB (pertinentes) :"]
+        lines = [f"Query: {self.query}", "KB clauses (relevant):"]
         used = {p for c in self.proof if c.parents for p in c.parents}
         for c in self.initial_clauses:
             mark = "*" if c.id in used else " "
             lines.append(f" {mark} C{c.id:<3} {c.text():<60} [{c.source}]")
-        lines.append("Preuve par réfutation (set-of-support, préférence unitaire) :")
+        lines.append("Refutation proof (set-of-support, unit preference):")
         if not self.proved:
-            lines.append(f"  Aucune réfutation trouvée : {self.status} "
-                         f"({self.steps} clauses traitées, {self.resolvents_generated} résolvantes).")
+            lines.append(f"  No refutation found: {self.status} "
+                         f"({self.steps} clauses processed, {self.resolvents_generated} resolvents).")
             return lines
         by_id = {c.id: c for c in self.initial_clauses + self.proof}
         k = 0
@@ -103,14 +103,14 @@ class ResolutionResult:
             k += 1
             a, b = (by_id[p] for p in c.parents)
             lines.append(f"  {k:>2}. C{a.id} [{a.text()}]  +  C{b.id} [{b.text()}]")
-            lines.append(f"      sur {c.resolved_on}, θ = {c.theta}")
+            lines.append(f"      on {c.resolved_on}, θ = {c.theta}")
             for n in c.notes:
                 lines.append(f"      {n}")
-            lines.append(f"      ⇒ C{c.id} : {c.text()}")
+            lines.append(f"      ⇒ C{c.id}: {c.text()}")
         if self.answers:
-            lines.append(f"Réponses : {', '.join(_fmt_answer(a) for a in self.answers)}")
-        lines.append(f"Conclusion : la KB implique {self.query} "
-                     f"({self.steps} clauses traitées, {self.resolvents_generated} résolvantes générées).")
+            lines.append(f"Answers: {', '.join(_fmt_answer(a) for a in self.answers)}")
+        lines.append(f"Conclusion: the KB entails {self.query} "
+                     f"({self.steps} clauses processed, {self.resolvents_generated} resolvents generated).")
         return lines
 
 
@@ -141,7 +141,7 @@ def _simplify_builtins(lits: frozenset[Literal]) -> tuple[frozenset[Literal] | N
             v = evaluate(l.atom)
             if v is not None:
                 if v != l.positive:  # literal is false -> drop it
-                    notes.append(f"prédicat intégré {l.atom} = {'vrai' if v else 'faux'} : littéral {l} supprimé")
+                    notes.append(f"built-in predicate {l.atom} = {'true' if v else 'false'}: literal {l} deleted")
                     continue
                 return None, notes  # literal is true -> clause satisfied
         kept.add(l)
@@ -181,16 +181,16 @@ def refute(query: Atom | str, facts: set[Atom] | list[Atom], rules: list[Rule],
     initial: list[Clause] = []
     for f in sorted(facts, key=str):
         if f.predicate in rel:
-            initial.append(Clause(next(counter), frozenset({Literal(f, True)}), "fait"))
+            initial.append(Clause(next(counter), frozenset({Literal(f, True)}), "fact"))
     for r in rules:
         if r.head.predicate in rel:
-            initial.append(Clause(next(counter), rule_clause(r), f"règle {r.id}"))
+            initial.append(Clause(next(counter), rule_clause(r), f"rule {r.id}"))
 
     qvars = sorted(term_vars(goal), key=lambda v: v.name)
     goal_lits = {Literal(goal, False)}
     if qvars:
         goal_lits.add(Literal(Atom(ANSWER, tuple(qvars)), True))
-    goal_clause = Clause(next(counter), frozenset(goal_lits), "négation de la requête")
+    goal_clause = Clause(next(counter), frozenset(goal_lits), "negated query")
     initial.append(goal_clause)
 
     result = ResolutionResult(query=str(goal), proved=False, exhausted=False, initial_clauses=initial)
@@ -229,7 +229,7 @@ def refute(query: Atom | str, facts: set[Atom] | list[Atom], rules: list[Rule],
                     seen.add(key)
                     result.resolvents_generated += 1
                     shown = _display_theta(theta, given.literals | renamed)
-                    child = Clause(next(counter), lits, "résolvante", (given.id, other.id),
+                    child = Clause(next(counter), lits, "resolvent", (given.id, other.id),
                                    f"{_pretty(str(lit))} / {_pretty(str(olit))}", shown, tuple(notes))
                     all_clauses[child.id] = child
                     if child.is_empty() or child.is_answer_only():
