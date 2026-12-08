@@ -1,4 +1,4 @@
-"""Block 3 (E3) tests: data generator, feature conversion, feature selection, ML predictor."""
+"""Block 3 tests: data generator, feature conversion, feature selection, ML predictor."""
 
 from __future__ import annotations
 

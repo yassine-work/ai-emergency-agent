@@ -1,7 +1,4 @@
-"""Block 5 - STRIPS planning: actions with preconditions/effects, A* planner, plan validator.
-
-Owner: E2.
-"""
+"""Block 5 - STRIPS planning: actions with preconditions/effects, A* planner, plan validator."""
 
 from .execution import execute_step
 from .planner import PlanningProblem, build_problem, goal_facts, plan, state_facts, validate

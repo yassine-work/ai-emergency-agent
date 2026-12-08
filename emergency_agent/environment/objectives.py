@@ -40,11 +40,11 @@ from emergency_agent.contracts import ResourceKind, RiskLevel
 
 
 def _default_priority_weights() -> dict[RiskLevel, float]:
-    # Geometric progression of ratio 10, strictly larger than the maximum number
-    # of needs of one patient (4): a single unmet need of a level outweighs *all*
-    # needs of a patient of the level below (lexicographic triage). An earlier
-    # ratio of 3 violated this (4 High needs x 9 = 36 > one Critical need x 27)
-    # and made the optimum sacrifice a critical patient - found by the benchmark.
+    # Geometric progression of ratio 10, larger than the maximum number of needs
+    # of one patient (4): one unmet need of a level outweighs all needs of a
+    # patient of the level below (lexicographic triage). With a ratio of 3, 4 High
+    # needs (4 x 9 = 36) would outweigh one Critical need (27) and the optimum
+    # could sacrifice a critical patient (see experiments/search_comparison.py).
     return {RiskLevel.LOW: 1.0, RiskLevel.MEDIUM: 10.0, RiskLevel.HIGH: 100.0, RiskLevel.CRITICAL: 1000.0}
 
 

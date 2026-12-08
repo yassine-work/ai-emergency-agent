@@ -1,6 +1,6 @@
 """Block 2 - Knowledge Base, unification, forward-chaining deduction and resolution with traces.
 
-Implemented from scratch (no logic library). Owner: E2.
+Implemented from scratch (no logic library).
 """
 
 from .kb import Derivation, KnowledgeBase, Rule, atom_to_record, record_to_atom

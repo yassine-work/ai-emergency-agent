@@ -1,4 +1,4 @@
-"""Run the three demonstration scenarios and record their journals (plan B for the live demo).
+"""Run the three demonstration scenarios and record their logs in results/scenarios/.
 
 Run:  python scripts/run_scenarios.py
 Output: results/scenarios/<name>.log (readable journal) and <name>.json (decision traces)

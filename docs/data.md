@@ -1,4 +1,4 @@
-# Data sheet — owner: E3
+# Data sheet
 
 > **The data are entirely simulated.** No real patient data is used.
 > Educational decision-support simulation: no real medical diagnosis or treatment.
@@ -60,7 +60,7 @@ and is never deployed. With the final severity, the trend and the age, the maxim
 in a single snapshot: this is the measured justification for ML/DL complementarity (snapshot versus
 sequence).
 
-## Limitations (to be covered in the report)
+## Limitations
 
 1. **Circularity**: the models learn the generator's rules. Performance measures the ability to
    recover a known structure, **not** clinical performance.

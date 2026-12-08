@@ -23,11 +23,6 @@ docs/report/*.bbl
 docs/report/*.blg
 docs/report/*.lof
 docs/report/*.lot
-docs/defense/*.aux
-docs/defense/*.log
-docs/defense/*.out
-docs/defense/*.fls
-docs/defense/*.fdb_latexmk
 
 # Editors / OS
 .vscode/

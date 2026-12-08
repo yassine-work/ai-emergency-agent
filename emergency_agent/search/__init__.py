@@ -1,7 +1,4 @@
-"""Block 4 - Resource allocation as state-space search (Uniform Cost Search, A*, greedy reference).
-
-Owner: E4.
-"""
+"""Block 4 - Resource allocation as state-space search (Uniform Cost Search, A*, greedy reference)."""
 
 from .algorithms import solve
 from .problem import AllocationProblem, Option

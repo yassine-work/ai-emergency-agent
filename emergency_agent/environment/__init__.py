@@ -1,7 +1,4 @@
-"""Block 1 - Environment model: world state updates, state-to-facts conversion, agent objectives.
-
-Owner: E1.
-"""
+"""Block 1 - Environment model: world state updates, state-to-facts conversion, agent objectives."""
 
 from .facts import resource_type_facts, state_to_facts
 from .objectives import DEFAULT_OBJECTIVES, Objectives
