@@ -1,4 +1,3 @@
-% Author: E3
 \chapter{Block 3 -- Machine learning (tabular data)}
 \label{chap:bloc3_ml}
 
@@ -50,9 +49,8 @@ Tabular & age, 5 vital signs (latest measurement), 10 symptoms, 2 noise variable
   any information leakage.
   \item \textbf{Feature selection}: mutual information of each feature with the label, compared with
   its distribution under the null hypothesis (30 permutations of the label). A feature is kept if its
-  MI exceeds the maximum observed under permutation. This \emph{per-feature} test fixes a bias in our
-  first version, which compared all features to a continuous random probe and penalised the binary
-  symptoms.
+  MI exceeds the maximum observed under permutation. A per-feature test is needed because a single continuous
+  random probe would penalise the binary symptom features.
   \item \textbf{Model comparison}: stratified 5-fold cross-validation, grid search, macro F1
   criterion, with class weighting.
   \item \textbf{Isotonic calibration} of the selected model, then evaluation on the (never seen) test

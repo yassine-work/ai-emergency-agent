@@ -1,4 +1,3 @@
-% Author: E4
 \chapter{Block 4 -- Search for resource allocation}
 \label{chap:bloc4_recherche}
 
@@ -45,8 +44,8 @@ with a priority queue on $f$ and a closed set.
   \item \textbf{A*} \cite{hart}: $f = g + h$, with the heuristic below.
   \item \textbf{Static A*}: a less informed variant of $h$, but $O(1)$.
   \item \textbf{Myopic greedy} (baseline): for each patient in order, take the cheapest option
-  without backtracking. A first ``best-first with $f = h$'' version degenerated (it followed the same
-  choices as A*); we replaced it with this more telling baseline.
+  without backtracking. A best-first search with $f = h$ is not used as a baseline: on our
+  instances it makes the same choices as A*, so it would show nothing.
 \end{itemize}
 
 \subsection{Heuristic and admissibility proof}
@@ -109,7 +108,7 @@ states. UCS and A* reach the same optimal cost on 80/80 instances.}
 \caption{Expanded states and time as a function of the number of patients.}
 \end{figure}
 
-\paragraph{An honest reading.} A* expands on average 31\,\% fewer states than UCS (from 9\,\% for
+\paragraph{Analysis.} A* expands on average 31\,\% fewer states than UCS (from 9\,\% for
 $n=4$ to 57\,\% for $n=3$), but it is \emph{slower} in wall-clock time: computing $h$ requires
 enumerating the options of every remaining patient at each node. This is the classic trade-off
 between the cost and the quality of a heuristic. Static A*, in $O(1)$, expands practically no fewer
